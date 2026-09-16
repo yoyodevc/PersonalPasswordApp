@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Alert, AppState, Button, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Button, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme } from 'react-native';
 
 import { filterEntries, type RecordInput } from '../src/vault/records';
 import { ClipboardController } from '../src/vault/clipboard';
@@ -57,6 +57,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   restoreBackup(password: string, candidate: Uint8Array): Promise<void>;
   lock(): void;
 }) {
+  const dark = useColorScheme() === 'dark';
   const [query, setQuery] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
@@ -106,15 +107,17 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>Vault unlocked</Text>
+    <SafeAreaView style={[styles.safe, dark && styles.darkScreen]}>
+    <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <ScrollView accessibilityLabel="Vault login list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
+      <Text accessibilityRole="header" style={[styles.title, dark && styles.darkTitle]}>Vault unlocked</Text>
       <View style={styles.toolbar}>
-        <TextInput accessibilityLabel="Search logins" placeholder="Search" style={styles.input} value={query} onChangeText={setQuery} />
-        <View style={styles.switchRow}><Text>Favorites only</Text><Switch value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
+        <TextInput accessibilityLabel="Search logins" placeholder="Search" placeholderTextColor={dark ? '#B8C7D3' : undefined} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
+        <View style={styles.switchRow}><Text style={dark && styles.darkText}>Favorites only</Text><Switch accessibilityLabel="Show favorite logins only" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
       </View>
-      {entries.length === 0 ? <Text style={styles.subtitle}>No matching logins.</Text> : entries.map((entry) => (
-        <View key={entry.id} style={styles.row}>
-          <View style={styles.rowText}><Text style={styles.rowTitle}>{entry.title}</Text><Text>{entry.username || 'No username'}</Text><Text>Password: {revealedId === entry.id ? entry.password : '••••••••'}</Text></View>
+      {entries.length === 0 ? <Text style={[styles.subtitle, dark && styles.darkText]}>No matching logins.</Text> : entries.map((entry) => (
+        <View key={entry.id} style={[styles.row, dark && styles.darkRow]} accessible accessibilityLabel={`Login ${entry.title}`}>
+          <View style={styles.rowText}><Text style={[styles.rowTitle, dark && styles.darkTitle]}>{entry.title}</Text><Text style={dark && styles.darkText}>{entry.username || 'No username'}</Text><Text style={dark && styles.darkText}>Password: {revealedId === entry.id ? entry.password : '••••••••'}</Text></View>
           <View style={styles.rowButtons}>
             <Button title={revealedId === entry.id ? 'Hide' : 'Reveal'} onPress={() => setRevealedId(revealedId === entry.id ? null : entry.id)} />
             {revealedId === entry.id ? <Button title="Copy" onPress={() => { void clipboard.copy(entry.password).catch(() => setFormError('Unable to copy password')); }} /> : null}
@@ -146,8 +149,8 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); }} /> : null}
       <Message error={error} />
       <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />
-      <Text style={styles.section}>Change master password</Text>
-      <Text style={styles.small}>Older backup copy may still need the old password.</Text>
+      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Change master password</Text>
+      <Text style={[styles.small, dark && styles.darkText]}>Older backup copy may still need the old password.</Text>
       <PasswordInput label="Current master password" value={currentMaster} onChangeText={setCurrentMaster} />
       <PasswordInput label="New master password" value={newMaster} onChangeText={setNewMaster} />
       <PasswordInput label="Confirm new master password" value={newMasterConfirmation} onChangeText={setNewMasterConfirmation} />
@@ -158,8 +161,8 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           setNewMasterConfirmation('');
         });
       }} />
-      <Text style={styles.section}>Encrypted backup</Text>
-      <Text style={styles.small}>Backup contains ciphertext only. Save changes first.</Text>
+      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Encrypted backup</Text>
+      <Text style={[styles.small, dark && styles.darkText]}>Backup contains ciphertext only. Save changes first.</Text>
       <Button title="Export backup" onPress={() => {
         if (snapshot.dirty) {
           setBackupMessage('Save changes first');
@@ -179,37 +182,43 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           ]);
         }).catch(() => setBackupMessage('Unable to read backup'));
       }} />
-      {backupMessage ? <Text accessibilityRole="alert" style={styles.small}>{backupMessage}</Text> : null}
+      {backupMessage ? <Text accessibilityRole="alert" style={[styles.small, dark && styles.darkText]}>{backupMessage}</Text> : null}
       <Button title="Lock vault" onPress={lock} />
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? 'light' : 'dark'} />
     </ScrollView>
+    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 function Loading() {
-  return <View style={styles.screen}><ActivityIndicator accessibilityLabel="Loading vault" /></View>;
+  const dark = useColorScheme() === 'dark';
+  return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}><ActivityIndicator accessibilityLabel="Loading vault" /></SafeAreaView>;
 }
 
 function CredentialShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  const dark = useColorScheme() === 'dark';
   return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.subtitle}>{subtitle}</Text>
+    <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}>
+      <Text accessibilityRole="header" style={[styles.title, dark && styles.darkTitle]}>{title}</Text>
+      <Text style={[styles.subtitle, dark && styles.darkText]}>{subtitle}</Text>
       <View style={styles.form}>{children}</View>
-      <StatusBar style="dark" />
-    </View>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+    </SafeAreaView>
   );
 }
 
 function PasswordInput({ label, value, onChangeText }: { label: string; value: string; onChangeText(value: string): void }) {
+  const dark = useColorScheme() === 'dark';
   return (
     <TextInput
       accessibilityLabel={label}
       autoCapitalize="none"
       autoCorrect={false}
       placeholder={label}
+      placeholderTextColor={dark ? '#B8C7D3' : undefined}
       secureTextEntry
-      style={styles.input}
+      style={[styles.input, dark && styles.darkInput]}
       value={value}
       onChangeText={onChangeText}
     />
@@ -221,10 +230,12 @@ function Action({ busy, title, onPress }: { busy: boolean; title: string; onPres
 }
 
 function Message({ error }: { error: string | null }) {
-  return error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null;
+  const dark = useColorScheme() === 'dark';
+  return error ? <Text accessibilityRole="alert" style={[styles.error, dark && styles.darkError]}>{error}</Text> : null;
 }
 
 const styles = StyleSheet.create({
+  safe: { flex: 1 },
   screen: { flex: 1, backgroundColor: '#F5F7FA', justifyContent: 'center', padding: 24 },
   content: { backgroundColor: '#F5F7FA', gap: 12, padding: 24 },
   title: { color: '#102A43', fontSize: 28, fontWeight: '700', textAlign: 'center' },
@@ -242,4 +253,10 @@ const styles = StyleSheet.create({
   section: { color: '#102A43', fontSize: 20, fontWeight: '700', marginTop: 12 },
   small: { color: '#486581', fontSize: 13 },
   error: { color: '#BA2525', textAlign: 'center' },
+  darkScreen: { backgroundColor: '#101820' },
+  darkTitle: { color: '#F5F7FA' },
+  darkText: { color: '#D5E2EC' },
+  darkInput: { backgroundColor: '#1E2A35', borderColor: '#526777', color: '#F5F7FA' },
+  darkRow: { backgroundColor: '#1E2A35', borderColor: '#526777' },
+  darkError: { color: '#FFB4AB' },
 });
