@@ -77,7 +77,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       lifecycle.current?.touch();
       setSnapshot(session.snapshot());
     } catch (caught) {
-      setError(caught instanceof Error && caught.message.includes('match') ? 'Passwords do not match' : message);
+      setError(caught instanceof Error && (caught.message.includes('match') || caught.message.includes('master password')) ? caught.message : message);
     } finally {
       setBusy(false);
     }
