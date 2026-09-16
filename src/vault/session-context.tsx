@@ -12,6 +12,7 @@ type SessionContextValue = {
   error: string | null;
   create(password: string, confirmation: string): Promise<void>;
   unlock(password: string): Promise<void>;
+  changePassword(currentPassword: string, newPassword: string, confirmation: string): Promise<void>;
   save(): Promise<void>;
   addEntry(input: RecordInput): void;
   updateEntry(id: string, input: RecordInput): void;
@@ -88,6 +89,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
         error,
         create: (password, confirmation) => run(() => session.create(password, confirmation), 'Unable to create vault'),
         unlock: (password) => run(() => session.unlock(password), 'Unable to unlock vault'),
+        changePassword: (currentPassword, newPassword, confirmation) => run(() => session.changePassword(currentPassword, newPassword, confirmation), 'Unable to change master password'),
         save: () => run(() => session.save(), 'Unable to save changes'),
         addEntry: (input) => {
           session.addEntry(input);

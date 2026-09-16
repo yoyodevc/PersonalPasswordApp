@@ -9,7 +9,7 @@ import { generatePassword } from '../src/vault/password-generator';
 import { useVaultSession } from '../src/vault/session-context';
 
 export default function VaultScreen() {
-  const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, lock } = useVaultSession();
+  const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, changePassword, lock } = useVaultSession();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
 
@@ -37,13 +37,13 @@ export default function VaultScreen() {
       </CredentialShell>
     );
   }
-  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} lock={lock} />;
+  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} changePassword={changePassword} lock={lock} />;
 }
 
 type FormState = RecordInput;
 const emptyForm: FormState = { title: '', username: '', password: '', url: '', notes: '', favorite: false };
 
-function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, lock }: {
+function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, changePassword, lock }: {
   snapshot: Extract<ReturnType<typeof useVaultSession>['snapshot'], { status: 'unlocked' }>;
   busy: boolean;
   error: string | null;
@@ -51,6 +51,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   addEntry(input: RecordInput): void;
   updateEntry(id: string, input: RecordInput): void;
   deleteEntry(id: string): void;
+  changePassword(currentPassword: string, newPassword: string, confirmation: string): Promise<void>;
   lock(): void;
 }) {
   const [query, setQuery] = useState('');
@@ -58,6 +59,9 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [revealedId, setRevealedId] = useState<string | null>(null);
+  const [currentMaster, setCurrentMaster] = useState('');
+  const [newMaster, setNewMaster] = useState('');
+  const [newMasterConfirmation, setNewMasterConfirmation] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const clipboard = useRef(new ClipboardController(nativeClipboard)).current;
   const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly);
@@ -137,6 +141,18 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); }} /> : null}
       <Message error={error} />
       <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />
+      <Text style={styles.section}>Change master password</Text>
+      <Text style={styles.small}>Older backup copy may still need the old password.</Text>
+      <PasswordInput label="Current master password" value={currentMaster} onChangeText={setCurrentMaster} />
+      <PasswordInput label="New master password" value={newMaster} onChangeText={setNewMaster} />
+      <PasswordInput label="Confirm new master password" value={newMasterConfirmation} onChangeText={setNewMasterConfirmation} />
+      <Button title="Change master password" onPress={() => {
+        void changePassword(currentMaster, newMaster, newMasterConfirmation).finally(() => {
+          setCurrentMaster('');
+          setNewMaster('');
+          setNewMasterConfirmation('');
+        });
+      }} />
       <Button title="Lock vault" onPress={lock} />
       <StatusBar style="dark" />
     </ScrollView>
@@ -197,5 +213,6 @@ const styles = StyleSheet.create({
   rowTitle: { color: '#102A43', fontSize: 18, fontWeight: '700' },
   rowButtons: { flexDirection: 'row', justifyContent: 'flex-end' },
   section: { color: '#102A43', fontSize: 20, fontWeight: '700', marginTop: 12 },
+  small: { color: '#486581', fontSize: 13 },
   error: { color: '#BA2525', textAlign: 'center' },
 });

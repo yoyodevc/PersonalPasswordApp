@@ -110,6 +110,45 @@ export class VaultSession {
     }
   }
 
+  async changePassword(currentPassword: string, newPassword: string, confirmation: string): Promise<void> {
+    if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
+    const validCurrent = validateMasterPassword(currentPassword);
+    const validNew = validateMasterPasswordPair(newPassword, confirmation);
+    const operation = this.generation;
+    const encrypted = this.state.encrypted;
+    const payload = this.state.payload;
+    const header = this.deps.readHeader(encrypted);
+    const currentBytes = new TextEncoder().encode(validCurrent);
+    const newBytes = new TextEncoder().encode(validNew);
+    let currentKey: Uint8Array | undefined;
+    let newKey: Uint8Array | undefined;
+    try {
+      currentKey = await this.deps.deriveKey(currentBytes, header.salt, header.iterations);
+      this.ensureCurrent(operation);
+      await this.deps.decrypt(encrypted, currentKey);
+      this.ensureCurrent(operation);
+      const salt = await this.deps.randomBytes(16);
+      const nonce = await this.deps.randomBytes(12);
+      newKey = await this.deps.deriveKey(newBytes, salt, 1_000_000);
+      this.ensureCurrent(operation);
+      const replacement = await this.deps.encrypt(payload, newKey, { iterations: 1_000_000, salt, nonce });
+      this.ensureCurrent(operation);
+      await this.deps.store.replace(replacement);
+      this.ensureCurrent(operation);
+      this.state.key.fill(0);
+      this.state = { status: 'unlocked', encrypted: replacement, payload, key: newKey, dirty: false, revision: 0 };
+      newKey = undefined;
+    } catch (error) {
+      if (error instanceof Error && error.message === 'operation cancelled') throw error;
+      throw new Error('Unable to change master password');
+    } finally {
+      currentBytes.fill(0);
+      newBytes.fill(0);
+      currentKey?.fill(0);
+      newKey?.fill(0);
+    }
+  }
+
   addEntry(input: RecordInput): string {
     if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
     const entry = createEntry(input, this.deps.randomUUID(), this.deps.now());

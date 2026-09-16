@@ -23,8 +23,8 @@ function dependencies(overrides: Partial<SessionDependencies> = {}): SessionDepe
     randomBytes: async (length) => new Uint8Array(length),
     randomUUID: () => payload.vaultId,
     now: () => payload.createdUtc,
-    deriveKey: async (passwordBytes) => passwordBytes,
-    encrypt: async (_payload, key) => key,
+    deriveKey: async (passwordBytes) => passwordBytes.slice(),
+    encrypt: async (_payload, key) => key.slice(),
     decrypt: async (bytes, key) => {
       if (!bytes.every((value, index) => value === key[index])) throw new Error('bad password');
       return payload;
@@ -130,6 +130,61 @@ describe('VaultSession', () => {
     await reopened.start();
     await reopened.unlock('correct horse battery staple');
     expect(reopened.searchEntries('github', false)).toHaveLength(1);
+  });
+
+  it('changes password only after reauthentication and commit', async () => {
+    const session = new VaultSession(dependencies());
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+
+    await session.changePassword('correct horse battery staple', 'new correct horse battery staple', 'new correct horse battery staple');
+    session.lock();
+    await expect(session.unlock('correct horse battery staple')).rejects.toThrow('Unable to unlock vault');
+    await expect(session.unlock('new correct horse battery staple')).resolves.toBeUndefined();
+  });
+
+  it('keeps old password when rekey commit fails', async () => {
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => null,
+        readPrevious: async () => null,
+        create: async () => undefined,
+        replace: async () => { throw new Error('disk full'); },
+      },
+    }));
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+
+    await expect(session.changePassword('correct horse battery staple', 'new correct horse battery staple', 'new correct horse battery staple')).rejects.toThrow('Unable to change master password');
+    session.lock();
+    await expect(session.unlock('correct horse battery staple')).resolves.toBeUndefined();
+  });
+
+  it('does not switch keys when lock races rekey', async () => {
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    let derives = 0;
+    let reached: (() => void) | undefined;
+    const atNewKey = new Promise<void>((resolve) => { reached = resolve; });
+    const session = new VaultSession(dependencies({
+      deriveKey: async (passwordBytes) => {
+        derives += 1;
+        if (derives === 3) {
+          reached?.();
+          await pending;
+        }
+        return passwordBytes.slice();
+      },
+    }));
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    const changing = session.changePassword('correct horse battery staple', 'new correct horse battery staple', 'new correct horse battery staple');
+    await atNewKey;
+    session.lock();
+    release?.();
+
+    await expect(changing).rejects.toThrow('cancelled');
+    expect(session.snapshot().status).toBe('locked');
   });
 });
 
