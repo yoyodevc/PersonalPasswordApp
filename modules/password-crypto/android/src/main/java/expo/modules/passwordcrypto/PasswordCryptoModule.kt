@@ -13,12 +13,13 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.util.AtomicFile
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.charset.StandardCharsets
-import java.security.spec.PBEKeySpec
 import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 
 class PasswordCryptoModule : Module() {
   private val lock = Any()
@@ -71,7 +72,7 @@ class PasswordCryptoModule : Module() {
       val clipboard = clipboard()
       val clip = ClipData.newPlainText("Password", text)
       if (Build.VERSION.SDK_INT >= 33) {
-        clip.description.extras = Bundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
       }
       clipboard.setPrimaryClip(clip)
     }
@@ -88,7 +89,7 @@ class PasswordCryptoModule : Module() {
         promise.reject("E_ACTIVITY", "Document picker unavailable", null)
         return@AsyncFunction
       }
-      launcher.launch("backup") { uri ->
+      launcher.launch("backup") { uri: Uri? ->
         if (uri == null) {
           promise.resolve(null)
         } else {
@@ -108,7 +109,7 @@ class PasswordCryptoModule : Module() {
         promise.reject("E_ACTIVITY", "Document picker unavailable", null)
         return@AsyncFunction
       }
-      launcher.launch("personal-password-backup.ppvault") { uri ->
+      launcher.launch("personal-password-backup.ppvault") { uri: Uri? ->
         if (uri == null) {
           promise.resolve(null)
         } else {
