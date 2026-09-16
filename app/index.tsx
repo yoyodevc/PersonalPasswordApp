@@ -34,15 +34,16 @@ export default function VaultScreen() {
       </CredentialShell>
     );
   }
-  return <VaultUnlocked snapshot={snapshot} busy={busy} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} lock={lock} />;
+  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} lock={lock} />;
 }
 
 type FormState = RecordInput;
 const emptyForm: FormState = { title: '', username: '', password: '', url: '', notes: '', favorite: false };
 
-function VaultUnlocked({ snapshot, busy, save, addEntry, updateEntry, deleteEntry, lock }: {
+function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, lock }: {
   snapshot: Extract<ReturnType<typeof useVaultSession>['snapshot'], { status: 'unlocked' }>;
   busy: boolean;
+  error: string | null;
   save(): Promise<void>;
   addEntry(input: RecordInput): void;
   updateEntry(id: string, input: RecordInput): void;
@@ -103,6 +104,7 @@ function VaultUnlocked({ snapshot, busy, save, addEntry, updateEntry, deleteEntr
       {formError ? <Text accessibilityRole="alert" style={styles.error}>{formError}</Text> : null}
       <Button title={editingId ? 'Update login' : 'Add login'} onPress={submit} />
       {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); }} /> : null}
+      <Message error={error} />
       <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />
       <Button title="Lock vault" onPress={lock} />
       <StatusBar style="dark" />

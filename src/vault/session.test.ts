@@ -89,6 +89,48 @@ describe('VaultSession', () => {
     await session.save();
     expect(session.snapshot()).toMatchObject({ status: 'unlocked', dirty: false });
   });
+
+  it('keeps dirty state when save fails', async () => {
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => null,
+        readPrevious: async () => null,
+        create: async () => undefined,
+        replace: async () => { throw new Error('disk full'); },
+      },
+    }));
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    session.addEntry({ title: 'GitHub', username: 'user', password: 'secret', url: '', notes: '', favorite: false });
+
+    await expect(session.save()).rejects.toThrow('disk full');
+    expect(session.snapshot()).toMatchObject({ status: 'unlocked', dirty: true });
+  });
+
+  it('keeps saved records after lock and unlock', async () => {
+    let committed: Uint8Array | null = null;
+    const deps = dependencies({
+      store: {
+        readCommitted: async () => committed,
+        readPrevious: async () => null,
+        create: async (bytes) => { committed = bytes; },
+        replace: async (bytes) => { committed = bytes; },
+      },
+      encrypt: async (value) => new TextEncoder().encode(JSON.stringify(value)),
+      decrypt: async (bytes) => JSON.parse(new TextDecoder().decode(bytes)) as VaultPayload,
+    });
+    const session = new VaultSession(deps);
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    session.addEntry({ title: 'GitHub', username: 'user', password: 'secret', url: '', notes: '', favorite: false });
+    await session.save();
+    session.lock();
+
+    const reopened = new VaultSession(deps);
+    await reopened.start();
+    await reopened.unlock('correct horse battery staple');
+    expect(reopened.searchEntries('github', false)).toHaveLength(1);
+  });
 });
 
 describe('master password', () => {
