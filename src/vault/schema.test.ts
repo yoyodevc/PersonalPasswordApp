@@ -42,5 +42,8 @@ describe('vault payload validation', () => {
     expect(() =>
       parseVaultPayload(JSON.stringify({ ...validPayload, createdUtc: 'yesterday' })),
     ).toThrow('timestamp');
+    expect(() =>
+      parseVaultPayload(JSON.stringify({ ...validPayload, createdUtc: '2026-02-30T00:00:00.000Z' })),
+    ).toThrow('timestamp');
   });
 });

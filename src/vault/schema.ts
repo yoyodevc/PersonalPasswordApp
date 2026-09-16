@@ -92,7 +92,12 @@ function assertUuid(value: unknown, label: string): void {
 }
 
 function assertUtc(value: unknown, label: string): void {
-  if (typeof value !== 'string' || !UTC_TIMESTAMP.test(value) || Number.isNaN(Date.parse(value))) {
+  if (
+    typeof value !== 'string' ||
+    !UTC_TIMESTAMP.test(value) ||
+    Number.isNaN(Date.parse(value)) ||
+    new Date(value).toISOString() !== value
+  ) {
     throw new Error(`invalid timestamp ${label}`);
   }
 }
