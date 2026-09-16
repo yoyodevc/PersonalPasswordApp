@@ -7,6 +7,9 @@ declare class PasswordCryptoModule extends NativeModule<{}> {
     iterations: number,
     keyLengthBytes: number,
   ): Promise<Uint8Array>;
+  readCommittedAsync(): Promise<Uint8Array | null>;
+  readPreviousAsync(): Promise<Uint8Array | null>;
+  commitAsync(bytes: Uint8Array, allowReplace: boolean): Promise<void>;
 }
 
 export default requireNativeModule<PasswordCryptoModule>('PasswordCrypto');

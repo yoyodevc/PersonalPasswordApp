@@ -2,11 +2,16 @@ package expo.modules.passwordcrypto
 
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import android.util.AtomicFile
+import java.io.File
 import java.nio.charset.StandardCharsets
 import java.security.spec.PBEKeySpec
 import javax.crypto.SecretKeyFactory
 
 class PasswordCryptoModule : Module() {
+  private val lock = Any()
+  private val maxFileBytes = 16 * 1024 * 1024L + 64L
+
   override fun definition() = ModuleDefinition {
     Name("PasswordCrypto")
 
@@ -23,6 +28,60 @@ class PasswordCryptoModule : Module() {
       } finally {
         specification.clearPassword()
       }
+    }
+
+    AsyncFunction("readCommittedAsync") {
+      synchronized(lock) { readFile(activeFile()) }
+    }
+
+    AsyncFunction("readPreviousAsync") {
+      synchronized(lock) { readFile(previousFile()) }
+    }
+
+    AsyncFunction("commitAsync") { bytes: ByteArray, allowReplace: Boolean ->
+      synchronized(lock) {
+        require(bytes.size.toLong() <= maxFileBytes) { "vault too large" }
+        val active = activeFile()
+        if (active.exists() && !allowReplace) throw IllegalStateException("vault already exists")
+        if (active.exists()) preserveActive(active)
+        writeAtomic(active, bytes)
+      }
+    }
+  }
+
+  private fun activeFile() = File(noBackupDir(), "vault.ppvault")
+
+  private fun previousFile() = File(noBackupDir(), "vault.previous.ppvault")
+
+  private fun noBackupDir(): File = requireNotNull(appContext.reactContext).noBackupFilesDir
+
+  private fun readFile(file: File): ByteArray? {
+    if (!file.exists()) return null
+    require(file.length() <= maxFileBytes) { "vault too large" }
+    return file.inputStream().use { it.readBytes() }
+  }
+
+  private fun preserveActive(active: File) {
+    val target = AtomicFile(previousFile())
+    val output = target.startWrite()
+    try {
+      active.inputStream().use { it.copyTo(output) }
+      target.finishWrite(output)
+    } catch (error: Throwable) {
+      target.failWrite(output)
+      throw error
+    }
+  }
+
+  private fun writeAtomic(file: File, bytes: ByteArray) {
+    val target = AtomicFile(file)
+    val output = target.startWrite()
+    try {
+      output.write(bytes)
+      target.finishWrite(output)
+    } catch (error: Throwable) {
+      target.failWrite(output)
+      throw error
     }
   }
 }
