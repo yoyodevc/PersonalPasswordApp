@@ -5,6 +5,7 @@ Date: 2026-09-16
 ## Green checks
 
 - `npm run verify`: 33 focused tests pass; TypeScript passes.
+- `node scripts/verify-config.mjs`: backup, update, theme, package, and blocked-permission guards pass.
 - `npx expo export --platform android`: Android JavaScript bundle exports successfully.
 - `npx expo-modules-autolinking resolve --platform android`: `PasswordCryptoModule` is discovered.
 - Git worktree clean after checkpoint commits.

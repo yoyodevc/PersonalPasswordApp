@@ -25,7 +25,7 @@
     "web": "expo start --web",
     "test": "jest --runInBand",
     "typecheck": "tsc --noEmit",
-    "verify": "npm test -- --silent && npm run typecheck"
+    "verify": "npm test -- --silent && npm run typecheck && node scripts/verify-config.mjs"
   },
   "jest": {
     "preset": "jest-expo"
