@@ -149,6 +149,40 @@ export class VaultSession {
     }
   }
 
+  async exportBackup(): Promise<Uint8Array> {
+    const operation = this.generation;
+    const encrypted = await this.deps.store.readCommitted();
+    this.ensureCurrent(operation);
+    if (!encrypted) throw new Error('no vault to export');
+    this.deps.readHeader(encrypted);
+    return encrypted.slice();
+  }
+
+  async restoreBackup(password: string, candidate: Uint8Array): Promise<void> {
+    const validPassword = validateMasterPassword(password);
+    const operation = this.generation;
+    const header = this.deps.readHeader(candidate);
+    const passwordBytes = new TextEncoder().encode(validPassword);
+    let key: Uint8Array | undefined;
+    try {
+      key = await this.deps.deriveKey(passwordBytes, header.salt, header.iterations);
+      this.ensureCurrent(operation);
+      await this.deps.decrypt(candidate, key);
+      this.ensureCurrent(operation);
+      await this.deps.store.replace(candidate);
+      this.ensureCurrent(operation);
+      this.generation += 1;
+      this.clearUnlockedState();
+      this.state = { status: 'locked', encrypted: candidate.slice() };
+    } catch (error) {
+      if (error instanceof Error && error.message === 'operation cancelled') throw error;
+      throw new Error('Unable to restore backup');
+    } finally {
+      passwordBytes.fill(0);
+      key?.fill(0);
+    }
+  }
+
   addEntry(input: RecordInput): string {
     if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
     const entry = createEntry(input, this.deps.randomUUID(), this.deps.now());

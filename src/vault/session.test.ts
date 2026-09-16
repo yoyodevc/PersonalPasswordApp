@@ -186,6 +186,38 @@ describe('VaultSession', () => {
     await expect(changing).rejects.toThrow('cancelled');
     expect(session.snapshot().status).toBe('locked');
   });
+
+  it('restores an authenticated backup and finishes locked', async () => {
+    const original = new VaultSession(dependencies());
+    await original.start();
+    await original.create('correct horse battery staple', 'correct horse battery staple');
+    const backup = await original.exportBackup();
+
+    const candidate = new VaultSession(dependencies());
+    await candidate.start();
+    await candidate.create('new correct horse battery staple', 'new correct horse battery staple');
+    const candidateBackup = await candidate.exportBackup();
+
+    await original.restoreBackup('new correct horse battery staple', candidateBackup);
+    expect(original.snapshot().status).toBe('locked');
+    await expect(original.unlock('new correct horse battery staple')).resolves.toBeUndefined();
+    original.lock();
+    await expect(original.unlock('correct horse battery staple')).rejects.toThrow('Unable to unlock vault');
+    expect(backup).not.toEqual(candidateBackup);
+  });
+
+  it('keeps the active vault when restore authentication fails', async () => {
+    const session = new VaultSession(dependencies());
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    const candidate = new VaultSession(dependencies());
+    await candidate.start();
+    await candidate.create('new correct horse battery staple', 'new correct horse battery staple');
+
+    await expect(session.restoreBackup('wrong password here', await candidate.exportBackup())).rejects.toThrow('Unable to restore backup');
+    session.lock();
+    await expect(session.unlock('correct horse battery staple')).resolves.toBeUndefined();
+  });
 });
 
 describe('master password', () => {
