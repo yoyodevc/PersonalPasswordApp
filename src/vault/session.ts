@@ -41,6 +41,10 @@ export class VaultSession {
     return { status: 'unlocked', payload: this.state.payload };
   }
 
+  idleLockMinutes(): number {
+    return this.state.status === 'unlocked' ? this.state.payload.settings.idleLockMinutes : 5;
+  }
+
   async start(): Promise<void> {
     const operation = this.generation;
     const encrypted = await this.deps.store.readCommitted();

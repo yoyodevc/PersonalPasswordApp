@@ -1,5 +1,7 @@
-import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
+import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 
+import { LifecycleLock, type LifecycleState } from './lifecycle';
 import { VaultSession, type SessionSnapshot } from './session';
 import { sessionDependencies } from './session-runtime';
 
@@ -19,6 +21,20 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [snapshot, setSnapshot] = useState<SessionSnapshot>(session.snapshot());
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [concealed, setConcealed] = useState(false);
+  const lifecycle = useRef<LifecycleLock | null>(null);
+
+  if (!lifecycle.current) {
+    lifecycle.current = new LifecycleLock({
+      lock: () => {
+        session.lock();
+        setSnapshot(session.snapshot());
+      },
+      conceal: setConcealed,
+      now: () => Date.now(),
+      timeoutMs: 300_000,
+    });
+  }
 
   useEffect(() => {
     session.start()
@@ -29,11 +45,28 @@ export function SessionProvider({ children }: PropsWithChildren) {
       });
   }, [session]);
 
+  useEffect(() => {
+    const controller = lifecycle.current;
+    if (!controller) return undefined;
+    const subscription = AppState.addEventListener('change', (next) => {
+      controller.change(next as LifecycleState);
+    });
+    const timer = setInterval(() => {
+      controller.setTimeoutMs(session.idleLockMinutes() * 60_000);
+      controller.checkIdle();
+    }, 1_000);
+    return () => {
+      subscription.remove();
+      clearInterval(timer);
+    };
+  }, [session]);
+
   const run = async (operation: () => Promise<void>, message: string) => {
     setBusy(true);
     setError(null);
     try {
       await operation();
+      lifecycle.current?.touch();
       setSnapshot(session.snapshot());
     } catch (caught) {
       setError(caught instanceof Error && caught.message.includes('match') ? 'Passwords do not match' : message);
@@ -52,12 +85,13 @@ export function SessionProvider({ children }: PropsWithChildren) {
         unlock: (password) => run(() => session.unlock(password), 'Unable to unlock vault'),
         lock: () => {
           session.lock();
+          lifecycle.current?.markLocked();
           setSnapshot(session.snapshot());
           setError(null);
         },
       }}
     >
-      {children}
+      {concealed ? <View style={styles.cover} /> : <View style={styles.root} onTouchStart={() => lifecycle.current?.touch()}>{children}</View>}
     </SessionContext.Provider>
   );
 }
@@ -67,3 +101,8 @@ export function useVaultSession(): SessionContextValue {
   if (!value) throw new Error('SessionProvider missing');
   return value;
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  cover: { backgroundColor: '#0B1F33', flex: 1 },
+});
