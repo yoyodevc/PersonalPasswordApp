@@ -2,6 +2,10 @@ package expo.modules.passwordcrypto
 
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.os.Build
+import android.os.Bundle
 import android.util.AtomicFile
 import java.io.File
 import java.nio.charset.StandardCharsets
@@ -47,6 +51,21 @@ class PasswordCryptoModule : Module() {
         writeAtomic(active, bytes)
       }
     }
+
+    AsyncFunction("copySensitiveAsync") { text: String ->
+      val clipboard = clipboard()
+      val clip = ClipData.newPlainText("Password", text)
+      if (Build.VERSION.SDK_INT >= 33) {
+        clip.description.extras = Bundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+      }
+      clipboard.setPrimaryClip(clip)
+    }
+
+    AsyncFunction("clearClipboardIfMatchesAsync") { text: String ->
+      val clipboard = clipboard()
+      val current = clipboard.primaryClip?.getItemAt(0)?.coerceToText(requireContext()).toString()
+      if (current == text && Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
+    }
   }
 
   private fun activeFile() = File(noBackupDir(), "vault.ppvault")
@@ -54,6 +73,10 @@ class PasswordCryptoModule : Module() {
   private fun previousFile() = File(noBackupDir(), "vault.previous.ppvault")
 
   private fun noBackupDir(): File = requireNotNull(appContext.reactContext).noBackupFilesDir
+
+  private fun clipboard(): ClipboardManager = requireNotNull(appContext.reactContext).getSystemService(ClipboardManager::class.java)
+
+  private fun requireContext() = requireNotNull(appContext.reactContext)
 
   private fun readFile(file: File): ByteArray? {
     if (!file.exists()) return null

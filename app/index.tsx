@@ -1,8 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Button, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { filterEntries, type RecordInput } from '../src/vault/records';
+import { ClipboardController } from '../src/vault/clipboard';
+import { nativeClipboard } from '../src/vault/native-clipboard';
 import { useVaultSession } from '../src/vault/session-context';
 
 export default function VaultScreen() {
@@ -54,8 +56,22 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [revealedId, setRevealedId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const clipboard = useRef(new ClipboardController(nativeClipboard)).current;
   const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly);
+
+  useEffect(() => {
+    if (!revealedId) return undefined;
+    const timer = setTimeout(() => setRevealedId(null), 15_000);
+    return () => clearTimeout(timer);
+  }, [revealedId]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') setRevealedId(null);
+    });
+    return () => subscription.remove();
+  }, []);
 
   const submit = () => {
     try {
@@ -78,8 +94,10 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       </View>
       {entries.length === 0 ? <Text style={styles.subtitle}>No matching logins.</Text> : entries.map((entry) => (
         <View key={entry.id} style={styles.row}>
-          <View style={styles.rowText}><Text style={styles.rowTitle}>{entry.title}</Text><Text>{entry.username || 'No username'}</Text><Text>Password: ••••••••</Text></View>
+          <View style={styles.rowText}><Text style={styles.rowTitle}>{entry.title}</Text><Text>{entry.username || 'No username'}</Text><Text>Password: {revealedId === entry.id ? entry.password : '••••••••'}</Text></View>
           <View style={styles.rowButtons}>
+            <Button title={revealedId === entry.id ? 'Hide' : 'Reveal'} onPress={() => setRevealedId(revealedId === entry.id ? null : entry.id)} />
+            {revealedId === entry.id ? <Button title="Copy" onPress={() => { void clipboard.copy(entry.password).catch(() => setFormError('Unable to copy password')); }} /> : null}
             <Button title="Edit" onPress={() => { setEditingId(entry.id); setForm(entry); }} />
             <Button title="Delete" onPress={() => Alert.alert('Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
           </View>
