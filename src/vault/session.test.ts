@@ -76,6 +76,19 @@ describe('VaultSession', () => {
     await expect(creating).rejects.toThrow('cancelled');
     expect(session.snapshot().status).not.toBe('unlocked');
   });
+
+  it('edits records and saves explicitly', async () => {
+    const session = new VaultSession(dependencies());
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+
+    const id = session.addEntry({ title: 'GitHub', username: 'user', password: 'secret', url: 'https://github.com', notes: '', favorite: true });
+    expect(session.searchEntries('github', true).map((entry) => entry.id)).toEqual([id]);
+    expect(session.snapshot()).toMatchObject({ status: 'unlocked', dirty: true });
+
+    await session.save();
+    expect(session.snapshot()).toMatchObject({ status: 'unlocked', dirty: false });
+  });
 });
 
 describe('master password', () => {

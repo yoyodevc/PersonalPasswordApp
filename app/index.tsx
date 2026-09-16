@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
+import { filterEntries, type RecordInput } from '../src/vault/records';
 import { useVaultSession } from '../src/vault/session-context';
 
 export default function VaultScreen() {
-  const { snapshot, busy, error, create, unlock, lock } = useVaultSession();
+  const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, lock } = useVaultSession();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
 
@@ -33,13 +34,79 @@ export default function VaultScreen() {
       </CredentialShell>
     );
   }
+  return <VaultUnlocked snapshot={snapshot} busy={busy} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} lock={lock} />;
+}
+
+type FormState = RecordInput;
+const emptyForm: FormState = { title: '', username: '', password: '', url: '', notes: '', favorite: false };
+
+function VaultUnlocked({ snapshot, busy, save, addEntry, updateEntry, deleteEntry, lock }: {
+  snapshot: Extract<ReturnType<typeof useVaultSession>['snapshot'], { status: 'unlocked' }>;
+  busy: boolean;
+  save(): Promise<void>;
+  addEntry(input: RecordInput): void;
+  updateEntry(id: string, input: RecordInput): void;
+  deleteEntry(id: string): void;
+  lock(): void;
+}) {
+  const [query, setQuery] = useState('');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly);
+
+  const submit = () => {
+    try {
+      if (editingId) updateEntry(editingId, form);
+      else addEntry(form);
+      setForm(emptyForm);
+      setEditingId(null);
+      setFormError(null);
+    } catch (caught) {
+      setFormError(caught instanceof Error ? caught.message : 'Invalid login');
+    }
+  };
+
   return (
-    <View style={styles.screen}>
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Vault unlocked</Text>
-      <Text style={styles.subtitle}>No saved logins yet.</Text>
+      <View style={styles.toolbar}>
+        <TextInput accessibilityLabel="Search logins" placeholder="Search" style={styles.input} value={query} onChangeText={setQuery} />
+        <View style={styles.switchRow}><Text>Favorites only</Text><Switch value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
+      </View>
+      {entries.length === 0 ? <Text style={styles.subtitle}>No matching logins.</Text> : entries.map((entry) => (
+        <View key={entry.id} style={styles.row}>
+          <View style={styles.rowText}><Text style={styles.rowTitle}>{entry.title}</Text><Text>{entry.username || 'No username'}</Text><Text>Password: ••••••••</Text></View>
+          <View style={styles.rowButtons}>
+            <Button title="Edit" onPress={() => { setEditingId(entry.id); setForm(entry); }} />
+            <Button title="Delete" onPress={() => Alert.alert('Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
+          </View>
+        </View>
+      ))}
+      <Text style={styles.section}>{editingId ? 'Edit login' : 'Add login'}</Text>
+      {(['title', 'username', 'password', 'url', 'notes'] as const).map((field) => (
+        <TextInput
+          key={field}
+          accessibilityLabel={field}
+          autoCapitalize="none"
+          autoCorrect={false}
+          multiline={field === 'notes'}
+          placeholder={field[0].toUpperCase() + field.slice(1)}
+          secureTextEntry={field === 'password'}
+          style={[styles.input, field === 'notes' && styles.notes]}
+          value={form[field]}
+          onChangeText={(value) => setForm((current) => ({ ...current, [field]: value }))}
+        />
+      ))}
+      <View style={styles.switchRow}><Text>Favorite</Text><Switch value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
+      {formError ? <Text accessibilityRole="alert" style={styles.error}>{formError}</Text> : null}
+      <Button title={editingId ? 'Update login' : 'Add login'} onPress={submit} />
+      {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); }} /> : null}
+      <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />
       <Button title="Lock vault" onPress={lock} />
       <StatusBar style="dark" />
-    </View>
+    </ScrollView>
   );
 }
 
@@ -83,9 +150,18 @@ function Message({ error }: { error: string | null }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F5F7FA', justifyContent: 'center', padding: 24 },
+  content: { backgroundColor: '#F5F7FA', gap: 12, padding: 24 },
   title: { color: '#102A43', fontSize: 28, fontWeight: '700', textAlign: 'center' },
   subtitle: { color: '#486581', fontSize: 16, lineHeight: 24, marginTop: 12, textAlign: 'center' },
   form: { gap: 16, marginTop: 32 },
   input: { backgroundColor: '#FFFFFF', borderColor: '#BCCCDC', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
+  notes: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top' },
+  toolbar: { gap: 8 },
+  switchRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  row: { backgroundColor: '#FFFFFF', borderColor: '#D9E2EC', borderRadius: 8, borderWidth: 1, gap: 8, padding: 12 },
+  rowText: { gap: 4 },
+  rowTitle: { color: '#102A43', fontSize: 18, fontWeight: '700' },
+  rowButtons: { flexDirection: 'row', justifyContent: 'flex-end' },
+  section: { color: '#102A43', fontSize: 20, fontWeight: '700', marginTop: 12 },
   error: { color: '#BA2525', textAlign: 'center' },
 });

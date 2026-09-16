@@ -1,6 +1,7 @@
 import { parseEnvelopeHeader, type EnvelopeHeader } from './envelope';
 import { validateMasterPassword, validateMasterPasswordPair } from './master-password';
-import type { VaultPayload } from './schema';
+import { createEntry, deleteEntry, filterEntries, updateEntry, type RecordInput } from './records';
+import type { VaultEntry, VaultPayload } from './schema';
 
 export type SessionDependencies = {
   store: {
@@ -22,13 +23,13 @@ type InternalState =
   | { status: 'starting' }
   | { status: 'no-vault' }
   | { status: 'locked'; encrypted: Uint8Array }
-  | { status: 'unlocked'; encrypted: Uint8Array; payload: VaultPayload; key: Uint8Array };
+  | { status: 'unlocked'; encrypted: Uint8Array; payload: VaultPayload; key: Uint8Array; dirty: boolean; revision: number };
 
 export type SessionSnapshot =
   | { status: 'starting' }
   | { status: 'no-vault' }
   | { status: 'locked' }
-  | { status: 'unlocked'; payload: VaultPayload };
+  | { status: 'unlocked'; payload: VaultPayload; dirty: boolean };
 
 export class VaultSession {
   private generation = 0;
@@ -38,7 +39,7 @@ export class VaultSession {
 
   snapshot(): SessionSnapshot {
     if (this.state.status !== 'unlocked') return { status: this.state.status };
-    return { status: 'unlocked', payload: this.state.payload };
+    return { status: 'unlocked', payload: this.state.payload, dirty: this.state.dirty };
   }
 
   idleLockMinutes(): number {
@@ -77,7 +78,7 @@ export class VaultSession {
       this.ensureCurrent(operation);
       await this.deps.store.create(encrypted);
       this.ensureCurrent(operation);
-      this.state = { status: 'unlocked', encrypted, payload, key };
+      this.state = { status: 'unlocked', encrypted, payload, key, dirty: false, revision: 0 };
       key = undefined;
     } finally {
       passwordBytes.fill(0);
@@ -98,7 +99,7 @@ export class VaultSession {
       this.ensureCurrent(operation);
       const payload = await this.deps.decrypt(encrypted, key);
       this.ensureCurrent(operation);
-      this.state = { status: 'unlocked', encrypted, payload, key };
+      this.state = { status: 'unlocked', encrypted, payload, key, dirty: false, revision: 0 };
       key = undefined;
     } catch (error) {
       if (error instanceof Error && error.message === 'operation cancelled') throw error;
@@ -106,6 +107,63 @@ export class VaultSession {
     } finally {
       passwordBytes.fill(0);
       key?.fill(0);
+    }
+  }
+
+  addEntry(input: RecordInput): string {
+    if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
+    const entry = createEntry(input, this.deps.randomUUID(), this.deps.now());
+    this.state.payload = { ...this.state.payload, entries: [...this.state.payload.entries, entry], updatedUtc: entry.updatedUtc };
+    this.state.dirty = true;
+    this.state.revision += 1;
+    return entry.id;
+  }
+
+  updateEntry(id: string, input: RecordInput): void {
+    if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
+    const index = this.state.payload.entries.findIndex((entry) => entry.id === id);
+    if (index < 0) throw new Error('entry not found');
+    const updated = updateEntry(this.state.payload.entries[index], input, this.deps.now());
+    const entries = this.state.payload.entries.slice();
+    entries[index] = updated;
+    this.state.payload = { ...this.state.payload, entries, updatedUtc: updated.updatedUtc };
+    this.state.dirty = true;
+    this.state.revision += 1;
+  }
+
+  deleteEntry(id: string): void {
+    if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
+    const entries = deleteEntry(this.state.payload.entries, id);
+    this.state.payload = { ...this.state.payload, entries, updatedUtc: this.deps.now() };
+    this.state.dirty = true;
+    this.state.revision += 1;
+  }
+
+  searchEntries(query: string, favoritesOnly = false): VaultEntry[] {
+    if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
+    return filterEntries(this.state.payload.entries, query, favoritesOnly);
+  }
+
+  async save(): Promise<void> {
+    if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
+    if (!this.state.dirty) return;
+    const operation = this.generation;
+    const revision = this.state.revision;
+    const payload = this.state.payload;
+    const key = this.state.key.slice();
+    try {
+      const header = this.deps.readHeader(this.state.encrypted);
+      const nonce = await this.deps.randomBytes(12);
+      const encrypted = await this.deps.encrypt(payload, key, { iterations: header.iterations, salt: header.salt, nonce });
+      this.ensureCurrent(operation);
+      await this.deps.store.replace(encrypted);
+      this.ensureCurrent(operation);
+      if (this.state.status === 'unlocked') {
+        this.state.encrypted = encrypted;
+        if (this.state.revision === revision) this.state.dirty = false;
+      }
+    } finally {
+      key.fill(0);
     }
   }
 

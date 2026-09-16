@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type PropsWithC
 import { LifecycleLock, type LifecycleState } from './lifecycle';
 import { VaultSession, type SessionSnapshot } from './session';
 import { sessionDependencies } from './session-runtime';
+import type { RecordInput } from './records';
 
 type SessionContextValue = {
   snapshot: SessionSnapshot;
@@ -11,6 +12,10 @@ type SessionContextValue = {
   error: string | null;
   create(password: string, confirmation: string): Promise<void>;
   unlock(password: string): Promise<void>;
+  save(): Promise<void>;
+  addEntry(input: RecordInput): void;
+  updateEntry(id: string, input: RecordInput): void;
+  deleteEntry(id: string): void;
   lock(): void;
 };
 
@@ -83,6 +88,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
         error,
         create: (password, confirmation) => run(() => session.create(password, confirmation), 'Unable to create vault'),
         unlock: (password) => run(() => session.unlock(password), 'Unable to unlock vault'),
+        save: () => run(() => session.save(), 'Unable to save changes'),
+        addEntry: (input) => {
+          session.addEntry(input);
+          lifecycle.current?.touch();
+          setSnapshot(session.snapshot());
+        },
+        updateEntry: (id, input) => {
+          session.updateEntry(id, input);
+          lifecycle.current?.touch();
+          setSnapshot(session.snapshot());
+        },
+        deleteEntry: (id) => {
+          session.deleteEntry(id);
+          lifecycle.current?.touch();
+          setSnapshot(session.snapshot());
+        },
         lock: () => {
           session.lock();
           lifecycle.current?.markLocked();
