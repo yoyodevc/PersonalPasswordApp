@@ -202,7 +202,7 @@ function CredentialShell({ title, subtitle, children }: { title: string; subtitl
     <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}>
       <Text accessibilityRole="header" style={[styles.title, dark && styles.darkTitle]}>{title}</Text>
       <Text style={[styles.subtitle, dark && styles.darkText]}>{subtitle}</Text>
-      <View style={styles.form}>{children}</View>
+      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">{children}</ScrollView>
       <StatusBar style={dark ? 'light' : 'dark'} />
     </SafeAreaView>
   );
