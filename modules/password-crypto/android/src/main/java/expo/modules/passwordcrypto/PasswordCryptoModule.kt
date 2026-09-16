@@ -1,12 +1,20 @@
 package expo.modules.passwordcrypto
 
+import expo.modules.kotlin.Promise
+import expo.modules.kotlin.activityresult.AppContextActivityResultContract
+import expo.modules.kotlin.activityresult.AppContextActivityResultLauncher
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.AtomicFile
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.security.spec.PBEKeySpec
@@ -15,9 +23,16 @@ import javax.crypto.SecretKeyFactory
 class PasswordCryptoModule : Module() {
   private val lock = Any()
   private val maxFileBytes = 16 * 1024 * 1024L + 64L
+  private var openDocumentLauncher: AppContextActivityResultLauncher<String, Uri?>? = null
+  private var createDocumentLauncher: AppContextActivityResultLauncher<String, Uri?>? = null
 
   override fun definition() = ModuleDefinition {
     Name("PasswordCrypto")
+
+    RegisterActivityContracts {
+      openDocumentLauncher = registerForActivityResult(OpenBackupContract())
+      createDocumentLauncher = registerForActivityResult(CreateBackupContract())
+    }
 
     AsyncFunction("derivePbkdf2HmacSha256") { passwordBytes: ByteArray, salt: ByteArray, iterations: Int, keyLengthBytes: Int ->
       require(salt.size == 16) { "invalid salt" }
@@ -66,6 +81,48 @@ class PasswordCryptoModule : Module() {
       val current = clipboard.primaryClip?.getItemAt(0)?.coerceToText(requireContext()).toString()
       if (current == text && Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
     }
+
+    AsyncFunction("readBackupDocumentAsync") { promise: Promise ->
+      val launcher = openDocumentLauncher
+      if (launcher == null) {
+        promise.reject("E_ACTIVITY", "Document picker unavailable", null)
+        return@AsyncFunction
+      }
+      launcher.launch("backup") { uri ->
+        if (uri == null) {
+          promise.resolve(null)
+        } else {
+          try {
+            promise.resolve(readBounded(uri))
+          } catch (error: Throwable) {
+            promise.reject("E_BACKUP_READ", error.message, error)
+          }
+        }
+      }
+    }
+
+    AsyncFunction("writeBackupDocumentAsync") { bytes: ByteArray, promise: Promise ->
+      require(bytes.size.toLong() <= maxFileBytes) { "backup too large" }
+      val launcher = createDocumentLauncher
+      if (launcher == null) {
+        promise.reject("E_ACTIVITY", "Document picker unavailable", null)
+        return@AsyncFunction
+      }
+      launcher.launch("personal-password-backup.ppvault") { uri ->
+        if (uri == null) {
+          promise.resolve(null)
+        } else {
+          try {
+            requireNotNull(appContext.reactContext).contentResolver.openOutputStream(uri).use { output ->
+              requireNotNull(output).write(bytes)
+            }
+            promise.resolve(null)
+          } catch (error: Throwable) {
+            promise.reject("E_BACKUP_WRITE", error.message, error)
+          }
+        }
+      }
+    }
   }
 
   private fun activeFile() = File(noBackupDir(), "vault.ppvault")
@@ -77,6 +134,44 @@ class PasswordCryptoModule : Module() {
   private fun clipboard(): ClipboardManager = requireNotNull(appContext.reactContext).getSystemService(ClipboardManager::class.java)
 
   private fun requireContext() = requireNotNull(appContext.reactContext)
+
+  private fun readBounded(uri: Uri): ByteArray {
+    val resolver = requireContext().contentResolver
+    val output = ByteArrayOutputStream()
+    resolver.openInputStream(uri).use { input ->
+      requireNotNull(input).use { stream ->
+        val buffer = ByteArray(8192)
+        var total = 0L
+        while (true) {
+          val count = stream.read(buffer)
+          if (count < 0) break
+          total += count
+          require(total <= maxFileBytes) { "backup too large" }
+          output.write(buffer, 0, count)
+        }
+      }
+    }
+    return output.toByteArray()
+  }
+
+  private class OpenBackupContract : AppContextActivityResultContract<String, Uri?> {
+    override fun createIntent(context: Context, input: String): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+      .addCategory(Intent.CATEGORY_OPENABLE)
+      .setType("application/octet-stream")
+
+    override fun parseResult(input: String, resultCode: Int, intent: Intent?): Uri? =
+      if (resultCode == Activity.RESULT_OK) intent?.data else null
+  }
+
+  private class CreateBackupContract : AppContextActivityResultContract<String, Uri?> {
+    override fun createIntent(context: Context, input: String): Intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+      .addCategory(Intent.CATEGORY_OPENABLE)
+      .setType("application/octet-stream")
+      .putExtra(Intent.EXTRA_TITLE, input)
+
+    override fun parseResult(input: String, resultCode: Int, intent: Intent?): Uri? =
+      if (resultCode == Activity.RESULT_OK) intent?.data else null
+  }
 
   private fun readFile(file: File): ByteArray? {
     if (!file.exists()) return null

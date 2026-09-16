@@ -5,11 +5,12 @@ import { ActivityIndicator, Alert, AppState, Button, ScrollView, StyleSheet, Swi
 import { filterEntries, type RecordInput } from '../src/vault/records';
 import { ClipboardController } from '../src/vault/clipboard';
 import { nativeClipboard } from '../src/vault/native-clipboard';
+import { nativeBackupDocuments } from '../src/vault/native-backup-documents';
 import { generatePassword } from '../src/vault/password-generator';
 import { useVaultSession } from '../src/vault/session-context';
 
 export default function VaultScreen() {
-  const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, changePassword, lock } = useVaultSession();
+  const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, restoreBackup, lock } = useVaultSession();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
 
@@ -37,13 +38,13 @@ export default function VaultScreen() {
       </CredentialShell>
     );
   }
-  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} changePassword={changePassword} lock={lock} />;
+  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} changePassword={changePassword} exportBackup={exportBackup} restoreBackup={restoreBackup} lock={lock} />;
 }
 
 type FormState = RecordInput;
 const emptyForm: FormState = { title: '', username: '', password: '', url: '', notes: '', favorite: false };
 
-function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, changePassword, lock }: {
+function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, restoreBackup, lock }: {
   snapshot: Extract<ReturnType<typeof useVaultSession>['snapshot'], { status: 'unlocked' }>;
   busy: boolean;
   error: string | null;
@@ -52,6 +53,8 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   updateEntry(id: string, input: RecordInput): void;
   deleteEntry(id: string): void;
   changePassword(currentPassword: string, newPassword: string, confirmation: string): Promise<void>;
+  exportBackup(): Promise<Uint8Array>;
+  restoreBackup(password: string, candidate: Uint8Array): Promise<void>;
   lock(): void;
 }) {
   const [query, setQuery] = useState('');
@@ -62,6 +65,8 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   const [currentMaster, setCurrentMaster] = useState('');
   const [newMaster, setNewMaster] = useState('');
   const [newMasterConfirmation, setNewMasterConfirmation] = useState('');
+  const [restorePassword, setRestorePassword] = useState('');
+  const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const clipboard = useRef(new ClipboardController(nativeClipboard)).current;
   const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly);
@@ -153,6 +158,28 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           setNewMasterConfirmation('');
         });
       }} />
+      <Text style={styles.section}>Encrypted backup</Text>
+      <Text style={styles.small}>Backup contains ciphertext only. Save changes first.</Text>
+      <Button title="Export backup" onPress={() => {
+        if (snapshot.dirty) {
+          setBackupMessage('Save changes first');
+          return;
+        }
+        void exportBackup().then(nativeBackupDocuments.write).then(() => setBackupMessage('Backup saved')).catch(() => setBackupMessage('Unable to export backup'));
+      }} />
+      <PasswordInput label="Backup master password" value={restorePassword} onChangeText={setRestorePassword} />
+      <Button title="Restore backup" onPress={() => {
+        void nativeBackupDocuments.read().then((candidate) => {
+          if (!candidate) return;
+          Alert.alert('Replace vault?', 'Current vault will be preserved as the previous generation.', [
+            { text: 'Cancel' },
+            { text: 'Restore', style: 'destructive', onPress: () => {
+              void restoreBackup(restorePassword, candidate).finally(() => setRestorePassword(''));
+            } },
+          ]);
+        }).catch(() => setBackupMessage('Unable to read backup'));
+      }} />
+      {backupMessage ? <Text accessibilityRole="alert" style={styles.small}>{backupMessage}</Text> : null}
       <Button title="Lock vault" onPress={lock} />
       <StatusBar style="dark" />
     </ScrollView>
