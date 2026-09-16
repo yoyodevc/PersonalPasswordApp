@@ -1,0 +1,88 @@
+import { MasterPasswordError, validateMasterPassword } from './master-password';
+import { VaultSession, type SessionDependencies } from './session';
+import type { VaultPayload } from './schema';
+
+const payload: VaultPayload = {
+  schemaVersion: 1,
+  vaultId: '123e4567-e89b-12d3-a456-426614174000',
+  createdUtc: '2026-09-16T00:00:00.000Z',
+  updatedUtc: '2026-09-16T00:00:00.000Z',
+  settings: { idleLockMinutes: 5 },
+  entries: [],
+};
+
+function dependencies(overrides: Partial<SessionDependencies> = {}): SessionDependencies {
+  let committed: Uint8Array | null = null;
+  return {
+    store: {
+      readCommitted: async () => committed,
+      readPrevious: async () => null,
+      create: async (bytes) => { committed = bytes; },
+      replace: async (bytes) => { committed = bytes; },
+    },
+    randomBytes: async (length) => new Uint8Array(length),
+    randomUUID: () => payload.vaultId,
+    now: () => payload.createdUtc,
+    deriveKey: async (passwordBytes) => passwordBytes,
+    encrypt: async (_payload, key) => key,
+    decrypt: async (bytes, key) => {
+      if (!bytes.every((value, index) => value === key[index])) throw new Error('bad password');
+      return payload;
+    },
+    readHeader: () => ({
+      iterations: 1_000_000,
+      salt: new Uint8Array(16),
+      nonce: new Uint8Array(12),
+      ciphertextLength: 0,
+    }),
+    ...overrides,
+  };
+}
+
+describe('VaultSession', () => {
+  it('creates a vault only with matching valid passwords', async () => {
+    const session = new VaultSession(dependencies());
+
+    await session.start();
+    await expect(session.create('correct horse battery staple', 'wrong')).rejects.toThrow('match');
+    await expect(session.create('correct horse battery staple', 'correct horse battery staple')).resolves.toBeUndefined();
+    expect(session.snapshot().status).toBe('unlocked');
+  });
+
+  it('stays locked after a wrong password', async () => {
+    const deps = dependencies();
+    const session = new VaultSession(deps);
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    session.lock();
+
+    await expect(session.unlock('wrong password here')).rejects.toThrow('Unable to unlock vault');
+    expect(session.snapshot().status).toBe('locked');
+  });
+
+  it('does not reopen after lock cancels an unlock', async () => {
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    const session = new VaultSession(dependencies({
+      deriveKey: async () => {
+        await pending;
+        return new Uint8Array([1]);
+      },
+    }));
+    await session.start();
+    const creating = session.create('correct horse battery staple', 'correct horse battery staple');
+    session.lock();
+    release?.();
+    await expect(creating).rejects.toThrow('cancelled');
+    expect(session.snapshot().status).not.toBe('unlocked');
+  });
+});
+
+describe('master password', () => {
+  it('keeps exact content and enforces scalar and byte bounds', () => {
+    expect(validateMasterPassword('  five words here  ')).toBe('  five words here  ');
+    expect(() => validateMasterPassword('short')).toThrow(MasterPasswordError);
+    expect(() => validateMasterPassword('😀'.repeat(14))).toThrow(MasterPasswordError);
+    expect(() => validateMasterPassword('a'.repeat(129))).toThrow(MasterPasswordError);
+  });
+});
