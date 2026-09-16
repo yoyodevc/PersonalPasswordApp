@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, AppState, Button, ScrollView, StyleSheet, Swi
 import { filterEntries, type RecordInput } from '../src/vault/records';
 import { ClipboardController } from '../src/vault/clipboard';
 import { nativeClipboard } from '../src/vault/native-clipboard';
+import { generatePassword } from '../src/vault/password-generator';
 import { useVaultSession } from '../src/vault/session-context';
 
 export default function VaultScreen() {
@@ -85,6 +86,16 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
     }
   };
 
+  const makePassword = async () => {
+    try {
+      const password = await generatePassword();
+      setForm((current) => ({ ...current, password }));
+      setFormError(null);
+    } catch {
+      setFormError('Unable to generate password');
+    }
+  };
+
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Vault unlocked</Text>
@@ -105,18 +116,20 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       ))}
       <Text style={styles.section}>{editingId ? 'Edit login' : 'Add login'}</Text>
       {(['title', 'username', 'password', 'url', 'notes'] as const).map((field) => (
-        <TextInput
-          key={field}
-          accessibilityLabel={field}
-          autoCapitalize="none"
-          autoCorrect={false}
-          multiline={field === 'notes'}
-          placeholder={field[0].toUpperCase() + field.slice(1)}
-          secureTextEntry={field === 'password'}
-          style={[styles.input, field === 'notes' && styles.notes]}
-          value={form[field]}
-          onChangeText={(value) => setForm((current) => ({ ...current, [field]: value }))}
-        />
+        <View key={field} style={styles.field}>
+          <TextInput
+            accessibilityLabel={field}
+            autoCapitalize="none"
+            autoCorrect={false}
+            multiline={field === 'notes'}
+            placeholder={field[0].toUpperCase() + field.slice(1)}
+            secureTextEntry={field === 'password'}
+            style={[styles.input, field === 'notes' && styles.notes]}
+            value={form[field]}
+            onChangeText={(value) => setForm((current) => ({ ...current, [field]: value }))}
+          />
+          {field === 'password' ? <Button title="Generate password" onPress={() => { void makePassword(); }} /> : null}
+        </View>
       ))}
       <View style={styles.switchRow}><Text>Favorite</Text><Switch value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
       {formError ? <Text accessibilityRole="alert" style={styles.error}>{formError}</Text> : null}
@@ -175,6 +188,7 @@ const styles = StyleSheet.create({
   subtitle: { color: '#486581', fontSize: 16, lineHeight: 24, marginTop: 12, textAlign: 'center' },
   form: { gap: 16, marginTop: 32 },
   input: { backgroundColor: '#FFFFFF', borderColor: '#BCCCDC', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
+  field: { gap: 8 },
   notes: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top' },
   toolbar: { gap: 8 },
   switchRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
