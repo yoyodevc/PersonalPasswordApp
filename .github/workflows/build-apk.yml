@@ -1,0 +1,43 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build release APK
+        run: ./android/gradlew -p android app:assembleRelease --no-daemon
+
+      - name: Name APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk PersonalPasswordApp.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PersonalPasswordApp-${{ github.sha }}
+          path: PersonalPasswordApp.apk
+          if-no-files-found: error
