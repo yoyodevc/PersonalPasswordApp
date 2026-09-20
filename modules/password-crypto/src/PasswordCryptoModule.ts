@@ -14,6 +14,13 @@ declare class PasswordCryptoModule extends NativeModule<{}> {
   clearClipboardIfMatchesAsync(text: string): Promise<void>;
   readBackupDocumentAsync(): Promise<Uint8Array | null>;
   writeBackupDocumentAsync(bytes: Uint8Array): Promise<void>;
+  setAutofillEntries(entriesJson: string): void;
+  clearAutofillEntries(): void;
+  hasPendingAutofillAuthentication(): boolean;
+  cancelAutofillAuthentication(): void;
+  isAutofillEnabledAsync(): Promise<boolean>;
+  openAutofillSettingsAsync(): Promise<void>;
+  completeAutofillAuthenticationAsync(): Promise<boolean>;
 }
 
 export default requireNativeModule<PasswordCryptoModule>('PasswordCrypto');

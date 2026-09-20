@@ -7,12 +7,36 @@ import { ClipboardController } from '../src/vault/clipboard';
 import { nativeClipboard } from '../src/vault/native-clipboard';
 import { nativeBackupDocuments } from '../src/vault/native-backup-documents';
 import { generatePassword } from '../src/vault/password-generator';
+import { toAutofillEntries } from '../src/vault/autofill';
+import { nativeAutofill } from '../src/vault/native-autofill';
 import { useVaultSession } from '../src/vault/session-context';
 
 export default function VaultScreen() {
   const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, restoreBackup, lock } = useVaultSession();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
+  const [autofillAuthPending, setAutofillAuthPending] = useState(() => nativeAutofill.hasPendingAuthentication());
+
+  useEffect(() => {
+    const refreshAutofillAuth = () => setAutofillAuthPending(nativeAutofill.hasPendingAuthentication());
+    refreshAutofillAuth();
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') refreshAutofillAuth();
+    });
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (snapshot.status === 'unlocked') nativeAutofill.setEntries(toAutofillEntries(snapshot.payload.entries));
+    else nativeAutofill.clearEntries();
+  }, [snapshot]);
+
+  useEffect(() => {
+    if (!autofillAuthPending || snapshot.status !== 'unlocked') return;
+    void nativeAutofill.completeAuthentication().then((completed) => {
+      if (completed) setAutofillAuthPending(false);
+    });
+  }, [autofillAuthPending, snapshot.status]);
 
   if (snapshot.status === 'starting') return <Loading />;
   if (snapshot.status === 'no-vault') {
@@ -29,11 +53,12 @@ export default function VaultScreen() {
   }
   if (snapshot.status === 'locked') {
     return (
-      <CredentialShell title="Vault locked" subtitle="Enter master password to open saved logins.">
+      <CredentialShell title={autofillAuthPending ? 'Unlock to fill login' : 'Vault locked'} subtitle={autofillAuthPending ? 'Unlock Personal Password to return a login suggestion.' : 'Enter master password to open saved logins.'}>
         <PasswordInput label="Master password" value={password} onChangeText={setPassword} />
         <Action busy={busy} title="Unlock" onPress={() => {
           void unlock(password).finally(() => setPassword(''));
         }} />
+        {autofillAuthPending ? <Button title="Cancel autofill" onPress={() => { nativeAutofill.cancelAuthentication(); setAutofillAuthPending(false); }} /> : null}
         <Message error={error} />
       </CredentialShell>
     );
@@ -149,6 +174,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); }} /> : null}
       <Message error={error} />
       <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />
+      <AutofillControls />
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Change master password</Text>
       <Text style={[styles.small, dark && styles.darkText]}>Older backup copy may still need the old password.</Text>
       <PasswordInput label="Current master password" value={currentMaster} onChangeText={setCurrentMaster} />
@@ -188,6 +214,29 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
     </ScrollView>
     </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+function AutofillControls() {
+  const dark = useColorScheme() === 'dark';
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const refresh = () => { void nativeAutofill.isEnabled().then(setEnabled); };
+    refresh();
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') refresh();
+    });
+    return () => subscription.remove();
+  }, []);
+
+  if (Platform.OS !== 'android') return null;
+  return (
+    <View style={styles.autofill}>
+      <Text style={[styles.section, dark && styles.darkTitle]}>Password autofill</Text>
+      <Text style={[styles.small, dark && styles.darkText]}>{enabled ? 'Enabled. Android can suggest saved logins above the keyboard.' : 'Enable this app as Android’s autofill service to get login suggestions above the keyboard.'}</Text>
+      <Button title={enabled ? 'Autofill settings' : 'Enable password autofill'} onPress={() => { void nativeAutofill.openSettings(); }} />
+    </View>
   );
 }
 
@@ -241,6 +290,7 @@ const styles = StyleSheet.create({
   title: { color: '#102A43', fontSize: 28, fontWeight: '700', textAlign: 'center' },
   subtitle: { color: '#486581', fontSize: 16, lineHeight: 24, marginTop: 12, textAlign: 'center' },
   form: { gap: 16, marginTop: 32 },
+  autofill: { gap: 8 },
   input: { backgroundColor: '#FFFFFF', borderColor: '#BCCCDC', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
   field: { gap: 8 },
   notes: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top' },

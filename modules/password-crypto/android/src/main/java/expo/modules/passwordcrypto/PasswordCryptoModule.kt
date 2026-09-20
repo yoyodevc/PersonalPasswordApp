@@ -14,6 +14,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
+import android.provider.Settings
+import android.view.autofill.AutofillManager
 import android.util.AtomicFile
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -123,6 +125,49 @@ class PasswordCryptoModule : Module() {
           }
         }
       }
+    }
+
+    Function("setAutofillEntries") { entriesJson: String ->
+      AutofillState.setEntries(entriesJson)
+    }
+
+    Function("clearAutofillEntries") {
+      AutofillState.clearEntries()
+    }
+
+    Function("hasPendingAutofillAuthentication") {
+      AutofillState.hasPendingAuthentication()
+    }
+
+    Function("cancelAutofillAuthentication") {
+      AutofillState.clearPendingAuthentication()
+    }
+
+    AsyncFunction("isAutofillEnabledAsync") {
+      if (Build.VERSION.SDK_INT < 26) {
+        false
+      } else {
+        val manager = requireContext().getSystemService(AutofillManager::class.java)
+        manager?.isAutofillSupported == true && manager.autofillServiceComponentName?.packageName == requireContext().packageName
+      }
+    }
+
+    AsyncFunction("openAutofillSettingsAsync") {
+      if (Build.VERSION.SDK_INT >= 26) {
+        val activity = requireNotNull(appContext.currentActivity)
+        activity.startActivity(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).setData(Uri.parse("package:${activity.packageName}")))
+      }
+    }
+
+    AsyncFunction("completeAutofillAuthenticationAsync") {
+      val activity = appContext.currentActivity ?: return@AsyncFunction false
+      val fields = AutofillState.takePendingAuthentication() ?: return@AsyncFunction false
+      val entries = AutofillState.entries()
+      if (entries.isEmpty()) return@AsyncFunction false
+      val response = PersonalPasswordAutofillService.buildAutofillResponse(activity, fields, entries)
+      activity.setResult(Activity.RESULT_OK, Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, response))
+      activity.finish()
+      true
     }
   }
 

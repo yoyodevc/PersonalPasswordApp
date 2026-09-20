@@ -5,6 +5,7 @@ import { LifecycleLock, type LifecycleState } from './lifecycle';
 import { VaultSession, type SessionSnapshot } from './session';
 import { sessionDependencies } from './session-runtime';
 import type { RecordInput } from './records';
+import { nativeAutofill } from './native-autofill';
 
 type SessionContextValue = {
   snapshot: SessionSnapshot;
@@ -35,6 +36,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   if (!lifecycle.current) {
     lifecycle.current = new LifecycleLock({
       lock: () => {
+        nativeAutofill.clearEntries();
         session.lock();
         setSnapshot(session.snapshot());
       },
@@ -111,6 +113,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSnapshot(session.snapshot());
         },
         lock: () => {
+          nativeAutofill.clearEntries();
           session.lock();
           lifecycle.current?.markLocked();
           setSnapshot(session.snapshot());
