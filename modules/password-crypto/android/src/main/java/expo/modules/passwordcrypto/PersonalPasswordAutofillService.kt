@@ -101,7 +101,7 @@ class PersonalPasswordAutofillService : AutofillService() {
     var password: AutofillId? = null
     fun visit(node: AssistStructure.ViewNode) {
       if (password == null && isPassword(node)) password = node.autofillId
-      if (username == null && password != node.autofillId && isUsername(node)) username = node.autofillId
+      if (username == null && password != node.autofillId && isEmail(node)) username = node.autofillId
       for (index in 0 until node.childCount) visit(node.getChildAt(index))
     }
     for (window in 0 until structure.windowNodeCount) visit(structure.getWindowNodeAt(window).rootViewNode)
@@ -118,12 +118,12 @@ class PersonalPasswordAutofillService : AutofillService() {
     )
   }
 
-  private fun isUsername(node: AssistStructure.ViewNode): Boolean {
+  private fun isEmail(node: AssistStructure.ViewNode): Boolean {
     val hints = node.autofillHints.orEmpty()
-    return hints.any { hint ->
-      hint.contains("username", ignoreCase = true) ||
-        hint.contains("email", ignoreCase = true) ||
-        hint.contains("phone", ignoreCase = true)
-    } || node.autofillId != null && node.inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT
+    val variation = node.inputType and InputType.TYPE_MASK_VARIATION
+    return hints.any { it.contains("email", ignoreCase = true) } || variation in setOf(
+      InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+      InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
+    )
   }
 }
