@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Alert, AppState, Button, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme } from 'react-native';
 
 import { filterEntries, type RecordInput } from '../src/vault/records';
 import { ClipboardController } from '../src/vault/clipboard';
@@ -132,49 +132,56 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   };
 
   return (
-    <SafeAreaView style={[styles.safe, dark && styles.darkScreen]}>
+    <SafeAreaView style={[styles.safe, styles.background, dark && styles.darkScreen]}>
     <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView accessibilityLabel="Vault login list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
-      <Text accessibilityRole="header" style={[styles.title, dark && styles.darkTitle]}>Vault unlocked</Text>
+      <Text accessibilityRole="header" style={[styles.title, styles.vaultTitle, dark && styles.darkTitle]}>Your vault</Text>
+      <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} saved logins · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
       <View style={styles.toolbar}>
-        <TextInput accessibilityLabel="Search logins" placeholder="Search" placeholderTextColor={dark ? '#B8C7D3' : undefined} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
-        <View style={styles.switchRow}><Text style={dark && styles.darkText}>Favorites only</Text><Switch accessibilityLabel="Show favorite logins only" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
+        <TextInput accessibilityLabel="Search logins" placeholder="Search logins" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} selectionColor={dark ? '#5EEAD4' : '#0F766E'} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
+        <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch accessibilityLabel="Show favorite logins only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
       </View>
       {entries.length === 0 ? <Text style={[styles.subtitle, dark && styles.darkText]}>No matching logins.</Text> : entries.map((entry) => (
-        <View key={entry.id} style={[styles.row, dark && styles.darkRow]} accessible accessibilityLabel={`Login ${entry.title}`}>
-          <View style={styles.rowText}><Text style={[styles.rowTitle, dark && styles.darkTitle]}>{entry.title}</Text><Text style={dark && styles.darkText}>{entry.username || 'No username'}</Text><Text style={dark && styles.darkText}>Password: {revealedId === entry.id ? entry.password : '••••••••'}</Text></View>
+        <View key={entry.id} style={[styles.row, dark && styles.darkRow]}>
+          <View style={styles.rowText}><Text accessibilityRole="header" style={[styles.rowTitle, dark && styles.darkTitle]}>{entry.title}</Text><Text style={[styles.body, dark && styles.darkText]}>{entry.username || 'No username'}</Text><Text style={[styles.body, dark && styles.darkText]}>Password: {revealedId === entry.id ? entry.password : '••••••••'}</Text></View>
           <View style={styles.rowButtons}>
             <Button title={revealedId === entry.id ? 'Hide' : 'Reveal'} onPress={() => setRevealedId(revealedId === entry.id ? null : entry.id)} />
             {revealedId === entry.id ? <Button title="Copy" onPress={() => { void clipboard.copy(entry.password).catch(() => setFormError('Unable to copy password')); }} /> : null}
             <Button title="Edit" onPress={() => { setEditingId(entry.id); setForm(entry); }} />
-            <Button title="Delete" onPress={() => Alert.alert('Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
+            <Button tone="danger" title="Delete" onPress={() => Alert.alert('Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
           </View>
         </View>
       ))}
-      <Text style={styles.section}>{editingId ? 'Edit login' : 'Add login'}</Text>
+      <View style={[styles.panel, dark && styles.darkRow]}>
+      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>{editingId ? 'Edit login' : 'Add login'}</Text>
       {(['title', 'username', 'password', 'url', 'notes'] as const).map((field) => (
         <View key={field} style={styles.field}>
+          <Text style={[styles.label, dark && styles.darkText]}>{field === 'url' ? 'Website' : field[0].toUpperCase() + field.slice(1)}</Text>
           <TextInput
             accessibilityLabel={field}
             autoCapitalize="none"
             autoCorrect={false}
             multiline={field === 'notes'}
             placeholder={field[0].toUpperCase() + field.slice(1)}
+            placeholderTextColor={dark ? '#B8C7D3' : '#526777'}
+            selectionColor={dark ? '#5EEAD4' : '#0F766E'}
             secureTextEntry={field === 'password'}
-            style={[styles.input, field === 'notes' && styles.notes]}
+            style={[styles.input, dark && styles.darkInput, field === 'notes' && styles.notes]}
             value={form[field]}
             onChangeText={(value) => setForm((current) => ({ ...current, [field]: value }))}
           />
           {field === 'password' ? <Button title="Generate password" onPress={() => { void makePassword(); }} /> : null}
         </View>
       ))}
-      <View style={styles.switchRow}><Text>Favorite</Text><Switch value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
-      {formError ? <Text accessibilityRole="alert" style={styles.error}>{formError}</Text> : null}
-      <Button title={editingId ? 'Update login' : 'Add login'} onPress={submit} />
+      <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch accessibilityLabel="Favorite login" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
+      <Message error={formError} />
+      <Button tone="primary" title={editingId ? 'Update login' : 'Add login'} onPress={submit} />
       {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); }} /> : null}
+      </View>
       <Message error={error} />
       <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />
       <AutofillControls />
+      <View style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Change master password</Text>
       <Text style={[styles.small, dark && styles.darkText]}>Older backup copy may still need the old password.</Text>
       <PasswordInput label="Current master password" value={currentMaster} onChangeText={setCurrentMaster} />
@@ -187,6 +194,8 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           setNewMasterConfirmation('');
         });
       }} />
+      </View>
+      <View style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Encrypted backup</Text>
       <Text style={[styles.small, dark && styles.darkText]}>Backup contains ciphertext only. Save changes first.</Text>
       <Button title="Export backup" onPress={() => {
@@ -209,6 +218,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
         }).catch(() => setBackupMessage('Unable to read backup'));
       }} />
       {backupMessage ? <Text accessibilityRole="alert" style={[styles.small, dark && styles.darkText]}>{backupMessage}</Text> : null}
+      </View>
       <Button title="Lock vault" onPress={lock} />
       <StatusBar style={dark ? 'light' : 'dark'} />
     </ScrollView>
@@ -232,8 +242,8 @@ function AutofillControls() {
 
   if (Platform.OS !== 'android') return null;
   return (
-    <View style={styles.autofill}>
-      <Text style={[styles.section, dark && styles.darkTitle]}>Password autofill</Text>
+    <View style={[styles.panel, dark && styles.darkRow]}>
+      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Password autofill</Text>
       <Text style={[styles.small, dark && styles.darkText]}>{enabled ? 'Enabled. Android can suggest saved logins above the keyboard.' : 'Enable this app as Android’s autofill service to get login suggestions above the keyboard.'}</Text>
       <Button title={enabled ? 'Autofill settings' : 'Enable password autofill'} onPress={() => { void nativeAutofill.openSettings(); }} />
     </View>
@@ -242,16 +252,21 @@ function AutofillControls() {
 
 function Loading() {
   const dark = useColorScheme() === 'dark';
-  return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}><ActivityIndicator accessibilityLabel="Loading vault" /></SafeAreaView>;
+  return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}><ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Loading vault" /><StatusBar style={dark ? 'light' : 'dark'} /></SafeAreaView>;
 }
 
 function CredentialShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   const dark = useColorScheme() === 'dark';
   return (
     <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}>
+      <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.credentialContent} keyboardShouldPersistTaps="handled">
+      <Text style={[styles.eyebrow, dark && styles.darkText]}>PERSONAL PASSWORD</Text>
       <Text accessibilityRole="header" style={[styles.title, dark && styles.darkTitle]}>{title}</Text>
       <Text style={[styles.subtitle, dark && styles.darkText]}>{subtitle}</Text>
-      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      <View style={[styles.form, styles.panel, dark && styles.darkRow]}>{children}</View>
+      </ScrollView>
+      </KeyboardAvoidingView>
       <StatusBar style={dark ? 'light' : 'dark'} />
     </SafeAreaView>
   );
@@ -260,22 +275,36 @@ function CredentialShell({ title, subtitle, children }: { title: string; subtitl
 function PasswordInput({ label, value, onChangeText }: { label: string; value: string; onChangeText(value: string): void }) {
   const dark = useColorScheme() === 'dark';
   return (
+    <View style={styles.field}>
+    <Text style={[styles.label, dark && styles.darkText]}>{label}</Text>
     <TextInput
       accessibilityLabel={label}
       autoCapitalize="none"
       autoCorrect={false}
       placeholder={label}
-      placeholderTextColor={dark ? '#B8C7D3' : undefined}
+      placeholderTextColor={dark ? '#B8C7D3' : '#526777'}
+      selectionColor={dark ? '#5EEAD4' : '#0F766E'}
       secureTextEntry
       style={[styles.input, dark && styles.darkInput]}
       value={value}
       onChangeText={onChangeText}
     />
+    </View>
+  );
+}
+
+function Button({ title, onPress, tone = 'secondary' }: { title: string; onPress(): void; tone?: 'primary' | 'secondary' | 'danger' }) {
+  const dark = useColorScheme() === 'dark';
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [styles.button, dark && styles.darkButton, tone === 'primary' && styles.primaryButton, pressed && styles.pressedButton]}>
+      <Text style={[styles.buttonText, dark && styles.darkButtonText, tone === 'danger' && (dark ? styles.darkError : styles.error), tone === 'primary' && styles.primaryButtonText]}>{title}</Text>
+    </Pressable>
   );
 }
 
 function Action({ busy, title, onPress }: { busy: boolean; title: string; onPress(): void }) {
-  return busy ? <ActivityIndicator accessibilityLabel="Working" /> : <Button title={title} onPress={onPress} />;
+  const dark = useColorScheme() === 'dark';
+  return busy ? <ActivityIndicator style={styles.working} color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Working" /> : <Button tone="primary" title={title} onPress={onPress} />;
 }
 
 function Message({ error }: { error: string | null }) {
@@ -285,28 +314,42 @@ function Message({ error }: { error: string | null }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  screen: { flex: 1, backgroundColor: '#F5F7FA', justifyContent: 'center', padding: 24 },
-  content: { backgroundColor: '#F5F7FA', gap: 12, padding: 24 },
+  background: { backgroundColor: '#F5F7FA' },
+  screen: { flex: 1, backgroundColor: '#F5F7FA', padding: 24 },
+  content: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 16, padding: 20, paddingBottom: 48 },
+  credentialContent: { flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 480, alignSelf: 'center', paddingVertical: 32 },
+  eyebrow: { color: '#486581', fontSize: 12, fontWeight: '700', letterSpacing: 2, textAlign: 'center', marginBottom: 16 },
+  vaultTitle: { textAlign: 'left', marginTop: 16 },
+  body: { color: '#334E68', fontSize: 15, lineHeight: 22 },
+  label: { color: '#334E68', fontSize: 14, fontWeight: '600' },
   title: { color: '#102A43', fontSize: 28, fontWeight: '700', textAlign: 'center' },
   subtitle: { color: '#486581', fontSize: 16, lineHeight: 24, marginTop: 12, textAlign: 'center' },
   form: { gap: 16, marginTop: 32 },
-  autofill: { gap: 8 },
-  input: { backgroundColor: '#FFFFFF', borderColor: '#BCCCDC', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
+  panel: { backgroundColor: '#FFFFFF', borderColor: '#D9E2EC', borderWidth: 1, borderRadius: 12, padding: 20, gap: 16 },
+  input: { color: '#102A43', backgroundColor: '#FFFFFF', borderColor: '#71869A', borderRadius: 8, borderWidth: 1, fontSize: 16, minHeight: 52, paddingHorizontal: 14, paddingVertical: 12 },
   field: { gap: 8 },
   notes: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top' },
   toolbar: { gap: 8 },
-  switchRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  row: { backgroundColor: '#FFFFFF', borderColor: '#D9E2EC', borderRadius: 8, borderWidth: 1, gap: 8, padding: 12 },
+  switchRow: { minHeight: 48, gap: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  row: { backgroundColor: '#FFFFFF', borderColor: '#D9E2EC', borderRadius: 12, borderWidth: 1, gap: 16, padding: 20 },
   rowText: { gap: 4 },
   rowTitle: { color: '#102A43', fontSize: 18, fontWeight: '700' },
-  rowButtons: { flexDirection: 'row', justifyContent: 'flex-end' },
-  section: { color: '#102A43', fontSize: 20, fontWeight: '700', marginTop: 12 },
-  small: { color: '#486581', fontSize: 13 },
+  rowButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  section: { color: '#102A43', fontSize: 20, fontWeight: '700' },
+  small: { color: '#486581', fontSize: 14, lineHeight: 21 },
+  button: { minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#E8F0F2', borderWidth: 1, borderColor: '#71869A' },
+  buttonText: { color: '#115E59', fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  darkButton: { backgroundColor: '#263C46', borderColor: '#71869A' },
+  darkButtonText: { color: '#99F6E4' },
+  primaryButton: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
+  primaryButtonText: { color: '#FFFFFF' },
+  pressedButton: { borderColor: '#0F766E', transform: [{ scale: 0.98 }] },
+  working: { minHeight: 48 },
   error: { color: '#BA2525', textAlign: 'center' },
   darkScreen: { backgroundColor: '#101820' },
   darkTitle: { color: '#F5F7FA' },
   darkText: { color: '#D5E2EC' },
-  darkInput: { backgroundColor: '#1E2A35', borderColor: '#526777', color: '#F5F7FA' },
-  darkRow: { backgroundColor: '#1E2A35', borderColor: '#526777' },
+  darkInput: { backgroundColor: '#101820', borderColor: '#71869A', color: '#F5F7FA' },
+  darkRow: { backgroundColor: '#1E2A35', borderColor: '#3E5261' },
   darkError: { color: '#FFB4AB' },
 });
