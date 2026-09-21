@@ -2,7 +2,7 @@
   "expo": {
     "name": "Personal Password",
     "slug": "personal-password-app",
-    "version": "1.0.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,6 +11,7 @@
     },
     "android": {
       "allowBackup": false,
+      "versionCode": 2,
       "blockedPermissions": [
         "android.permission.INTERNET",
         "android.permission.READ_EXTERNAL_STORAGE",
