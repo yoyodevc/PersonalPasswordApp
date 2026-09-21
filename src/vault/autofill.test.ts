@@ -42,5 +42,6 @@ describe('Android autofill field detection', () => {
 
     expect(service).not.toContain('InputType.TYPE_CLASS_TEXT');
     expect(service).not.toContain('hint.contains("phone"');
+    expect(service).not.toContain('InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD');
   });
 });

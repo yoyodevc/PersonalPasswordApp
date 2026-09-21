@@ -113,7 +113,6 @@ class PersonalPasswordAutofillService : AutofillService() {
     val variation = node.inputType and InputType.TYPE_MASK_VARIATION
     return hints.any { it.contains("password", ignoreCase = true) } || variation in setOf(
       InputType.TYPE_TEXT_VARIATION_PASSWORD,
-      InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
       InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
     )
   }
