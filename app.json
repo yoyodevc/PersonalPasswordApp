@@ -4,7 +4,7 @@
     "slug": "personal-password-app",
     "version": "1.1.1",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/personal-password-icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
@@ -19,10 +19,9 @@
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#101820",
+        "foregroundImage": "./assets/personal-password-foreground.png",
+        "monochromeImage": "./assets/personal-password-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.yoyodev.personalpasswordapp"

@@ -1,14 +1,16 @@
 # Password App — Android implementation plan
 
-Status: planning complete; implementation not started. Confirmed platform: the user's Android phone. Assumptions: one person, one offline vault; Android 10 or newer. No existing application code was inspected or changed during planning.
+Status: Task 0 specification reconciliation complete; implementation status must still be verified task by task. Existing source contains substantial version 1 functionality, but unchecked tasks remain unchecked until focused evidence exists. Starting platform: Android 10 or newer; optional encrypted cloud sync follows the local vault.
 
 ## Product decision
 
-Build an Expo/React Native Android password vault with a polished mobile interface. The MVP supports create/unlock, login records, search/favorites, reveal/copy, password generation, automatic locking, master-password change, and encrypted backup/restore.
+Build an Expo/React Native Android password manager and security dashboard. First deliver a usable local vault; then folders/tags, secure notes, local strength/reuse analysis, optional compromised-password checks, encrypted sync, MFA, and session/device management. Preserve the existing password generator and recovery protections.
+
+This revision supersedes the older offline-only scope and PBKDF2-only architecture where they conflict. The older design remains useful for unchanged Android lifecycle, storage, clipboard, and backup requirements. Task 0 reconciles that design before implementation; do not implement conflicting specifications or silently overwrite existing vault data.
 
 ## Documentation map
 
-- [Product, security, storage, structure, and design](../docs/password-app-design.md) — authoritative specification.
+- [Product, security, storage, structure, and design](../docs/password-app-design.md) — previous detailed specification; reconcile through Task 0 before implementation.
 - [Ordered implementation checklist](todo.md) — dependencies and acceptance checks.
 - [Prompt for Sol](../docs/sol-implementation-prompt.md) — copy into a task with this repository attached.
 
@@ -17,18 +19,57 @@ Build an Expo/React Native Android password vault with a polished mobile interfa
 1. TypeScript, React Native, Expo SDK, Expo Router, and React state/hooks: one application language and an Expo-managed UI workflow.
 2. One Expo app with clear internal responsibilities. Use a development build because durable atomic storage needs a small local Android Expo module; Expo Go is not the release/runtime target.
 3. One authenticated encrypted file in private no-backup storage; search in unlocked memory. Explicit encrypted exports provide device-independent recovery.
-4. A narrow Kotlin Expo module composes Android's PBKDF2 and AtomicFile APIs; expo-crypto provides AES-256-GCM and randomness. No cryptographic algorithm is implemented by the project.
+4. Use a maintained, vetted Argon2id implementation for client-side key derivation and supported AES-256-GCM APIs for encryption. Verify Android/Expo compatibility before choosing a dependency; installation requires permission. Retain the narrow native storage module. Do not write cryptographic primitives.
 5. Implement authenticated storage, recovery, and lifecycle locking before visual polish.
 6. Apply ponytail full mode: native tools and small direct implementations; never remove security controls or data-loss checks to shorten code.
+
+## Security contract to specify before coding
+
+- Generate a random 256-bit vault key on the client. Derive a wrapping key from the master password using Argon2id and a random per-vault salt; encrypt the vault key under the wrapping key. Encrypt vault content under the vault key. The server receives neither password nor either plaintext key.
+- Version the envelope. Store KDF identity, bounded parameters, salt, wrapped vault key, and authenticated ciphertext. Authenticate canonical context identifying the format and purpose; bind synced envelopes to their vault identity. Give key wrapping and content encryption independent fresh 96-bit nonces and 128-bit tags; never reuse a nonce under the same key. Authenticate before parsing decrypted content.
+- Benchmark Argon2id on the minimum supported and target Android devices. Record chosen memory/time/parallelism parameters, justified limits, and measured unlock latency before Task 2. Use published vectors and reject unreasonable file-supplied parameters before allocation. Parameter guidance: [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html#section-4). AES-GCM nonce guidance: [MDN](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams).
+- Encrypt credentials, titles, URLs, folders, tags, notes, and dashboard-derived data. Search and analysis run in unlocked memory. Only version/crypto headers and necessary account/sync metadata remain outside ciphertext. Document server-visible identifiers, sizes, timestamps, and traffic patterns.
+- Keep account authentication separate from vault unlock. Prefer the existing account stack; if none exists, select one maintained authentication solution during Task 0. The vault master password is never an account login credential sent to the server. Account password/MFA recovery must not imply vault recovery.
+- New installations use the revised format. If PBKDF2 vaults already exist, retain a bounded legacy reader and migrate only after successful unlock, validation, and a durable new-format commit; preserve a recoverable encrypted original. Never label the migration complete based solely on a round trip generated by the new writer.
+- Master-password changes rewrap the vault key with fresh salt/nonce and commit before switching active state. Old backups remain accessible with their old password. Changing that password does not revoke previously copied vault keys; account revocation blocks future sync access, not offline copies. Suspected key compromise requires a separately specified key-rotation workflow.
+- Lock discards key references, plaintext records, analysis results, and pending UI results. Zero mutable buffers where supported; do not promise complete JavaScript heap erasure. Local lock and account sign-out are separate state transitions, both concealing secrets immediately.
+
+## Network and sync decisions
+
+The first local milestones remain offline. Enable INTERNET permission only when implementing the opt-in breach-check milestone; keep analytics and runtime code downloads disabled. A later authenticated sync API stores one opaque encrypted snapshot per vault, with owner authorization and an opaque revision used for conditional writes. Reject stale writes rather than silently overwriting another device's vault. Never automatically merge ciphertext or plaintext records in the first sync release.
+
+Compromised-password checking uses Pwned Passwords range queries: hash locally, send only the first five SHA-1 hex characters, request response padding, and compare suffixes locally. SHA-1 is used only for this lookup protocol. Queries are opt-in, run after explicit checks rather than each keystroke, and report network failures as unknown. Avoid logging hashes/prefixes; document the residual prefix/IP exposure. Protocol: [HIBP API](https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange).
+
+Supabase Auth protects the sync account with TOTP and server-enforced AAL2. It is not a TOTP-code vault feature. Require recent authentication for enrollment and removal. Recovery codes are deferred because Supabase does not supply that flow; do not invent custom account recovery in this roadmap. Persist session credentials only through platform secure storage. Device management controls app sync grants keyed to the authenticated Supabase session ID; revocation blocks subsequent sync requests but does not remotely erase offline vaults. Supabase access tokens may remain valid until expiry, so every sync request must also check the app revocation record.
 
 ## Phases and exit gates
 
 | Phase | Tasks | Exit gate |
 |---|---|---|
-| Foundation and risk proof | 1–3 | Buildable Android shell; verified encryption; failed-write recovery |
+| Specification reconciliation | 0 | Existing implementation mapped; revised envelope/auth choices and migration path specified |
+| Foundation and risk proof | 1–3 | Buildable Android shell; verified Argon2id/encryption; failed-write recovery |
 | First usable vault | 4–6 | Create → save → restart → unlock → find → lock works |
 | Complete MVP workflows | 7–10 | Copy/generation/password change/restore verified on Android |
-| Portfolio finish | 11–12 | Accessible finished screens; tested APK; honest documentation |
+| Organize and assess | 11–15 | Encrypted folders/tags/notes; accurate local dashboard |
+| Optional breach checks | 16 | Consent and prefix-only requests verified; failures remain unknown |
+| Account and encrypted sync | 17–19 | Server stores ciphertext; cross-account access denied; conflict cannot lose data |
+| MFA and sessions | 20–22 | Enrollment/recovery/revocation verified; revoked sessions cannot sync |
+| Security evidence | 23 | Threat model and synthetic server/network evidence support portfolio claims |
+| Portfolio finish | 24–25 | Accessible finished screens; tested APK; honest documentation |
+
+## Sol execution contract
+
+Use [the Sol prompt](../docs/sol-implementation-prompt.md). Execute exactly one numbered task per user-authorized turn. Start with Task 0, then follow the checklist in order. If a task requires more than three file reads, request the extra reading scope; do not guess API names, source paths, or current implementation status. If a task proves larger than one focused change, split its checklist before implementing it.
+
+Each task must identify actual touched files and one narrow verification command or device procedure before editing. Implement only its acceptance criteria, record evidence and remaining blockers, and stop. Never turn this roadmap into one giant implementation prompt. Existing checkboxes are requirements, not evidence that features exist.
+
+## Portfolio proof and boundaries
+
+The intended claim is: “Encryption and decryption happen on the Android client; the sync server receives ciphertext and cannot decrypt vault content with the data it stores.” Demonstrate this using synthetic records, a captured sync request, a server-storage example, and automated cross-account/tamper checks. Do not claim this until Tasks 18–19 and 23 provide evidence.
+
+Explain the limits: weak master passwords permit offline guessing; compromised clients can read an unlocked vault; the server sees operational metadata and can deny service. Authenticated encryption alone does not detect replay of an old valid snapshot; conditional revisions address concurrent writes, not a malicious server rolling back history. No independent audit is implied. Lost master passwords have no server reset path to existing vault contents.
+
+Sharing, browser extensions, autofill providers, attachments, and remote wiping remain outside this roadmap.
 
 Follow [todo.md](todo.md). Each task is a reviewable change. Under AGENTS.md, finish one task, report, and stop; do not start the next automatically.
 

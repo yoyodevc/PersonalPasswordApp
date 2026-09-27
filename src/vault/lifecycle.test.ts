@@ -24,9 +24,10 @@ describe('LifecycleLock', () => {
     lifecycle.change('background');
     expect(locks).toBe(1);
     lifecycle.change('active');
+    lifecycle.touch();
     now = 300_000;
     lifecycle.checkIdle();
-    expect(locks).toBe(1);
+    expect(locks).toBe(2);
   });
 
   it('touch resets idle timer', () => {
@@ -39,5 +40,23 @@ describe('LifecycleLock', () => {
     now = 598_000;
     lifecycle.checkIdle();
     expect(locks).toBe(0);
+  });
+
+  it('checks expiry before revealing after a configuration pause', () => {
+    let now = 0;
+    let concealed = false;
+    const events: string[] = [];
+    const lifecycle = new LifecycleLock({
+      lock: () => { events.push(`lock:${concealed}`); },
+      conceal: (value) => { concealed = value; events.push(`conceal:${value}`); },
+      now: () => now,
+      timeoutMs: 300_000,
+    });
+
+    lifecycle.change('inactive');
+    now = 300_000;
+    lifecycle.change('active');
+
+    expect(events).toEqual(['conceal:true', 'lock:true', 'conceal:false']);
   });
 });

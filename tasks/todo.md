@@ -2,35 +2,82 @@
 
 Source of truth: [design](../docs/password-app-design.md). Complete one task per authorized change, run its focused check, record results, and stop. Proposed file names are not existing-code claims. S means about 1–2 files; M about 3–5; split larger tasks before coding.
 
+## Phase 0 — reconcile the specification
+
+### 0. Resolve the revised design before implementation — S
+
+Dependencies: none. Likely files: existing design document, plan, and relevant implementation entry point after searching. No implementation in this task.
+
+- [x] Map existing implementation and installed crypto/auth capabilities without broad reading; update the previous design to agree with tasks/plan.md, preserving unchanged Android safeguards.
+- [x] Specify the exact versioned Argon2id/key-wrapping envelope, benchmark procedure, bounds, legacy migration, and account-auth choice. Chosen later stack: Supabase Auth/Postgres/Edge Function. Installation approval is required for Argon2Kt 1.6.0, then later Supabase and secure-store packages.
+- [x] Verify: requirements trace to Tasks 1–25; PBKDF2 is legacy-read-only after migration and network remains absent until Task 16. Next task paths: `package.json`, `app.json`, `app/_layout.tsx`; focused checks: existing Jest command plus Android debug launch/merged-manifest inspection.
+
 ## Phase 1 — foundation and risk proof
 
 ### 1. Build the minimal Expo shell — M
 
 Dependencies: none. Likely files: package/app configuration, Expo Router layout/index, theme, test configuration.
 
-- [ ] Use installed compatible tooling; ask before package/SDK installation; one strict-TypeScript Expo app with Expo Router and development-build configuration.
-- [ ] Show a first-run/locked shell; no INTERNET permission; enable release screen protection and private backup exclusions.
-- [ ] Verify: focused debug build, launch on available emulator/phone, inspect merged manifest; record device/toolchain.
+- [x] Use installed compatible tooling; ask before package/SDK installation; one strict-TypeScript Expo app with Expo Router and development-build configuration.
+- [x] Show a first-run/locked shell; no INTERNET permission; enable release screen protection and private backup exclusions.
+- [x] Verify: focused debug build, launch on available emulator/phone, inspect merged manifest; record device/toolchain.
+
+Evidence 2026-09-21: Expo 57 / React Native 0.86; Node 24.16.0; npm 11.13.0. Debug and release builds passed. The release build used a temporary short-path junction to avoid Windows' 260-character native object limit. Release APK installed on Pixel 6 Pro API 35 and rendered `Create your vault` with the no-recovery notice. Release merged manifest has `allowBackup=false` and no INTERNET permission; `app/_layout.tsx` activates `usePreventScreenCapture()`.
 
 ### 2. Implement authenticated vault encoding — M
 
 Dependencies: 1. Files: TypeScript models/envelope/crypto adapter, local Android KDF Expo module, crypto tests.
 
-- [ ] Exact envelope/schema, bounded parsing and strict validation; native Android PBKDF2 bridge plus expo-crypto AES-GCM; no custom crypto algorithm.
-- [ ] Synthetic fixture and UTF-8/non-ASCII known-answer vectors; benchmark derivation on target phone.
-- [ ] Verify: focused crypto/tamper/bounds tests on Android minimum and target APIs; report unavailable devices.
+- [x] Implement Task 0's exact bounded, versioned envelope: Argon2id-derived wrapping key, random vault key, AES-256-GCM with separate fresh nonces and authenticated context; no custom crypto algorithm.
+- [ ] Benchmark supported Argon2id on target/minimum physical devices and record parameters. No physical phone is currently connected.
+- [x] Verify: focused known-answer, UTF-8/non-ASCII, wrong-password, tamper, nonce-generation, header/bounds, wrapping/content separation, and legacy migration checks on Android.
+
+Task 2a adds the v2 codec and native KDF binding without changing active vault writes. Task 2 remains open until benchmarks on minimum and target physical devices establish usable parameters; Task 2b separately adopts and migrates the format.
+
+Evidence 2026-09-22: The focused envelope tests passed (7 cases across v1/v2), and the focused v2 encryption tests passed (9 cases) using Node AES-GCM with an explicit KDF stand-in. The v2 header uses the specified key-wrap and payload AAD byte ranges. TypeScript reports only pre-existing `autofill.test.ts` Node-typing errors. `:password-crypto:compileReleaseKotlin` passed with dependency access enabled. On the `PersonalPasswordApi35` emulator (API 35), the module's shared native derivation path matched the [node-argon2 published Argon2id v1.3 raw vector](https://github.com/ranisalt/node-argon2/blob/master/test.cjs): password `password`, salt `saltsaltsaltsalt`, 3 passes, 65,536 KiB, 4 lanes, 32-byte output; direct instrumentation reported `OK (1 test)`. The focused UTF-8 instrumentation also reported `OK (1 test)`: ` café🔐 ` and its decomposed-accent form retained distinct byte sequences and matched fixed 32-byte Argon2id outputs independently generated with installed libsodium 1.0.18 through PHP's sodium extension (salt `saltsaltsaltsalt`, 2 passes, 19,456 KiB, 1 lane; [libsodium Argon2id implementation](https://github.com/jedisct1/libsodium/blob/master/src/libsodium/crypto_pwhash/argon2/pwhash_argon2id.c)). Physical-device benchmarks remain pending; Task 2b below records active-session adoption and a JavaScript-to-native bridge roundtrip.
+
+Emulator benchmark 2026-09-22: `PersonalPasswordApi35`, API 35, x86_64; shared production Argon2id derivation, 16-byte fixed synthetic salt, 32-byte output, one warmup plus five monotonic per-call samples per setting. Times are milliseconds; the test reported `OK (1 test)`. The 64 MiB / 3-pass / 1-lane setting remains a candidate, not an adopted default. Emulator timing depends on the host and does not satisfy minimum or target physical-device gates.
+
+| Memory | Passes | Lanes | Median | Slowest |
+| --- | ---: | ---: | ---: | ---: |
+| 32 MiB | 2 | 1 | 63.7 | 77.3 |
+| 32 MiB | 3 | 1 | 88.9 | 99.6 |
+| 64 MiB | 2 | 1 | 128.3 | 133.2 |
+| 64 MiB | 3 | 1 | 181.5 | 198.3 |
+| 96 MiB | 2 | 1 | 200.9 | 211.4 |
+| 96 MiB | 3 | 1 | 293.2 | 300.0 |
+
+Task 2b evidence 2026-09-22: v2 is active for new vaults; v1 is accepted only for authenticated legacy reads/backups and migrated after unlock. Focused v2 crypto tests passed (11 cases), session tests passed (20 cases), and an API 35 Android instrumentation test recovered committed synthetic bytes after an interrupted AtomicFile write (`OK (1 test)`). One release APK built through a temporary short-path junction, which was removed. On a separate clean API 35 x86_64 emulator, a synthetic vault was created, locked, and unlocked through the real JavaScript/native path; a synthetic login was saved; password change rejected the old password and the new password reopened the saved login.
+
+Additional evidence 2026-09-23: On disposable `Task2RuntimeApi35_20260923` (API 35, x86_64), focused instrumentation confirmed the production native KDF rejects out-of-bounds iteration, memory, and parallelism parameters before derivation and clears password bytes (`OK (1 test)`). The installed current debug app then rejected tampered, truncated, oversized-declaration, and invalid-Argon2-bound v2 envelopes: each completed unlock attempt stayed locked, exposed no vault content, and left the source bytes unchanged. A synthetic v1 envelope unlocked through the installed app, committed a v2 active envelope, preserved the byte-identical v1 as `vault.previous.ppvault`, and reopened the committed v2 after process restart. The exact disposable AVD was verified before deletion and removed. Minimum/target physical-device benchmarks remain the only open Task 2 acceptance item; no physical phone is connected, and emulator timing does not satisfy that gate.
+
+### 2b. Adopt v2 and migrate existing vaults — M
+
+Dependencies: Task 2's v2 codec/native KDF and Task 3's existing atomic commit and previous-generation storage path. Task 3's broader verification remains separate. Keep payload schema 1 until its separate records task; do not pull notes or folders into the cryptographic migration.
+
+- [x] Switch new vaults to v2; dispatch v1 only for legacy reads and backups. Keep full-file bounds before KDF and allow v2's 16 MiB + 152 byte native storage cap.
+- [x] After authenticated v1 unlock, preserve the encrypted original, commit v2, reopen and authenticate the committed bytes, then switch session state. Reconcile a successful commit followed by failed reopen without losing the committed vault.
+- [x] Update save, password change, restore, lock races, and focused Android recovery tests. Password change must rewrap the same vault key without re-encrypting payload bytes.
 
 ### 3. Implement recoverable file commits — M
 
-Dependencies: 2. Files: TypeScript VaultFileStore adapter, local Android AtomicFile Expo module, storage tests.
+Dependencies: Task 2's v2 codec/native KDF foundation (2a); its existing atomic commit path is a prerequisite for 2b. Files: TypeScript VaultFileStore adapter, local Android AtomicFile Expo module, storage tests.
 
-- [ ] Private no-backup storage, Mutex, AtomicFile, encrypted previous-generation copy; refuse initial overwrite.
-- [ ] Preserve committed data on failed write/commit and expose explicit recovery.
-- [ ] Verify: Android storage fault/reopen tests, interruption and failed-preservation scenarios.
+- [x] Private no-backup storage, Mutex, AtomicFile, encrypted previous-generation copy; refuse initial overwrite.
+
+Slice 1 evidence 2026-09-23: the existing store serializes commits and refuses create-time replacement (focused file-store tests: 2 passed); Android storage uses `noBackupFilesDir` and `AtomicFile`, preserving the prior encrypted vault bytes in `vault.previous.ppvault` before replacement.
+- [x] Preserve committed data on failed write/commit and expose explicit recovery.
+
+Slice 2 evidence 2026-09-23: `VaultFileStore.recoverPrevious()` uses the existing serialized gate; native recovery atomically writes the preserved generation back to the active file while leaving the previous file intact. `AtomicFile.failWrite` retains the committed active file on failure. Focused file-store tests passed (3 cases).
+- [x] Verify: Android storage fault/reopen tests, interruption and failed-preservation scenarios.
+
+Final verification 2026-09-23: focused Android instrumentation passed 2 cases on disposable `Task3DisposableApi35` (API 35, x86_64). Reopening after an interrupted `AtomicFile` replacement returned the prior committed bytes; forcing previous-generation preservation to fail aborted replacement, and reopening still returned the committed active bytes.
 
 ### Checkpoint A
 
-- [ ] Record authentication and failed-write evidence before moving to records.
+- [x] Record authentication and failed-write evidence before moving to records.
+
+Evidence 2026-09-23: Task 4's 5 focused session tests showed saved records reopen only after successful authentication while wrong passwords and corrupt bytes stay locked. Task 3's 2 focused Android instrumentation cases showed interrupted replacement and forced preservation failure both retained the prior committed active bytes after reopen.
 
 ## Phase 2 — first usable vault
 
@@ -38,25 +85,35 @@ Dependencies: 2. Files: TypeScript VaultFileStore adapter, local Android AtomicF
 
 Dependencies: 3. Files: VaultSession, unlock screen/view model, session tests.
 
-- [ ] Creation confirms master password and explains loss/recovery; every process starts locked.
-- [ ] Unlock exposes content only after authentication; cancelled or stale completion never reopens the vault.
-- [ ] Verify: create/restart/unlock, wrong password, corrupt file, cancellation, no saved-state leakage.
+- [x] Creation confirms master password and explains loss/recovery; every process starts locked.
+  - Evidence: creation requires matching master-password fields and explicitly warns that a lost password cannot be recovered; `VaultSession.start()` exposes an existing vault only as locked.
+- [x] Unlock exposes content only after authentication; cancelled or stale completion never reopens the vault.
+  - Evidence: failed authentication remains locked; a pending unlock exposes no payload, and locking before successful authentication invalidates its completion so the session stays locked.
+- [x] Verify: create/restart/unlock, wrong password, corrupt file, cancellation, no saved-state leakage.
+  - Evidence: 5 focused session tests passed; a restarted process exposes only `{ status: 'locked' }` before successful unlock, saved records reopen after authentication, wrong passwords and corrupt committed bytes stay locked, and cancelled unlocks never expose or restore payload state.
 
 ### 5. Implement lifecycle locking — M
 
 Dependencies: 4. Files: VaultSession store/hook, root Expo Router layout with AppState integration, session tests.
 
-- [ ] Manual/idle/background/screen-lock protections; conceal on pause, distinguish configuration recreation, check expiry before resume.
-- [ ] Correct generation/commit-boundary behavior; no security-lock dialog; picker transitions lock and require unlock on return.
+- [x] Manual/idle/background/screen-lock protections; conceal on pause, distinguish configuration recreation, check expiry before resume.
+  - Evidence: the shared lifecycle controller conceals on inactive/background, treats transient inactive recreation separately from genuine background/screen-lock transitions, checks idle expiry while still concealed before resume, and reuses the session lock path for manual and automatic locking. A focused resume-order test passed.
+- [x] Correct generation/commit-boundary behavior; no security-lock dialog; picker transitions lock and require unlock on return.
+
+Slice 2 evidence 2026-09-23: export and restore document pickers enter through the existing session lock/generation boundary before opening. Restore retains only selected encrypted bytes and requires a normal unlock before replacement confirmation. Security-cancelled operations leave the locked screen without an error dialog. Focused session/lifecycle tests passed (26 cases).
 - [ ] Verify: rotation, multi-window, Home, screen lock, process death, stale callbacks, lock during save on Android.
 
 ### 6. Manage and find records — M
 
 Dependencies: 5. Files: list/detail/editor screens and state holder, focused record tests.
 
-- [ ] Validated add/edit/confirmed delete, explicit saves, visible failed-save state.
-- [ ] Search/favorites/order, masked details, empty states, persistence after reopen.
-- [ ] Verify: focused record test plus touch-driven add → save → lock → unlock → search walkthrough.
+- [x] Validated add/edit/confirmed delete, explicit saves, visible failed-save state.
+- [x] Search/favorites/order, masked details, empty states, persistence after reopen.
+- [x] Verify: focused record test plus touch-driven add → save → lock → unlock → search walkthrough.
+
+Evidence 2026-09-27: focused record tests passed (3 cases), and the saved-record lock → unlock → search session test passed.
+
+Evidence 2026-09-27: with virtualization enabled, the API 35 emulator completed a touch-driven add → explicit save → lock → unlock → search walkthrough in a temporary Android user. The saved record reopened with its password masked, and the temporary user was removed afterward.
 
 ### Checkpoint B
 
@@ -68,23 +125,29 @@ Dependencies: 5. Files: list/detail/editor screens and state holder, focused rec
 
 Dependencies: 6. Files: ClipboardController, detail state/UI, Android checks.
 
-- [ ] Timed reveal; hide on navigation/pause; sensitive copy flag.
-- [ ] Best-effort conditional expiry preserves newer clips and allows app-switch paste; document platform limits.
+- [x] Timed reveal; hide on navigation/pause; sensitive copy flag.
+- [x] Best-effort conditional expiry preserves newer clips and allows app-switch paste; document platform limits.
 - [ ] Verify: API 29 and API 33+ preview, expiry, newer clip, background paste, process-death behavior.
+
+Evidence 2026-09-27: focused clipboard tests passed (3 cases), and the native module plus debug app compiled. On an API 35 emulator, reveal re-masked after 15 seconds; a copied test password pasted after app switch, cleared after 20 seconds in the foreground and on return, and did not replace a newer clip. Force-stopping the app left the copied item available, consistent with the documented process-death limit.
+
+Evidence 2026-09-27 (API 29): an Android 10 emulator confirmed 15-second reveal masking, app-switch paste, 20-second cleanup on return after a delayed foreground retry, and preservation of a newer clip. Force-stopping the app left the copied test item available. API 33+ preview appearance remains unverified because Android's secure screen blocks capture; the native sensitive flag is set and compiled.
 
 ### 8. Generate passwords — S
 
 Dependencies: 6. Files: PasswordGenerator, tests; editor integration may be a separate small slice.
 
-- [ ] expo-crypto random bytes with unbiased rejection sampling, length/group validation, defaults, no empty alphabet.
-- [ ] Generated secret saved only on explicit Save and cleared on lock.
-- [ ] Verify: focused alphabet/length/group/boundary tests and editor round trip; no flaky statistical test.
+- [x] expo-crypto random bytes with unbiased rejection sampling, length/group validation, defaults, no empty alphabet.
+- [x] Generated secret saved only on explicit Save and cleared on lock.
+- [x] Verify: focused alphabet/length/group/boundary tests and editor round trip; no flaky statistical test.
+
+Evidence 2026-09-27 (Task 8): focused generator tests pass for defaults, selected groups, 16–128 bounds, empty alphabet, candidate retry, and unbiased byte rejection. A focused session test confirms an unsaved generated login disappears on lock while a saved one survives unlock. On the API 35 emulator, Generate filled 24 editor characters; an added login disappeared after Home/lock without Save, while a saved generated login survived lock/unlock and revealed all four enabled character groups. Synthetic test user was removed.
 
 ### 9. Change master password — M
 
 Dependencies: 6. Files: VaultSession, settings flow, session tests.
 
-- [ ] Reauthenticate/confirm, fresh salt/key/nonce, commit before key switch.
+- [ ] Reauthenticate/confirm, rewrap the vault key with fresh Argon2id salt and wrapping nonce, commit before switching wrapping state; never claim this revokes a copied vault key.
 - [ ] Explain old-backup behavior and clear temporary secrets.
 - [ ] Verify: new active vault rejects old password; new password succeeds; failed commit preserves old password; lock race.
 
@@ -100,23 +163,145 @@ Dependencies: 9. Files: document-picker settings flow, VaultFileStore/session, r
 
 - [ ] Record password-change failure recovery and complete external backup restore.
 
-## Phase 4 — portfolio finish
+## Phase 4 — organization and security dashboard
 
-### 11. Polish React Native UI and accessibility — M
+For Tasks 11–23, likely files mean responsibilities to locate, not invented repository paths. Record exact paths before coding. Each task uses at most three acceptance checks; stop after its focused verification.
 
-Dependencies: 7, 8, 10. Files: shared theme, screen refinements, accessibility evidence.
+### 11. Add encrypted folders and tags — M
+
+Dependencies: 6, 10. Likely files: record schema, editor, list filters.
+
+- [ ] Add one optional folder and multiple tags to login records; include names/assignments inside encrypted content and define backward-compatible defaults.
+- [ ] Create, rename, filter, and remove labels without deleting their credentials; search remains local while unlocked.
+- [ ] Verify: label editing/filtering survives save/reopen and no label is readable in stored ciphertext metadata.
+
+### 12. Add secure notes — M
+
+Dependencies: 11. Likely files: record schema, editor/detail, focused record test.
+
+- [ ] Support typed login and secure-note records; notes have title, body, folder/tags and explicit saves, with bounded input.
+- [ ] Include notes in encrypted backups/search; hide and discard visible plaintext on lock; exclude notes from password metrics.
+- [ ] Verify: create/edit/restore note plus lock during editing; legacy login records still open.
+
+### 13. Analyze password strength locally — S
+
+Dependencies: 6. Likely files: analysis module, editor feedback, focused test.
+
+- [ ] Use a maintained local estimator compatible with the app, seeking approval before installation; define score labels and actionable feedback without claiming a guaranteed crack time.
+- [ ] Analyze only nonempty credential passwords in unlocked memory; never transmit or persist plaintext/analysis caches.
+- [ ] Verify: weak/common/passphrase fixtures and lock invalidation; results exclude secure notes and empty passwords.
+
+### 14. Detect reused passwords locally — S
+
+Dependencies: 12. Likely files: analysis module and focused test.
+
+- [ ] Compare exact, nonempty passwords without trimming or case normalization; group matches across different credentials.
+- [ ] Count affected credentials separately from duplicate groups; clear results on lock and update after edits/deletion.
+- [ ] Verify: unique, duplicate, case-different, empty, and edited-password fixtures produce expected groups/counts.
+
+### 15. Build the security dashboard — M
+
+Dependencies: 13, 14. Likely files: dashboard screen, routing, focused UI test.
+
+- [ ] Show weak-password and reused-password counts with affected records and direct edit navigation; keep all secrets masked.
+- [ ] Handle empty/locked/loading states; never invent a combined security score or imply that an unchecked password is safe.
+- [ ] Verify: synthetic dataset gives exact counts, editing fixes the relevant warning, and locking removes dashboard data.
+
+### Checkpoint D
+
+- [ ] Local vault, notes, organization, and dashboard work without network access; record focused results without rerunning passing checks.
+
+## Phase 5 — opt-in compromised-password checks
+
+### 16. Check Pwned Passwords without sending full hashes — M
+
+Dependencies: 15. Likely files: breach client, dashboard action/status, app network configuration.
+
+- [ ] Add explicit opt-in/check action, disclose third-party prefix/IP exposure, enable required network permission, and implement the documented prefix/range protocol with padding and timeout handling.
+- [ ] Send neither plaintext nor full hashes; compare suffixes locally, avoid secret-derived logs, and invalidate stale responses after lock or password edits. Distinguish checking/compromised/no-match/unknown.
+- [ ] Verify: mocked hit/miss/error fixtures, actual request-shape inspection with synthetic passwords, and lock/edit races; no request before consent.
+
+## Phase 6 — account and encrypted sync
+
+### 17. Add account sign-in separate from vault unlock — M
+
+Dependencies: 0, 16. Likely files: account UI, auth adapter, secure session storage.
+
+- [ ] Implement Task 0's chosen authentication solution without transmitting the vault master password; use secure platform storage for session credentials and existing supported auth mechanisms.
+- [ ] Sign-out conceals/locks the local vault and clears session credentials; authentication errors and account recovery never expose or reset vault keys.
+- [ ] Verify: sign-in/out, process restart, expired session, and request payload inspection; account authentication alone cannot unlock the vault.
+
+### 18. Store only encrypted vault snapshots on the server — M
+
+Dependencies: 17. Likely files: vault API, database migration, authorization tests. Split before implementation if backend setup adds another independent change.
+
+- [ ] Provide authenticated read/write of a bounded opaque encrypted envelope, scoped to the authenticated owner; store revision and necessary metadata only. Exclude payloads/tokens from logs.
+- [ ] Use atomic conditional writes: a mismatched revision returns a conflict and preserves stored data; enforce access checks and size limits server-side.
+- [ ] Verify: two-account isolation, unauthenticated denial, oversized input rejection, and stale-revision conflict; inspect synthetic storage/logs for plaintext absence.
+
+### 19. Sync from Android with explicit conflict handling — M
+
+Dependencies: 18, 10. Likely files: sync coordinator, sync/conflict UI, focused tests.
+
+- [ ] Upload ciphertext only; authenticate and validate downloaded envelopes locally before replacing a vault through the established durable storage path.
+- [ ] Preserve local and remote encrypted versions on conflict; require an explicit selection after client-side inspection, never silent last-write-wins. Offline edits remain usable and failed sync remains visible.
+- [ ] Verify: two-device synthetic round trip, offline/retry, concurrent edit, tampered download, and lock during sync; failures preserve the last committed local vault.
+
+### Checkpoint E
+
+- [ ] Demonstrate one synthetic record on two clients and ciphertext-only server storage; record cross-account denial and conflict-preservation evidence.
+
+## Phase 7 — MFA and session management
+
+### 20. Add TOTP MFA to account authentication — M
+
+Dependencies: 17. Likely files: auth MFA adapter, enrollment UI, auth integration test.
+
+- [ ] Use the authentication solution's supported TOTP enrollment; require recent authentication, confirm a valid code before activation, and rate-limit verification server-side.
+- [ ] Enforce MFA before issuing a fully authenticated sync session; never treat a client-side setting as enforcement.
+- [ ] Verify: correct/incorrect/expired codes, interrupted enrollment, and attempted sync before completing MFA.
+
+### 21. Add MFA removal and re-enrollment — M
+
+Dependencies: 20. Likely files: account security UI, recovery adapter, auth tests.
+
+- [ ] Require an AAL2 session and recent primary authentication before removing a TOTP factor; use Supabase's supported unenroll flow.
+- [ ] Re-enrollment creates and verifies a new factor. Explain that account/MFA recovery cannot recover the vault master password; recovery codes are outside this roadmap.
+- [ ] Verify: AAL1 removal denial, interrupted re-enrollment, old-factor denial after replacement, and account recovery never unlocks the vault.
+
+### 22. List and revoke device sessions — M
+
+Dependencies: 19, 21. Likely files: session API/adapter, devices screen, session authorization test.
+
+- [ ] List user-owned sessions with device label, last activity, and current-device marker; allow revoke-one and revoke-other-sessions with recent authentication.
+- [ ] Enforce revocation on each sync request through supported server-side session validation; invalidate refresh credentials and clear local session/unlocked state when revocation is detected.
+- [ ] Verify: revoked access and refresh credentials fail on the next attempt, another account cannot list/revoke sessions, and offline vault copies are not represented as remotely erased.
+
+## Phase 8 — evidence and portfolio finish
+
+### 23. Prove and document the security boundary — S
+
+Dependencies: 16, 19, 22. Likely files: threat model, architecture diagram, synthetic evidence artifact.
+
+- [ ] Diagram master password → Argon2id → wrapping key → vault key → encrypted snapshot; distinguish client trust, server metadata, MFA, and vault unlock.
+- [ ] Capture a synthetic sync request and server record; reference passing crypto, isolation, lifecycle, conflict, and revocation evidence. No real secrets in screenshots or fixtures.
+- [ ] Verify: every portfolio claim has linked evidence; document compromised-client, weak-password, backup, rollback, recovery, and offline-copy limitations. No audit claim.
+
+### 24. Polish React Native UI and accessibility — M
+
+Dependencies: 7, 8, 10, 23. Files: shared theme, screen refinements, accessibility evidence.
 
 - [ ] Consistent React Native light/dark theme and complete loading/empty/error states.
 - [ ] TalkBack, 48dp targets, 200% fonts, landscape, insets and keyboard behavior.
 - [ ] Verify: focused visual/accessibility walkthrough; synthetic screenshot capture process keeps actual release screen protection intact.
 
-### 12. Package and document — M
+### 25. Package and document — M
 
-Dependencies: 11. Files: release configuration, README, SECURITY, verification record, demo assets.
+Dependencies: 24. Files: release configuration, README, SECURITY, verification record, demo assets.
 
 - [ ] Reproducible APK build and user-approved signing setup; no keys in repository; no unsolicited publishing.
 - [ ] Setup/build/use, threat model, backup/restore, limitations, architecture, screenshots, vulnerability-review evidence.
-- [ ] Verify: release build, merged-manifest/screen protection checks, real-phone offline walkthrough and defined security/recovery checks. Ask for +full if a complete suite is needed.
+- [ ] Verify: release build, merged-manifest/screen protection checks, real-phone offline vault and online sync/MFA/session walkthroughs, and defined security/recovery checks. Ask for +full if a complete suite is needed.
 
 ### Completion
 

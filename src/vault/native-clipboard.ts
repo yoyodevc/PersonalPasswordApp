@@ -3,5 +3,5 @@ import type { ClipboardPort } from './clipboard';
 
 export const nativeClipboard: ClipboardPort = {
   setSensitive: (text) => PasswordCryptoModule.copySensitiveAsync(text),
-  clearIfMatches: (text) => PasswordCryptoModule.clearClipboardIfMatchesAsync(text),
+  clearIfMatches: (text, marker) => PasswordCryptoModule.clearClipboardIfMatchesAsync(text, marker),
 };

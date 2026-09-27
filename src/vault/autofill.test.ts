@@ -1,7 +1,5 @@
 import { toAutofillEntries } from './autofill';
 import type { VaultEntry } from './schema';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 
 const entry: VaultEntry = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -35,10 +33,11 @@ describe('toAutofillEntries', () => {
 
 describe('Android autofill field detection', () => {
   it('does not treat every text field as an email field', () => {
-    const service = readFileSync(resolve(
-      __dirname,
-      '../../modules/password-crypto/android/src/main/java/expo/modules/passwordcrypto/PersonalPasswordAutofillService.kt',
-    ), 'utf8');
+    const { readFileSync } = jest.requireActual<{ readFileSync(path: string, encoding: string): string }>('fs');
+    const service = readFileSync(
+      'modules/password-crypto/android/src/main/java/expo/modules/passwordcrypto/PersonalPasswordAutofillService.kt',
+      'utf8',
+    );
 
     expect(service).not.toContain('InputType.TYPE_CLASS_TEXT');
     expect(service).not.toContain('hint.contains("phone"');

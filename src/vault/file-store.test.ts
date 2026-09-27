@@ -45,4 +45,18 @@ describe('vault file store', () => {
     await expect(store.create(new Uint8Array([1]))).rejects.toThrow('write failed');
     await expect(store.replace(new Uint8Array([2]))).resolves.toBeUndefined();
   });
+
+  it('exposes serialized previous-generation recovery', async () => {
+    const calls: string[] = [];
+    const native: NativeVaultStore = {
+      readCommittedAsync: async () => null,
+      readPreviousAsync: async () => null,
+      commitAsync: async () => undefined,
+      recoverPreviousAsync: async () => { calls.push('recover'); },
+    };
+
+    await new VaultFileStore(native).recoverPrevious();
+
+    expect(calls).toEqual(['recover']);
+  });
 });

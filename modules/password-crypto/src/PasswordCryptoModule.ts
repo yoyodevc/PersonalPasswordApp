@@ -7,11 +7,18 @@ declare class PasswordCryptoModule extends NativeModule<{}> {
     iterations: number,
     keyLengthBytes: number,
   ): Promise<Uint8Array>;
+  deriveArgon2id(
+    passwordBytes: Uint8Array,
+    salt: Uint8Array,
+    iterations: number,
+    memoryKiB: number,
+    parallelism: number,
+  ): Promise<Uint8Array>;
   readCommittedAsync(): Promise<Uint8Array | null>;
   readPreviousAsync(): Promise<Uint8Array | null>;
   commitAsync(bytes: Uint8Array, allowReplace: boolean): Promise<void>;
-  copySensitiveAsync(text: string): Promise<void>;
-  clearClipboardIfMatchesAsync(text: string): Promise<void>;
+  copySensitiveAsync(text: string): Promise<string>;
+  clearClipboardIfMatchesAsync(text: string, marker: string): Promise<boolean>;
   readBackupDocumentAsync(): Promise<Uint8Array | null>;
   writeBackupDocumentAsync(bytes: Uint8Array): Promise<void>;
   setAutofillEntries(entriesJson: string): void;

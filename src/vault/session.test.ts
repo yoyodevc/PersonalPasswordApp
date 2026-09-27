@@ -1,4 +1,5 @@
 import { MasterPasswordError, validateMasterPassword } from './master-password';
+import { generatePassword } from './password-generator';
 import { VaultSession, type SessionDependencies } from './session';
 import type { VaultPayload } from './schema';
 
@@ -13,6 +14,11 @@ const payload: VaultPayload = {
 
 function dependencies(overrides: Partial<SessionDependencies> = {}): SessionDependencies {
   let committed: Uint8Array | null = null;
+  const encode = (value: VaultPayload, password: string, key: Uint8Array) => {
+    const body = new TextEncoder().encode(JSON.stringify({ value, password, key: Array.from(key) }));
+    return Uint8Array.from([...new TextEncoder().encode('PPVLT002'), ...body]);
+  };
+  const decode = (bytes: Uint8Array) => JSON.parse(new TextDecoder().decode(bytes.subarray(8))) as { value: VaultPayload; password: string; key: number[] };
   return {
     store: {
       readCommitted: async () => committed,
@@ -20,11 +26,9 @@ function dependencies(overrides: Partial<SessionDependencies> = {}): SessionDepe
       create: async (bytes) => { committed = bytes; },
       replace: async (bytes) => { committed = bytes; },
     },
-    randomBytes: async (length) => new Uint8Array(length),
     randomUUID: () => payload.vaultId,
     now: () => payload.createdUtc,
     deriveKey: async (passwordBytes) => passwordBytes.slice(),
-    encrypt: async (_payload, key) => key.slice(),
     decrypt: async (bytes, key) => {
       if (!bytes.every((value, index) => value === key[index])) throw new Error('bad password');
       return payload;
@@ -35,17 +39,68 @@ function dependencies(overrides: Partial<SessionDependencies> = {}): SessionDepe
       nonce: new Uint8Array(12),
       ciphertextLength: 0,
     }),
+    v2: {
+      params: { iterations: 3, memoryKiB: 65_536, parallelism: 1 },
+      create: async (value, password) => {
+        const key = new Uint8Array(32).fill(7);
+        return { encrypted: encode(value, password, key), key };
+      },
+      open: async (bytes, password) => {
+        const decoded = decode(bytes);
+        if (decoded.password !== password) throw new Error('bad password');
+        return { payload: decoded.value, key: Uint8Array.from(decoded.key) };
+      },
+      save: async (value, _key, bytes) => {
+        const decoded = decode(bytes);
+        return encode(value, decoded.password, Uint8Array.from(decoded.key));
+      },
+      rewrap: async (bytes, _key, password) => {
+        const decoded = decode(bytes);
+        return encode(decoded.value, password, Uint8Array.from(decoded.key));
+      },
+      readHeader: () => ({
+        iterations: 3, memoryKiB: 65_536, parallelism: 1,
+        salt: new Uint8Array(16), vaultId: new Uint8Array(16),
+        wrappingNonce: new Uint8Array(12), payloadNonce: new Uint8Array(12), ciphertextLength: 0,
+      }),
+    },
     ...overrides,
   };
 }
 
 describe('VaultSession', () => {
   it('creates a vault only with matching valid passwords', async () => {
-    const session = new VaultSession(dependencies());
+    const deps = dependencies();
+    const session = new VaultSession(deps);
 
     await session.start();
     await expect(session.create('correct horse battery staple', 'wrong')).rejects.toThrow('match');
     await expect(session.create('correct horse battery staple', 'correct horse battery staple')).resolves.toBeUndefined();
+    expect(session.snapshot().status).toBe('unlocked');
+
+    const nextProcess = new VaultSession(deps);
+    await nextProcess.start();
+    expect(nextProcess.snapshot()).toEqual({ status: 'locked' });
+  });
+
+  it('stays locked when initial commit succeeds but readback fails', async () => {
+    let committed: Uint8Array | null = null;
+    let failRead = false;
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => {
+          if (failRead) { failRead = false; return null; }
+          return committed;
+        },
+        readPrevious: async () => null,
+        create: async (bytes) => { committed = bytes; failRead = true; },
+        replace: async () => undefined,
+      },
+    }));
+    await session.start();
+    await expect(session.create('correct horse battery staple', 'correct horse battery staple')).rejects.toThrow('committed vault mismatch');
+    expect(session.snapshot().status).toBe('locked');
+    await session.unlock('correct horse battery staple');
     expect(session.snapshot().status).toBe('unlocked');
   });
 
@@ -60,13 +115,55 @@ describe('VaultSession', () => {
     expect(session.snapshot().status).toBe('locked');
   });
 
+  it('stays locked when the committed vault is corrupt', async () => {
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => new TextEncoder().encode('PPVLT002not-json'),
+        readPrevious: async () => null,
+        create: async () => undefined,
+        replace: async () => undefined,
+      },
+    }));
+
+    await session.start();
+    await expect(session.unlock('correct horse battery staple')).rejects.toThrow('Unable to unlock vault');
+    expect(session.snapshot()).toEqual({ status: 'locked' });
+  });
+
+  it('does not expose content or reopen after lock cancels an unlock', async () => {
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    const deps = dependencies();
+    const session = new VaultSession(deps);
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    session.lock();
+    const open = deps.v2.open;
+    deps.v2.open = async (...args) => {
+      await pending;
+      return open(...args);
+    };
+
+    const unlocking = session.unlock('correct horse battery staple');
+    expect(session.snapshot()).toEqual({ status: 'locked' });
+    session.lock();
+    release?.();
+
+    await expect(unlocking).rejects.toThrow('operation cancelled');
+    expect(session.snapshot()).toEqual({ status: 'locked' });
+  });
+
   it('does not reopen after lock cancels an unlock', async () => {
     let release: (() => void) | undefined;
     const pending = new Promise<void>((resolve) => { release = resolve; });
+    const base = dependencies();
     const session = new VaultSession(dependencies({
-      deriveKey: async () => {
-        await pending;
-        return new Uint8Array([1]);
+      v2: {
+        ...base.v2,
+        create: async (...args) => {
+          await pending;
+          return base.v2.create(...args);
+        },
       },
     }));
     await session.start();
@@ -75,6 +172,15 @@ describe('VaultSession', () => {
     release?.();
     await expect(creating).rejects.toThrow('cancelled');
     expect(session.snapshot().status).not.toBe('unlocked');
+  });
+
+  it('cancels a queued create when lock happens before work starts', async () => {
+    const session = new VaultSession(dependencies());
+    await session.start();
+    const creating = session.create('correct horse battery staple', 'correct horse battery staple');
+    session.lock();
+    await expect(creating).rejects.toThrow('operation cancelled');
+    expect(session.snapshot().status).toBe('no-vault');
   });
 
   it('edits records and saves explicitly', async () => {
@@ -90,12 +196,31 @@ describe('VaultSession', () => {
     expect(session.snapshot()).toMatchObject({ status: 'unlocked', dirty: false });
   });
 
+  it('discards an unsaved generated password on lock and restores it after explicit save', async () => {
+    const session = new VaultSession(dependencies());
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    const password = await generatePassword({ length: 16, uppercase: false, numbers: false, symbols: false }, async (length) => new Uint8Array(length));
+
+    session.addEntry({ title: 'Generated', username: 'user', password, url: '', notes: '', favorite: false });
+    session.lock();
+    await session.unlock('correct horse battery staple');
+    expect(session.snapshot()).toMatchObject({ status: 'unlocked', payload: { entries: [] } });
+
+    session.addEntry({ title: 'Generated', username: 'user', password, url: '', notes: '', favorite: false });
+    await session.save();
+    session.lock();
+    await session.unlock('correct horse battery staple');
+    expect(session.snapshot()).toMatchObject({ status: 'unlocked', payload: { entries: [{ password }] } });
+  });
+
   it('keeps dirty state when save fails', async () => {
+    let committed: Uint8Array | null = null;
     const session = new VaultSession(dependencies({
       store: {
-        readCommitted: async () => null,
+        readCommitted: async () => committed,
         readPrevious: async () => null,
-        create: async () => undefined,
+        create: async (bytes) => { committed = bytes; },
         replace: async () => { throw new Error('disk full'); },
       },
     }));
@@ -107,6 +232,33 @@ describe('VaultSession', () => {
     expect(session.snapshot()).toMatchObject({ status: 'unlocked', dirty: true });
   });
 
+  it('does not reopen after lock races a committed save', async () => {
+    let committed: Uint8Array | null = null;
+    let release: (() => void) | undefined;
+    let reached: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    const atCommit = new Promise<void>((resolve) => { reached = resolve; });
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => committed,
+        readPrevious: async () => null,
+        create: async (bytes) => { committed = bytes; },
+        replace: async (bytes) => { committed = bytes; reached?.(); await pending; },
+      },
+    }));
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    session.addEntry({ title: 'Synthetic', username: '', password: 'synthetic', url: '', notes: '', favorite: false });
+    const saving = session.save();
+    await atCommit;
+    session.lock();
+    release?.();
+    await expect(saving).rejects.toThrow('operation cancelled');
+    expect(session.snapshot().status).toBe('locked');
+    await session.unlock('correct horse battery staple');
+    expect(session.searchEntries('Synthetic')).toHaveLength(1);
+  });
+
   it('keeps saved records after lock and unlock', async () => {
     let committed: Uint8Array | null = null;
     const deps = dependencies({
@@ -116,8 +268,6 @@ describe('VaultSession', () => {
         create: async (bytes) => { committed = bytes; },
         replace: async (bytes) => { committed = bytes; },
       },
-      encrypt: async (value) => new TextEncoder().encode(JSON.stringify(value)),
-      decrypt: async (bytes) => JSON.parse(new TextDecoder().decode(bytes)) as VaultPayload,
     });
     const session = new VaultSession(deps);
     await session.start();
@@ -144,11 +294,12 @@ describe('VaultSession', () => {
   });
 
   it('keeps old password when rekey commit fails', async () => {
+    let committed: Uint8Array | null = null;
     const session = new VaultSession(dependencies({
       store: {
-        readCommitted: async () => null,
+        readCommitted: async () => committed,
         readPrevious: async () => null,
-        create: async () => undefined,
+        create: async (bytes) => { committed = bytes; },
         replace: async () => { throw new Error('disk full'); },
       },
     }));
@@ -160,20 +311,104 @@ describe('VaultSession', () => {
     await expect(session.unlock('correct horse battery staple')).resolves.toBeUndefined();
   });
 
+  it('preserves v1 bytes and authenticates the committed v2 migration', async () => {
+    const legacy = new TextEncoder().encode('correct horse battery staple');
+    let committed: Uint8Array = legacy;
+    let previous: Uint8Array | null = null;
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => committed,
+        readPrevious: async () => previous,
+        create: async () => { throw new Error('already exists'); },
+        replace: async (bytes) => { previous = committed.slice(); committed = bytes; },
+      },
+    }));
+    await session.start();
+    await session.unlock('correct horse battery staple');
+
+    expect(session.snapshot().status).toBe('unlocked');
+    expect(previous).toEqual(legacy);
+    expect(new TextDecoder().decode(committed.subarray(0, 8))).toBe('PPVLT002');
+  });
+
+  it('serializes simultaneous legacy unlocks so the previous copy remains v1', async () => {
+    const legacy = new TextEncoder().encode('correct horse battery staple');
+    let committed: Uint8Array = legacy;
+    let previous: Uint8Array | null = null;
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => committed,
+        readPrevious: async () => previous,
+        create: async () => { throw new Error('already exists'); },
+        replace: async (bytes) => { previous = committed.slice(); committed = bytes; },
+      },
+    }));
+    await session.start();
+    const results = await Promise.allSettled([
+      session.unlock('correct horse battery staple'),
+      session.unlock('correct horse battery staple'),
+    ]);
+    expect(results.map((result) => result.status)).toEqual(['fulfilled', 'rejected']);
+    expect(previous).toEqual(legacy);
+  });
+
+  it('stays locked after a migration commit whose readback fails, then reads the committed v2', async () => {
+    let committed: Uint8Array = new TextEncoder().encode('correct horse battery staple');
+    let failRead = false;
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => {
+          if (failRead) { failRead = false; return null; }
+          return committed;
+        },
+        readPrevious: async () => null,
+        create: async () => { throw new Error('already exists'); },
+        replace: async (bytes) => { committed = bytes; failRead = true; },
+      },
+    }));
+    await session.start();
+    await expect(session.unlock('correct horse battery staple')).rejects.toThrow('Unable to unlock vault');
+    expect(session.snapshot().status).toBe('locked');
+    await expect(session.unlock('correct horse battery staple')).resolves.toBeUndefined();
+    expect(session.snapshot().status).toBe('unlocked');
+  });
+
+  it('locks after password-change readback failure and accepts only the committed new password', async () => {
+    let committed: Uint8Array | null = null;
+    let failRead = false;
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => {
+          if (failRead) { failRead = false; return null; }
+          return committed;
+        },
+        readPrevious: async () => null,
+        create: async (bytes) => { committed = bytes; },
+        replace: async (bytes) => { committed = bytes; failRead = true; },
+      },
+    }));
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    await expect(session.changePassword('correct horse battery staple', 'new correct horse battery staple', 'new correct horse battery staple')).rejects.toThrow('Unable to change master password');
+    expect(session.snapshot().status).toBe('locked');
+    await expect(session.unlock('correct horse battery staple')).rejects.toThrow('Unable to unlock vault');
+    await expect(session.unlock('new correct horse battery staple')).resolves.toBeUndefined();
+  });
+
   it('does not switch keys when lock races rekey', async () => {
     let release: (() => void) | undefined;
     const pending = new Promise<void>((resolve) => { release = resolve; });
-    let derives = 0;
     let reached: (() => void) | undefined;
     const atNewKey = new Promise<void>((resolve) => { reached = resolve; });
+    const base = dependencies();
     const session = new VaultSession(dependencies({
-      deriveKey: async (passwordBytes) => {
-        derives += 1;
-        if (derives === 3) {
+      v2: {
+        ...base.v2,
+        rewrap: async (...args) => {
           reached?.();
           await pending;
-        }
-        return passwordBytes.slice();
+          return base.v2.rewrap(...args);
+        },
       },
     }));
     await session.start();
@@ -204,6 +439,28 @@ describe('VaultSession', () => {
     original.lock();
     await expect(original.unlock('correct horse battery staple')).rejects.toThrow('Unable to unlock vault');
     expect(backup).not.toEqual(candidateBackup);
+  });
+
+  it('restores a v1 backup unchanged and migrates it only after legacy unlock', async () => {
+    let committed: Uint8Array | null = null;
+    let previous: Uint8Array | null = null;
+    const legacy = new TextEncoder().encode('correct horse battery staple');
+    const session = new VaultSession(dependencies({
+      store: {
+        readCommitted: async () => committed,
+        readPrevious: async () => previous,
+        create: async (bytes) => { committed = bytes; },
+        replace: async (bytes) => { previous = committed?.slice() ?? null; committed = bytes; },
+      },
+    }));
+    await session.start();
+    await session.create('new correct horse battery staple', 'new correct horse battery staple');
+    await session.restoreBackup('correct horse battery staple', legacy);
+    expect(committed).toEqual(legacy);
+    expect(session.snapshot().status).toBe('locked');
+    await session.unlock('correct horse battery staple');
+    expect(previous).toEqual(legacy);
+    expect(session.snapshot().status).toBe('unlocked');
   });
 
   it('keeps the active vault when restore authentication fails', async () => {

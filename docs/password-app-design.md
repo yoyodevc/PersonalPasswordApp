@@ -1,5 +1,20 @@
 # Password App — Android product and engineering specification
 
+Status: version 2 design approved for implementation planning. Existing source already contains the version 1 local vault, lifecycle, records, backup, clipboard, generator, and autofill work. Those features require focused verification before their checklist items can be marked complete.
+
+## 0. Capability map and build order
+
+| Module | Responsibility | Depends on |
+|---|---|---|
+| `local-vault` | Argon2id envelope, migration, atomic storage, records, notes, folders/tags | — |
+| `local-audit` | Strength and reuse analysis, dashboard | `local-vault` |
+| `breach-check` | Opt-in Pwned Passwords range lookup | `local-audit` |
+| `account-sync` | Supabase account, ciphertext storage, conflict handling, sync-device grants | `local-vault` |
+| `account-mfa` | Supabase TOTP enrollment and AAL2 enforcement | `account-sync` |
+| `portfolio-evidence` | Threat model and synthetic proof | all above |
+
+Build order: `local-vault` → `local-audit` → `breach-check`; then `account-sync` → `account-mfa` → `portfolio-evidence`. The local vault stays useful without an account.
+
 Baseline: 2026-09-16. Confirmed platform: Android phone. Assumptions: Android 10+ (API 29+), one user, one local vault. These are proposed requirements, not descriptions of existing code.
 
 ## 1. MVP
@@ -20,12 +35,12 @@ Primary journey: create vault → add login → lock → unlock → search → c
 | Backup/restore | Encrypted export through Android's document picker; authenticate restore before confirmed replacement; preserve current encrypted file first |
 | Settings/help | Timeout, backup, restore, password change, storage/recovery explanation, security limitations |
 
-MVP excludes cloud sync, accounts, backend, biometrics/PIN unlock, autofill service, browser extension, credential-provider integration, sharing, TOTP, attachments, password history, trash, plaintext import/export, breach checks, analytics, remote icons/fonts, and an updater. URLs remain plain text; launching websites is deferred. Biometric and autofill support are possible later projects, not unfinished MVP promises.
+The completed product adds encrypted sync, account TOTP MFA, folders/tags, secure notes, local strength/reuse analysis, and opt-in breach checks after the local vault is stable. It excludes biometrics/PIN unlock, browser extensions, sharing, stored TOTP secrets, attachments, password history, trash, plaintext import/export, analytics, remote icons/fonts, remote wipe, and an updater. Preserve the existing autofill implementation, but do not expand it during this roadmap.
 
 ### Input and capacity limits
 
 - Target 1,000 entries comfortably; maximum 10,000 entries and 16 MiB decrypted JSON.
-- Title required, at most 200 characters; username 1,024; URL 2,048; site password 4,096; notes 16,384. Site password required. Notes are plain text.
+- Title required, at most 200 characters; username 1,024; URL 2,048; site password 4,096; login notes 16,384; secure-note body 65,536. Site password is required for login records. Folder/tag names are 1–100 characters; at most 100 folders, 500 tags, 10,000 records, and 20 tags per record.
 - Master password: 15–128 Unicode scalar values, at most 1,024 UTF-8 bytes. Accept paste/spaces; recommend at least five randomly chosen words; avoid forced symbol patterns.
 - Preserve exact password content. No trimming, normalization, silent truncation, or capitalization changes. Reject malformed Unicode. Confirmation and unlock must derive from identical UTF-8 semantics.
 - Validate at service/storage boundaries as well as forms. Length is not proof of master-password strength.
@@ -38,16 +53,16 @@ MVP excludes cloud sync, accounts, backend, biometrics/PIN unlock, autofill serv
 | Navigation/UI | Expo Router + React Native core components | File-based navigation and accessible native controls |
 | State | React context/reducer for the vault session; local component state for forms | One explicit session without a state-management package |
 | Expo APIs | expo-crypto, expo-file-system, expo-document-picker, expo-screen-capture, expo-clipboard | Maintained device APIs aligned to the Expo SDK |
-| Native boundary | One local Android Expo module in Kotlin | Thin wrappers for PBKDF2 and AtomicFile, which Expo does not expose directly |
+| Native boundary | Existing local Android Expo module in Kotlin | Argon2id adapter plus existing AtomicFile/clipboard/backup/autofill adapters |
 | Serialization | JSON with explicit TypeScript validation functions | Small versioned schema without a runtime validation framework |
 | Tests | Jest for pure TypeScript; focused Android integration and React Native UI tests | Covers parsing plus real native/lifecycle behavior |
 | Distribution | Expo development build during development; signed Android preview/release APK | Expo Go cannot contain the local native module |
 
-One Expo app is sufficient. No database, backend, Firebase, Redux, Zustand, NativeWind, component kit, or general dependency-injection framework. Use the compatible toolchain already present; otherwise pin a verified stable Expo/React Native set at implementation time and ask before installing it. Use Expo's installer so package versions match the selected SDK.
+Use the installed Expo 57 / React Native 0.86 application. Do not upgrade it for this roadmap. The local vault needs no backend. Later account/sync tasks use Supabase Auth, Postgres Row Level Security, and an Edge Function only where server-side session inspection or revocation is required. Do not add Redux, Zustand, NativeWind, a component kit, or a general dependency-injection framework.
 
 Assume Android 10+ (API 29); use the target API generated by the chosen current Expo SDK, at least API 36 for a Play submission at this baseline. Recheck release requirements before distribution. Play publication itself is outside this task. [Android target requirements](https://developer.android.com/google/play/requirements/target-sdk)
 
-Use an Expo development build, not Expo Go: the app needs a local native module for PBKDF2 and atomic commits. Expo identifies development builds as the production-grade path when custom native code is involved. [Expo development builds](https://docs.expo.dev/develop/development-builds/introduction/), [custom native code](https://docs.expo.dev/workflow/customizing/)
+Use an Expo development build, not Expo Go: the app already has a local native module. Task 2 requires approval to add `com.lambdapioneer.argon2kt:argon2kt:1.6.0` to that module. It supports Android API 21+ and Argon2id through a JNI binding; call it through the existing Expo module and do not implement Argon2. Later Supabase tasks require separate approval for the compatible JavaScript client and `expo-secure-store`. [Argon2Kt](https://github.com/lambdapioneer/argon2kt), [Expo development builds](https://docs.expo.dev/develop/development-builds/introduction/)
 
 ## 3. Security model
 
@@ -66,7 +81,7 @@ Assets: credentials/notes, master password, encryption key, decrypted session, b
 | Interrupted write/restore | Atomic commit and encrypted recovery copy | Phone loss/disk failure requires an external backup |
 | External document provider | Treat streams/metadata as hostile, cap bytes, authenticate first | Chosen providers may store encrypted exports in the cloud |
 
-No INTERNET permission. No network, analytics, crash-upload SDK, secret logs, external-storage active vault, deep-link secret payloads, or exported vault provider. Launcher activity may be exported as required; all unnecessary exported components stay disabled. Do not persist secrets in Bundles, SavedStateHandle, rememberSaveable, preferences, notifications, or logs.
+Keep INTERNET permission absent through the local-vault and local-audit modules. Enable it only for the explicit breach-check/account-sync tasks. No analytics, crash-upload SDK, secret logs, external-storage active vault, secret deep-link payloads, or exported vault provider. Launcher activity may be exported as required; all unnecessary exported components stay disabled. Do not persist secrets in Bundles, SavedStateHandle, rememberSaveable, preferences, notifications, or logs.
 
 Use secureTextEntry, appropriate autofill/content-type settings, and avoid persisting editor text through navigation params or state rehydration. Activate expo-screen-capture protection before rendering sensitive routes and keep it enabled in release builds. [Expo screen capture](https://docs.expo.dev/versions/latest/sdk/screen-capture/), [Android secure activities](https://developer.android.com/security/fraud-prevention/activities)
 
@@ -74,15 +89,15 @@ JVM strings, garbage collection, keyboards, OS memory management, and process in
 
 ### Cryptographic suite
 
-Version 1 uses PBKDF2-HMAC-SHA-256 with a random 16-byte salt to derive a 32-byte key. Creation default: 1,000,000 iterations. Accept only 600,000–5,000,000 in incoming files, checked before derivation; serialize derivation requests. Benchmark on the user's phone, off the main thread; never silently lower the default for speed.
+Version 2 generates a random 32-byte vault key on the Android client. Argon2id v1.3 derives a 32-byte wrapping key from the exact UTF-8 master-password bytes and a random 16-byte salt. The wrapping key encrypts only the vault key; the vault key encrypts the payload. The server never receives the master password, wrapping key, vault key, or plaintext payload.
 
-PBKDF2 is selected for platform availability and minimal dependencies. Argon2id is OWASP's preferred memory-hard option; PBKDF2 is more amenable to parallel guessing. Record that tradeoff and revisit it before using this as the primary store for high-value credentials. Neither this selection nor platform APIs make the app FIPS-certified. [OWASP password guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+Use Argon2Kt 1.6.0 in the existing native module with mode Argon2id. Initial candidate parameters are 65,536 KiB memory, 3 iterations, parallelism 1, and 32-byte output. Before fixing defaults, benchmark 32/64/96 MiB at 2 and 3 iterations on the minimum supported and target phones, off the main thread. Choose the strongest setting whose median unlock is at most 1 second on the target and at most 2 seconds on the minimum device. Incoming bounds, checked before allocation: memory 19,456–262,144 KiB, iterations 2–10, parallelism 1–4, salt exactly 16 bytes, output exactly 32 bytes. Serialize derivations. Never silently lower stored parameters.
 
-The local Expo module uses Android SecretKeyFactory PBKDF2WithHmacSHA256 and accepts a UTF-8 byte array encoded across the bridge, avoiding provider-dependent conversion from JavaScript strings. Verify fixed non-ASCII known-answer vectors on minimum and target API devices. The module only adapts platform APIs; it must not implement PBKDF2 itself.
+Use supported AES-256-GCM APIs with independent fresh 12-byte nonces and 16-byte tags for key wrapping and payload encryption. Key-wrap AAD is the immutable format/KDF fields plus vault ID and ASCII purpose `ppvault:key-wrap:v2`. Payload AAD is format/cipher, vault ID, payload nonce/length and ASCII purpose `ppvault:payload:v2`; it excludes KDF fields and the wrapped key so a password change can rewrap without re-encrypting the payload. Use cryptographic randomness for salts, nonces, keys, IDs, and password generation. Never use `Math.random`.
 
-Encrypt the complete serialized vault with expo-crypto AES-GCM, a fresh 12-byte nonce from expo-crypto, and a 128-bit tag. Import the derived 32-byte key into AESEncryptionKey only for the unlocked session and authenticate the exact header as additional data. Use expo-crypto randomness for salts, nonces, IDs, and password generation; never use Math.random. Verify the chosen stable SDK actually exposes these AES APIs before implementation; if it does not, stop and revise the design instead of adding an arbitrary crypto package. [Expo Crypto](https://docs.expo.dev/versions/latest/sdk/crypto/), [OWASP encrypted-storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
+Precisely, key-wrap AAD is ASCII `ppvault:key-wrap:v2` followed by v2 header bytes `[0,72)`. Payload AAD is ASCII `ppvault:payload:v2` followed in order by header bytes `[0,10)`, `[11,12)`, `[40,56)`, and `[72,88)`. Ranges are zero-based and half-open. These byte sequences are frozen format inputs, with no separators or decoded field reserialization.
 
-No separate verifier, stored master password, or password hint. Successful authenticated decryption verifies the password. Site passwords must be recoverable, so encrypt rather than hash them. Keep only the derived key while unlocked; promptly clear PBEKeySpec/password arrays and intermediate buffers. Password change re-encrypts the complete small vault; no wrapping-key hierarchy is needed.
+No separate verifier, stored master password, recovery backdoor, or password hint. Successful authenticated key unwrapping verifies the password. Keep the vault key only while unlocked and clear mutable native buffers promptly; do not promise JavaScript heap erasure. A master-password change derives a fresh wrapping key and writes a fresh salt/wrapping nonce/tag before switching state. It does not rotate the vault key or revoke stolen copies.
 
 Android Keystore does not replace the master-password scheme: a device-bound sole key would make exported backups nonportable. No persisted Keystore unlock key in the MVP. A later biometric-unlock feature would require a separate design for hardware-backed key wrapping, invalidation, and master-password fallback.
 
@@ -113,11 +128,11 @@ Generator: obtain random bytes from expo-crypto and use rejection sampling to ma
 
 ### Model and location
 
-Active file: noBackupFilesDir/vault.ppvault, app-private. JSON payload: schemaVersion = 1, vaultId (UUID), createdUtc, updatedUtc, settings (idleLockMinutes), entries. Entry: id (UUID), title, username, password, url, notes, favorite, createdUtc, updatedUtc.
+Active file: noBackupFilesDir/vault.ppvault, app-private. Payload schema 2 contains `schemaVersion`, `vaultId`, `createdUtc`, `updatedUtc`, `settings`, `folders`, `tags`, and `records`. Folders and tags have unique UUID, name, creation time, and update time. Every record has unique UUID, discriminant `login` or `secureNote`, title, optional folder UUID, unique tag UUID list, favorite, creation time, and update time. Login data contains username, password, URL, and notes. Secure-note data contains body. Schema 1 login entries decode to schema 2 records with no folder/tags; migration occurs in memory before the v2 envelope commit.
 
 Require unique IDs, valid UTC timestamps, expected types, supported schema, bounded fields/entry count. Reject duplicate JSON fields and excessive nesting (maximum 16) using a bounded supported parser/validation path; no polymorphic class loading. All user content/settings are encrypted. File size and file timestamps still leak coarse information.
 
-### Envelope v1
+### Envelope v1 and v2
 
 A small application-defined format, not an audited industry interchange standard. Freeze with a synthetic test fixture.
 
@@ -136,7 +151,30 @@ A small application-defined format, not an audited industry interchange standard
 
 Header bytes 0–47 are authenticated exactly as stored. Total size must be 64 + ciphertext length, using checked arithmetic. Reject unknown versions/algorithms, invalid iteration bounds, oversized/truncated content, and trailing bytes before expensive processing. Authenticate fully before JSON decoding. No compression, salvage of unauthenticated content, or downgrade fallback.
 
-Envelope and payload versions are separate. Unknown versions leave the source untouched. Future migration authenticates, transforms in memory, preserves the original, then commits.
+Version 1 remains the bounded PBKDF2 reader described above and must not be used for new vaults after v2 ships. Envelope v2 uses this fixed binary layout:
+
+| Offset | Size | Field |
+|---:|---:|---|
+| 0 | 8 | ASCII magic `PPVLT002` |
+| 8 | 2 | Envelope version 2, unsigned little-endian |
+| 10 | 1 | KDF ID 2 = Argon2id v1.3 |
+| 11 | 1 | Cipher ID 1 = AES-256-GCM |
+| 12 | 4 | Argon2 iterations, unsigned little-endian |
+| 16 | 4 | Argon2 memory KiB, unsigned little-endian |
+| 20 | 4 | Argon2 parallelism, unsigned little-endian |
+| 24 | 16 | Salt |
+| 40 | 16 | Vault UUID bytes |
+| 56 | 12 | Key-wrapping nonce |
+| 68 | 4 | Wrapped-key length; exactly 48 |
+| 72 | 12 | Payload nonce |
+| 84 | 4 | Payload ciphertext length |
+| 88 | 48 | Wrapped vault key: 32-byte ciphertext + 16-byte tag |
+| 136 | variable | Payload ciphertext |
+| 136 + length | 16 | Payload GCM tag |
+
+Total size is `152 + payload ciphertext length`, using checked arithmetic. Reject unknown algorithms, unreasonable Argon2 values, wrong wrapped-key length, oversize/truncated input, UUID mismatch, and trailing bytes before derivation. Authenticate the wrapped key before payload authentication; authenticate the payload before JSON decoding.
+
+Migration is one-way after a successful v1 unlock: validate the v1 payload, generate a new vault key/salt/nonces, encode v2, preserve the complete encrypted v1 file as the recoverable previous generation, atomically commit v2, reopen/authenticate v2, then switch the session. A failure before commit leaves v1 active. If commit succeeds but reopen fails, stay locked and reread the committed file on the next unlock; the preserved v1 file remains available for explicit recovery. Backups remain in their original format and password. Unknown versions leave the source untouched.
 
 ### Atomic save and recovery
 
@@ -154,7 +192,7 @@ Manual export uses expo-file-system to create a temporary encrypted copy and And
 
 Restore uses expo-document-picker with copyToCacheDirectory enabled, then reads through expo-file-system. Bound the actual bytes read regardless of provider metadata, authenticate using the backup password, validate schema, then show record count/date and request explicit replacement confirmation. Preserve the active encrypted file to a distinct internal recovery file; stop if that fails. Commit through the normal atomic module and return locked. Delete the cached candidate in a finally block. Explain that the backup's password becomes active. Cancelled/failed restore leaves current data usable. [Expo DocumentPicker](https://docs.expo.dev/versions/latest/sdk/document-picker/)
 
-Password change reauthenticates the old password, derives a fresh salt/key, uses a fresh nonce, and changes session key only after successful commit. Failure leaves the old password working.
+Password change reauthenticates the old password, derives a fresh wrapping key with a fresh salt, rewraps the existing vault key using a fresh nonce, and changes wrapping state only after successful commit and reopen. Failure before commit leaves the old password working. If commit succeeds but reopen fails, stay locked and reread the committed file on the next unlock; its password may already have changed.
 
 Existing backups/recovery copies remain decryptable with their original password and may contain deleted records. Changing the master password cannot revoke a stolen copy; rotate the actual site passwords after compromise. Secure deletion is not guaranteed on flash storage.
 

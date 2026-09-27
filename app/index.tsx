@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme } from 'react-native';
 
@@ -11,19 +11,28 @@ import { toAutofillEntries } from '../src/vault/autofill';
 import { nativeAutofill } from '../src/vault/native-autofill';
 import { useVaultSession } from '../src/vault/session-context';
 
+const clipboard = new ClipboardController(nativeClipboard);
+
 export default function VaultScreen() {
   const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, restoreBackup, lock } = useVaultSession();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [autofillAuthPending, setAutofillAuthPending] = useState(() => nativeAutofill.hasPendingAuthentication());
+  const [pendingRestore, setPendingRestore] = useState<Uint8Array | null>(null);
 
   useEffect(() => {
     const refreshAutofillAuth = () => setAutofillAuthPending(nativeAutofill.hasPendingAuthentication());
+    let clipboardRetry: ReturnType<typeof setTimeout> | undefined;
     refreshAutofillAuth();
     const subscription = AppState.addEventListener('change', (next) => {
-      if (next === 'active') refreshAutofillAuth();
+      if (next === 'active') {
+        refreshAutofillAuth();
+        void clipboard.expireIfDue();
+        if (clipboardRetry) clearTimeout(clipboardRetry);
+        clipboardRetry = setTimeout(() => { void clipboard.expireIfDue(true); }, 1000);
+      }
     });
-    return () => subscription.remove();
+    return () => { subscription.remove(); if (clipboardRetry) clearTimeout(clipboardRetry); };
   }, []);
 
   useEffect(() => {
@@ -41,7 +50,7 @@ export default function VaultScreen() {
   if (snapshot.status === 'starting') return <Loading />;
   if (snapshot.status === 'no-vault') {
     return (
-      <CredentialShell title="Create your vault" subtitle="No recovery backdoor. Keep master password safe.">
+      <CredentialShell title="Create your vault" subtitle="If you lose your master password, your vault cannot be recovered. Store it safely.">
         <PasswordInput label="Master password" value={password} onChangeText={setPassword} />
         <PasswordInput label="Confirm password" value={confirmation} onChangeText={setConfirmation} />
         <Action busy={busy} title="Create vault" onPress={() => {
@@ -63,13 +72,13 @@ export default function VaultScreen() {
       </CredentialShell>
     );
   }
-  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} changePassword={changePassword} exportBackup={exportBackup} restoreBackup={restoreBackup} lock={lock} />;
+  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} changePassword={changePassword} exportBackup={exportBackup} restoreBackup={restoreBackup} lock={lock} pendingRestore={pendingRestore} setPendingRestore={setPendingRestore} />;
 }
 
 type FormState = RecordInput;
 const emptyForm: FormState = { title: '', username: '', password: '', url: '', notes: '', favorite: false };
 
-function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, restoreBackup, lock }: {
+function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, restoreBackup, lock, pendingRestore, setPendingRestore }: {
   snapshot: Extract<ReturnType<typeof useVaultSession>['snapshot'], { status: 'unlocked' }>;
   busy: boolean;
   error: string | null;
@@ -81,6 +90,8 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   exportBackup(): Promise<Uint8Array>;
   restoreBackup(password: string, candidate: Uint8Array): Promise<void>;
   lock(): void;
+  pendingRestore: Uint8Array | null;
+  setPendingRestore(candidate: Uint8Array | null): void;
 }) {
   const dark = useColorScheme() === 'dark';
   const [query, setQuery] = useState('');
@@ -94,7 +105,6 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   const [restorePassword, setRestorePassword] = useState('');
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const clipboard = useRef(new ClipboardController(nativeClipboard)).current;
   const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly);
 
   useEffect(() => {
@@ -203,19 +213,26 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           setBackupMessage('Save changes first');
           return;
         }
-        void exportBackup().then(nativeBackupDocuments.write).then(() => setBackupMessage('Backup saved')).catch(() => setBackupMessage('Unable to export backup'));
+        void exportBackup().then((backup) => {
+          lock();
+          return nativeBackupDocuments.write(backup);
+        }).catch(() => undefined);
       }} />
       <PasswordInput label="Backup master password" value={restorePassword} onChangeText={setRestorePassword} />
-      <Button title="Restore backup" onPress={() => {
-        void nativeBackupDocuments.read().then((candidate) => {
-          if (!candidate) return;
+      <Button title={pendingRestore ? 'Restore selected backup' : 'Choose backup'} onPress={() => {
+        if (pendingRestore) {
           Alert.alert('Replace vault?', 'Current vault will be preserved as the previous generation.', [
             { text: 'Cancel' },
             { text: 'Restore', style: 'destructive', onPress: () => {
-              void restoreBackup(restorePassword, candidate).finally(() => setRestorePassword(''));
+              void restoreBackup(restorePassword, pendingRestore).then(() => setPendingRestore(null)).finally(() => setRestorePassword(''));
             } },
           ]);
-        }).catch(() => setBackupMessage('Unable to read backup'));
+          return;
+        }
+        lock();
+        void nativeBackupDocuments.read().then((candidate) => {
+          if (candidate) setPendingRestore(candidate);
+        }).catch(() => undefined);
       }} />
       {backupMessage ? <Text accessibilityRole="alert" style={[styles.small, dark && styles.darkText]}>{backupMessage}</Text> : null}
       </View>

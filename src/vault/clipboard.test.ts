@@ -4,8 +4,8 @@ function port(): ClipboardPort & { cleared: string[]; copied: string[] } {
   return {
     copied: [],
     cleared: [],
-    setSensitive: async function (text) { this.copied.push(text); },
-    clearIfMatches: async function (text) { this.cleared.push(text); },
+    setSensitive: async function (text) { this.copied.push(text); return `marker-${this.copied.length}`; },
+    clearIfMatches: async function (text) { this.cleared.push(text); return true; },
   };
 }
 
@@ -31,5 +31,24 @@ describe('ClipboardController', () => {
 
     await jest.advanceTimersByTimeAsync(1000);
     expect(clipboard.cleared).toEqual(['new']);
+  });
+
+  it('retries an expired copy when returning to the foreground', async () => {
+    jest.useFakeTimers();
+    const clipboard = port();
+    let available = false;
+    clipboard.clearIfMatches = async (text) => {
+      if (!available) return false;
+      clipboard.cleared.push(text);
+      return true;
+    };
+    const controller = new ClipboardController(clipboard);
+    await controller.copy('secret', 1000);
+
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(clipboard.cleared).toEqual([]);
+    available = true;
+    await controller.expireIfDue(true);
+    expect(clipboard.cleared).toEqual(['secret']);
   });
 });

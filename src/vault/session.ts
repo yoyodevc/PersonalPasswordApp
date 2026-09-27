@@ -1,4 +1,5 @@
 import { parseEnvelopeHeader, type EnvelopeHeader } from './envelope';
+import type { Argon2Parameters, V2EnvelopeHeader } from './envelope-v2';
 import { validateMasterPassword, validateMasterPasswordPair } from './master-password';
 import { createEntry, deleteEntry, filterEntries, updateEntry, type RecordInput } from './records';
 import type { VaultEntry, VaultPayload } from './schema';
@@ -10,13 +11,19 @@ export type SessionDependencies = {
     create(bytes: Uint8Array): Promise<void>;
     replace(bytes: Uint8Array): Promise<void>;
   };
-  randomBytes(length: number): Promise<Uint8Array>;
   randomUUID(): string;
   now(): string;
   deriveKey(passwordBytes: Uint8Array, salt: Uint8Array, iterations: number): Promise<Uint8Array>;
-  encrypt(payload: VaultPayload, keyBytes: Uint8Array, header: Omit<EnvelopeHeader, 'ciphertextLength'>): Promise<Uint8Array>;
   decrypt(envelope: Uint8Array, keyBytes: Uint8Array): Promise<VaultPayload>;
   readHeader(envelope: Uint8Array): EnvelopeHeader;
+  v2: {
+    params: Argon2Parameters;
+    create(payload: VaultPayload, password: string, params: Argon2Parameters): Promise<{ encrypted: Uint8Array; key: Uint8Array }>;
+    open(envelope: Uint8Array, password: string): Promise<{ payload: VaultPayload; key: Uint8Array }>;
+    save(payload: VaultPayload, key: Uint8Array, envelope: Uint8Array): Promise<Uint8Array>;
+    rewrap(envelope: Uint8Array, key: Uint8Array, password: string, params: Argon2Parameters): Promise<Uint8Array>;
+    readHeader(envelope: Uint8Array): V2EnvelopeHeader;
+  };
 };
 
 type InternalState =
@@ -33,6 +40,7 @@ export type SessionSnapshot =
 
 export class VaultSession {
   private generation = 0;
+  private operationGate = Promise.resolve();
   private state: InternalState = { status: 'starting' };
 
   constructor(private readonly deps: SessionDependencies) {}
@@ -54,17 +62,18 @@ export class VaultSession {
     this.state = encrypted ? { status: 'locked', encrypted } : { status: 'no-vault' };
   }
 
-  async create(password: string, confirmation: string): Promise<void> {
+  create(password: string, confirmation: string): Promise<void> {
+    return this.runExclusive(() => this.createInternal(password, confirmation));
+  }
+
+  private async createInternal(password: string, confirmation: string): Promise<void> {
     if (this.state.status !== 'no-vault') throw new Error('vault already exists');
     const validPassword = validateMasterPasswordPair(password, confirmation);
     const operation = this.generation;
-    const passwordBytes = new TextEncoder().encode(validPassword);
     let key: Uint8Array | undefined;
+    let committed = false;
+    let committedBytes: Uint8Array | undefined;
     try {
-      const salt = await this.deps.randomBytes(16);
-      const nonce = await this.deps.randomBytes(12);
-      key = await this.deps.deriveKey(passwordBytes, salt, 1_000_000);
-      this.ensureCurrent(operation);
       const now = this.deps.now();
       const payload: VaultPayload = {
         schemaVersion: 1,
@@ -74,78 +83,128 @@ export class VaultSession {
         settings: { idleLockMinutes: 5 },
         entries: [],
       };
-      const encrypted = await this.deps.encrypt(payload, key, { iterations: 1_000_000, salt, nonce });
+      const created = await this.deps.v2.create(payload, validPassword, this.deps.v2.params);
+      key = created.key;
       this.ensureCurrent(operation);
-      await this.deps.store.create(encrypted);
+      await this.deps.store.create(created.encrypted);
+      committed = true;
+      committedBytes = created.encrypted;
       this.ensureCurrent(operation);
-      this.state = { status: 'unlocked', encrypted, payload, key, dirty: false, revision: 0 };
-      key = undefined;
-    } finally {
-      passwordBytes.fill(0);
-      key?.fill(0);
-    }
-  }
-
-  async unlock(password: string): Promise<void> {
-    if (this.state.status !== 'locked') throw new Error('vault is not locked');
-    const validPassword = validateMasterPassword(password);
-    const operation = this.generation;
-    const encrypted = this.state.encrypted;
-    const header = this.deps.readHeader(encrypted);
-    const passwordBytes = new TextEncoder().encode(validPassword);
-    let key: Uint8Array | undefined;
-    try {
-      key = await this.deps.deriveKey(passwordBytes, header.salt, header.iterations);
+      const encrypted = await this.readBack(created.encrypted);
       this.ensureCurrent(operation);
-      const payload = await this.deps.decrypt(encrypted, key);
+      const reopened = await this.deps.v2.open(encrypted, validPassword);
+      reopened.key.fill(0);
       this.ensureCurrent(operation);
       this.state = { status: 'unlocked', encrypted, payload, key, dirty: false, revision: 0 };
       key = undefined;
     } catch (error) {
+      if (committed && committedBytes && (operation === this.generation || this.state.status === 'no-vault')) {
+        this.generation += 1;
+        this.state = { status: 'locked', encrypted: committedBytes };
+      }
+      throw error;
+    } finally {
+      key?.fill(0);
+    }
+  }
+
+  unlock(password: string): Promise<void> {
+    return this.runExclusive(() => this.unlockInternal(password));
+  }
+
+  private async unlockInternal(password: string): Promise<void> {
+    if (this.state.status !== 'locked') throw new Error('vault is not locked');
+    const validPassword = validateMasterPassword(password);
+    const operation = this.generation;
+    let key: Uint8Array | undefined;
+    let committed = false;
+    try {
+      const encrypted = await this.deps.store.readCommitted();
+      this.ensureCurrent(operation);
+      if (!encrypted) throw new Error('no committed vault');
+      if (isV2(encrypted)) {
+        const opened = await this.deps.v2.open(encrypted, validPassword);
+        key = opened.key;
+        this.ensureCurrent(operation);
+        this.state = { status: 'unlocked', encrypted, payload: opened.payload, key, dirty: false, revision: 0 };
+        key = undefined;
+        return;
+      }
+      const header = this.deps.readHeader(encrypted);
+      const passwordBytes = new TextEncoder().encode(validPassword);
+      let legacyKey: Uint8Array | undefined;
+      let payload: VaultPayload;
+      try {
+        legacyKey = await this.deps.deriveKey(passwordBytes, header.salt, header.iterations);
+        this.ensureCurrent(operation);
+        payload = await this.deps.decrypt(encrypted, legacyKey);
+      } finally {
+        passwordBytes.fill(0);
+        legacyKey?.fill(0);
+      }
+      this.ensureCurrent(operation);
+      const created = await this.deps.v2.create(payload, validPassword, this.deps.v2.params);
+      key = created.key;
+      this.ensureCurrent(operation);
+      await this.deps.store.replace(created.encrypted);
+      committed = true;
+      this.ensureCurrent(operation);
+      const migrated = await this.readBack(created.encrypted);
+      this.ensureCurrent(operation);
+      const reopened = await this.deps.v2.open(migrated, validPassword);
+      reopened.key.fill(0);
+      this.ensureCurrent(operation);
+      this.state = { status: 'unlocked', encrypted: migrated, payload, key, dirty: false, revision: 0 };
+      key = undefined;
+    } catch (error) {
+      if (committed && operation === this.generation) this.lock();
       if (error instanceof Error && error.message === 'operation cancelled') throw error;
       throw new Error('Unable to unlock vault');
     } finally {
-      passwordBytes.fill(0);
       key?.fill(0);
     }
   }
 
   async changePassword(currentPassword: string, newPassword: string, confirmation: string): Promise<void> {
+    if (this.state.status === 'unlocked' && this.state.dirty) await this.save();
+    return this.runExclusive(() => this.changePasswordInternal(currentPassword, newPassword, confirmation));
+  }
+
+  private async changePasswordInternal(currentPassword: string, newPassword: string, confirmation: string): Promise<void> {
     if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
     const validCurrent = validateMasterPassword(currentPassword);
     const validNew = validateMasterPasswordPair(newPassword, confirmation);
+    if (this.state.dirty) throw new Error('save pending changes first');
     const operation = this.generation;
     const encrypted = this.state.encrypted;
-    const payload = this.state.payload;
-    const header = this.deps.readHeader(encrypted);
-    const currentBytes = new TextEncoder().encode(validCurrent);
-    const newBytes = new TextEncoder().encode(validNew);
-    let currentKey: Uint8Array | undefined;
-    let newKey: Uint8Array | undefined;
+    const key = this.state.key.slice();
+    let committed = false;
     try {
-      currentKey = await this.deps.deriveKey(currentBytes, header.salt, header.iterations);
+      const authenticated = await this.deps.v2.open(encrypted, validCurrent);
+      const sameKey = authenticated.key.every((byte, index) => byte === key[index]);
+      authenticated.key.fill(0);
+      if (!sameKey) throw new Error('wrong password');
       this.ensureCurrent(operation);
-      await this.deps.decrypt(encrypted, currentKey);
-      this.ensureCurrent(operation);
-      const salt = await this.deps.randomBytes(16);
-      const nonce = await this.deps.randomBytes(12);
-      newKey = await this.deps.deriveKey(newBytes, salt, 1_000_000);
-      this.ensureCurrent(operation);
-      const replacement = await this.deps.encrypt(payload, newKey, { iterations: 1_000_000, salt, nonce });
+      const replacement = await this.deps.v2.rewrap(encrypted, key, validNew, this.deps.v2.params);
       this.ensureCurrent(operation);
       await this.deps.store.replace(replacement);
+      committed = true;
       this.ensureCurrent(operation);
-      this.state.key.fill(0);
-      this.state = { status: 'unlocked', encrypted: replacement, payload, key: newKey, dirty: false, revision: 0 };
-      newKey = undefined;
+      const persisted = await this.readBack(replacement);
+      this.ensureCurrent(operation);
+      const reopened = await this.deps.v2.open(persisted, validNew);
+      const verified = reopened.key.every((byte, index) => byte === key[index]);
+      reopened.key.fill(0);
+      if (!verified) throw new Error('vault key mismatch');
+      this.ensureCurrent(operation);
+      if (this.state.status !== 'unlocked') throw new Error('operation cancelled');
+      this.state.encrypted = persisted;
     } catch (error) {
+      if (committed && operation === this.generation) this.lock();
       if (error instanceof Error && error.message === 'operation cancelled') throw error;
       throw new Error('Unable to change master password');
     } finally {
-      currentBytes.fill(0);
-      newBytes.fill(0);
-      currentKey?.fill(0);
-      newKey?.fill(0);
+      key.fill(0);
     }
   }
 
@@ -154,32 +213,53 @@ export class VaultSession {
     const encrypted = await this.deps.store.readCommitted();
     this.ensureCurrent(operation);
     if (!encrypted) throw new Error('no vault to export');
-    this.deps.readHeader(encrypted);
+    if (isV2(encrypted)) this.deps.v2.readHeader(encrypted);
+    else this.deps.readHeader(encrypted);
     return encrypted.slice();
   }
 
-  async restoreBackup(password: string, candidate: Uint8Array): Promise<void> {
+  restoreBackup(password: string, candidate: Uint8Array): Promise<void> {
+    return this.runExclusive(() => this.restoreBackupInternal(password, candidate));
+  }
+
+  private async restoreBackupInternal(password: string, candidate: Uint8Array): Promise<void> {
     const validPassword = validateMasterPassword(password);
     const operation = this.generation;
-    const header = this.deps.readHeader(candidate);
-    const passwordBytes = new TextEncoder().encode(validPassword);
-    let key: Uint8Array | undefined;
+    const candidateIsV2 = isV2(candidate);
+    if (candidateIsV2) this.deps.v2.readHeader(candidate);
+    else this.deps.readHeader(candidate);
+    const backup = candidate.slice();
+    let committed = false;
     try {
-      key = await this.deps.deriveKey(passwordBytes, header.salt, header.iterations);
+      if (candidateIsV2) {
+        const opened = await this.deps.v2.open(backup, validPassword);
+        opened.key.fill(0);
+      } else {
+        const header = this.deps.readHeader(backup);
+        const passwordBytes = new TextEncoder().encode(validPassword);
+        let key: Uint8Array | undefined;
+        try {
+          key = await this.deps.deriveKey(passwordBytes, header.salt, header.iterations);
+          this.ensureCurrent(operation);
+          await this.deps.decrypt(backup, key);
+        } finally {
+          passwordBytes.fill(0);
+          key?.fill(0);
+        }
+      }
       this.ensureCurrent(operation);
-      await this.deps.decrypt(candidate, key);
+      await this.deps.store.replace(backup);
+      committed = true;
       this.ensureCurrent(operation);
-      await this.deps.store.replace(candidate);
+      const persisted = await this.readBack(backup);
       this.ensureCurrent(operation);
       this.generation += 1;
       this.clearUnlockedState();
-      this.state = { status: 'locked', encrypted: candidate.slice() };
+      this.state = { status: 'locked', encrypted: persisted };
     } catch (error) {
+      if (committed && operation === this.generation) this.lock();
       if (error instanceof Error && error.message === 'operation cancelled') throw error;
       throw new Error('Unable to restore backup');
-    } finally {
-      passwordBytes.fill(0);
-      key?.fill(0);
     }
   }
 
@@ -217,24 +297,33 @@ export class VaultSession {
     return filterEntries(this.state.payload.entries, query, favoritesOnly);
   }
 
-  async save(): Promise<void> {
+  save(): Promise<void> {
+    return this.runExclusive(() => this.saveInternal());
+  }
+
+  private async saveInternal(): Promise<void> {
     if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
     if (!this.state.dirty) return;
     const operation = this.generation;
     const revision = this.state.revision;
     const payload = this.state.payload;
     const key = this.state.key.slice();
+    let committed = false;
     try {
-      const header = this.deps.readHeader(this.state.encrypted);
-      const nonce = await this.deps.randomBytes(12);
-      const encrypted = await this.deps.encrypt(payload, key, { iterations: header.iterations, salt: header.salt, nonce });
+      const encrypted = await this.deps.v2.save(payload, key, this.state.encrypted);
       this.ensureCurrent(operation);
       await this.deps.store.replace(encrypted);
+      committed = true;
+      this.ensureCurrent(operation);
+      const persisted = await this.readBack(encrypted);
       this.ensureCurrent(operation);
       if (this.state.status === 'unlocked') {
-        this.state.encrypted = encrypted;
+        this.state.encrypted = persisted;
         if (this.state.revision === revision) this.state.dirty = false;
       }
+    } catch (error) {
+      if (committed && operation === this.generation) this.lock();
+      throw error;
     } finally {
       key.fill(0);
     }
@@ -258,6 +347,29 @@ export class VaultSession {
   private ensureCurrent(operation: number): void {
     if (operation !== this.generation) throw new Error('operation cancelled');
   }
+
+  private async readBack(expected: Uint8Array): Promise<Uint8Array> {
+    const persisted = await this.deps.store.readCommitted();
+    if (!persisted || !equalBytes(persisted, expected)) throw new Error('committed vault mismatch');
+    return persisted;
+  }
+
+  private runExclusive<T>(operation: () => Promise<T>): Promise<T> {
+    const generation = this.generation;
+    const guarded = () => { this.ensureCurrent(generation); return operation(); };
+    const result = this.operationGate.then(guarded, guarded);
+    this.operationGate = result.then(() => undefined, () => undefined);
+    return result;
+  }
+}
+
+function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
+  return left.byteLength === right.byteLength && left.every((byte, index) => byte === right[index]);
+}
+
+function isV2(envelope: Uint8Array): boolean {
+  const magic = new TextEncoder().encode('PPVLT002');
+  return magic.every((byte, index) => envelope[index] === byte);
 }
 
 export function defaultHeaderReader(envelope: Uint8Array): EnvelopeHeader {

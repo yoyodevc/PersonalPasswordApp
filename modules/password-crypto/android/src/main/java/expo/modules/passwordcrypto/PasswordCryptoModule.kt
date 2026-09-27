@@ -19,13 +19,18 @@ import android.view.autofill.AutofillManager
 import android.util.AtomicFile
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileNotFoundException
 import java.nio.charset.StandardCharsets
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
+import com.lambdapioneer.argon2kt.Argon2Kt
+import com.lambdapioneer.argon2kt.Argon2Mode
+import com.lambdapioneer.argon2kt.Argon2Version
 
 class PasswordCryptoModule : Module() {
   private val lock = Any()
-  private val maxFileBytes = 16 * 1024 * 1024L + 64L
+  private val clipboardMarkerKey = "com.yoyodev.personalpasswordapp.CLIP_MARKER"
+  private val maxFileBytes = 16 * 1024 * 1024L + 152L
   private var openDocumentLauncher: AppContextActivityResultLauncher<String, Uri?>? = null
   private var createDocumentLauncher: AppContextActivityResultLauncher<String, Uri?>? = null
 
@@ -52,6 +57,10 @@ class PasswordCryptoModule : Module() {
       }
     }
 
+    AsyncFunction("deriveArgon2id") { passwordBytes: ByteArray, salt: ByteArray, iterations: Int, memoryKiB: Int, parallelism: Int ->
+      deriveArgon2id(passwordBytes, salt, iterations, memoryKiB, parallelism)
+    }
+
     AsyncFunction("readCommittedAsync") {
       synchronized(lock) { readFile(activeFile()) }
     }
@@ -63,26 +72,35 @@ class PasswordCryptoModule : Module() {
     AsyncFunction("commitAsync") { bytes: ByteArray, allowReplace: Boolean ->
       synchronized(lock) {
         require(bytes.size.toLong() <= maxFileBytes) { "vault too large" }
-        val active = activeFile()
-        if (active.exists() && !allowReplace) throw IllegalStateException("vault already exists")
-        if (active.exists()) preserveActive(active)
-        writeAtomic(active, bytes)
+        commitAtomic(activeFile(), previousFile(), bytes, allowReplace)
+      }
+    }
+
+    AsyncFunction("recoverPreviousAsync") {
+      synchronized(lock) {
+        val previous = readFile(previousFile()) ?: throw IllegalStateException("no previous vault")
+        writeAtomic(activeFile(), previous)
       }
     }
 
     AsyncFunction("copySensitiveAsync") { text: String ->
       val clipboard = clipboard()
       val clip = ClipData.newPlainText("Password", text)
-      if (Build.VERSION.SDK_INT >= 33) {
-        clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+      val marker = java.util.UUID.randomUUID().toString()
+      clip.description.extras = PersistableBundle().apply {
+        putString(clipboardMarkerKey, marker)
+        if (Build.VERSION.SDK_INT >= 33) putBoolean("android.content.extra.IS_SENSITIVE", true)
       }
       clipboard.setPrimaryClip(clip)
+      marker
     }
 
-    AsyncFunction("clearClipboardIfMatchesAsync") { text: String ->
+    AsyncFunction("clearClipboardIfMatchesAsync") { text: String, marker: String ->
       val clipboard = clipboard()
-      val current = clipboard.primaryClip?.getItemAt(0)?.coerceToText(requireContext()).toString()
-      if (current == text && Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
+      val currentClip = clipboard.primaryClip ?: return@AsyncFunction false
+      val current = currentClip.getItemAt(0).coerceToText(requireContext()).toString()
+      if (current == text && currentClip.description.extras?.getString(clipboardMarkerKey) == marker && Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
+      true
     }
 
     AsyncFunction("readBackupDocumentAsync") { promise: Promise ->
@@ -219,25 +237,32 @@ class PasswordCryptoModule : Module() {
       if (resultCode == Activity.RESULT_OK) intent?.data else null
   }
 
-  private fun readFile(file: File): ByteArray? {
-    if (!file.exists()) return null
-    require(file.length() <= maxFileBytes) { "vault too large" }
-    return file.inputStream().use { it.readBytes() }
-  }
-
-  private fun preserveActive(active: File) {
-    val target = AtomicFile(previousFile())
-    val output = target.startWrite()
-    try {
-      active.inputStream().use { it.copyTo(output) }
-      target.finishWrite(output)
-    } catch (error: Throwable) {
-      target.failWrite(output)
-      throw error
+  internal fun readFile(file: File): ByteArray? {
+    val source = AtomicFile(file)
+    val stream = try { source.openRead() } catch (error: FileNotFoundException) { return null }
+    return stream.use {
+      val output = ByteArrayOutputStream()
+      val buffer = ByteArray(8192)
+      var total = 0L
+      while (true) {
+        val count = it.read(buffer)
+        if (count < 0) break
+        total += count
+        require(total <= maxFileBytes) { "vault too large" }
+        output.write(buffer, 0, count)
+      }
+      output.toByteArray()
     }
   }
 
-  private fun writeAtomic(file: File, bytes: ByteArray) {
+  internal fun commitAtomic(active: File, previous: File, bytes: ByteArray, allowReplace: Boolean) {
+    val existing = readFile(active)
+    if (existing != null && !allowReplace) throw IllegalStateException("vault already exists")
+    if (existing != null) writeAtomic(previous, existing)
+    writeAtomic(active, bytes)
+  }
+
+  internal fun writeAtomic(file: File, bytes: ByteArray) {
     val target = AtomicFile(file)
     val output = target.startWrite()
     try {
@@ -247,5 +272,38 @@ class PasswordCryptoModule : Module() {
       target.failWrite(output)
       throw error
     }
+  }
+}
+
+private val argon2Lock = Any()
+
+internal fun deriveArgon2id(passwordBytes: ByteArray, salt: ByteArray, iterations: Int, memoryKiB: Int, parallelism: Int): ByteArray {
+  try {
+    require(salt.size == 16) { "invalid salt" }
+    require(iterations in 2..10) { "invalid Argon2 iterations" }
+    require(memoryKiB in 19_456..262_144) { "invalid Argon2 memory" }
+    require(parallelism in 1..4) { "invalid Argon2 parallelism" }
+    synchronized(argon2Lock) {
+      val result = Argon2Kt().hash(
+        mode = Argon2Mode.ARGON2_ID,
+        password = passwordBytes,
+        salt = salt,
+        tCostInIterations = iterations,
+        mCostInKibibyte = memoryKiB,
+        parallelism = parallelism,
+        hashLengthInBytes = 32,
+        version = Argon2Version.V13,
+      )
+      try {
+        return result.rawHashAsByteArray()
+      } finally {
+        result.rawHash.clear()
+        while (result.rawHash.hasRemaining()) result.rawHash.put(0.toByte())
+        result.encodedOutput.clear()
+        while (result.encodedOutput.hasRemaining()) result.encodedOutput.put(0.toByte())
+      }
+    }
+  } finally {
+    passwordBytes.fill(0)
   }
 }

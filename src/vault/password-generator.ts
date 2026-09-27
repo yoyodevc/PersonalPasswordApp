@@ -1,6 +1,6 @@
 import { getRandomBytesAsync } from 'expo-crypto';
 
-export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MIN_LENGTH = 16;
 export const PASSWORD_MAX_LENGTH = 128;
 
 export type PasswordGeneratorOptions = {
@@ -12,7 +12,7 @@ export type PasswordGeneratorOptions = {
 };
 
 const defaults: Required<PasswordGeneratorOptions> = {
-  length: 20,
+  length: 24,
   lowercase: true,
   uppercase: true,
   numbers: true,
@@ -35,21 +35,23 @@ export async function generatePassword(
     throw new Error('invalid password length');
   }
 
-  const alphabet = Object.entries(groups)
+  const selectedGroups = Object.entries(groups)
     .filter(([name]) => settings[name as keyof typeof groups])
-    .map(([, characters]) => characters)
-    .join('');
+    .map(([, characters]) => characters);
+  const alphabet = selectedGroups.join('');
   if (!alphabet) throw new Error('empty password alphabet');
 
   const limit = Math.floor(256 / alphabet.length) * alphabet.length;
-  let result = '';
-  while (result.length < settings.length) {
-    const bytes = await randomBytes(Math.max(16, (settings.length - result.length) * 2));
-    for (const byte of bytes) {
-      if (byte >= limit) continue;
-      result += alphabet[byte % alphabet.length];
-      if (result.length === settings.length) break;
+  while (true) {
+    let result = '';
+    while (result.length < settings.length) {
+      const bytes = await randomBytes(Math.max(16, (settings.length - result.length) * 2));
+      for (const byte of bytes) {
+        if (byte >= limit) continue;
+        result += alphabet[byte % alphabet.length];
+        if (result.length === settings.length) break;
+      }
     }
+    if (selectedGroups.every((group) => [...result].some((character) => group.includes(character)))) return result;
   }
-  return result;
 }
