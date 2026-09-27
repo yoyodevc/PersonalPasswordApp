@@ -82,7 +82,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       if (session.snapshot().status !== 'unlocked') nativeAutofill.clearEntries();
       setSnapshot(session.snapshot());
       if (!(caught instanceof Error && caught.message === 'operation cancelled')) {
-        setError(caught instanceof Error && (caught.message.includes('match') || caught.message.includes('master password')) ? caught.message : message);
+        setError(caught instanceof Error && (caught.message.includes('match') || caught.message.includes('master password') || caught.message === 'save pending changes first') ? caught.message : message);
       }
     } finally {
       setBusy(false);

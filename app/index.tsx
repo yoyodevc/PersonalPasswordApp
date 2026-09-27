@@ -193,7 +193,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       <AutofillControls />
       <View style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Change master password</Text>
-      <Text style={[styles.small, dark && styles.darkText]}>Older backup copy may still need the old password.</Text>
+      <Text style={[styles.small, dark && styles.darkText]}>Save changes first. Older backups may still need the old password; changing it does not revoke copied vaults.</Text>
       <PasswordInput label="Current master password" value={currentMaster} onChangeText={setCurrentMaster} />
       <PasswordInput label="New master password" value={newMaster} onChangeText={setNewMaster} />
       <PasswordInput label="Confirm new master password" value={newMasterConfirmation} onChangeText={setNewMasterConfirmation} />
@@ -216,7 +216,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
         void exportBackup().then((backup) => {
           lock();
           return nativeBackupDocuments.write(backup);
-        }).catch(() => undefined);
+        }).catch(() => setBackupMessage('Unable to export backup'));
       }} />
       <PasswordInput label="Backup master password" value={restorePassword} onChangeText={setRestorePassword} />
       <Button title={pendingRestore ? 'Restore selected backup' : 'Choose backup'} onPress={() => {
@@ -232,7 +232,9 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
         lock();
         void nativeBackupDocuments.read().then((candidate) => {
           if (candidate) setPendingRestore(candidate);
-        }).catch(() => undefined);
+        }).catch(() => {
+          setBackupMessage('Unable to read backup');
+        });
       }} />
       {backupMessage ? <Text accessibilityRole="alert" style={[styles.small, dark && styles.darkText]}>{backupMessage}</Text> : null}
       </View>

@@ -147,9 +147,11 @@ Evidence 2026-09-27 (Task 8): focused generator tests pass for defaults, selecte
 
 Dependencies: 6. Files: VaultSession, settings flow, session tests.
 
-- [ ] Reauthenticate/confirm, rewrap the vault key with fresh Argon2id salt and wrapping nonce, commit before switching wrapping state; never claim this revokes a copied vault key.
-- [ ] Explain old-backup behavior and clear temporary secrets.
-- [ ] Verify: new active vault rejects old password; new password succeeds; failed commit preserves old password; lock race.
+- [x] Reauthenticate/confirm, rewrap the vault key with fresh Argon2id salt and wrapping nonce, commit before switching wrapping state; never claim this revokes a copied vault key.
+- [x] Explain old-backup behavior and clear temporary secrets.
+- [x] Verify: new active vault rejects old password; new password succeeds; failed commit preserves old password; lock race.
+
+Evidence 2026-09-27 (Task 9): focused session tests pass for wrong-current rejection, old-password rejection after commit, new-password unlock, failed-commit preservation, unsaved-change refusal, and lock during rewrap. The focused v2 test confirms a fresh salt and wrapping nonce while retaining payload ciphertext. Typecheck passes. The editor clears password fields after the action and explains that old backups and copied vaults remain accessible.
 
 ### 10. Export and restore encrypted backups — M
 
@@ -158,6 +160,8 @@ Dependencies: 9. Files: document-picker settings flow, VaultFileStore/session, r
 - [ ] Scoped document access; lock/re-unlock flow; ciphertext-only committed exports; bounded provider streams.
 - [ ] Authenticate/validate candidate, destructive confirmation, preserve active file, atomic replacement, finish locked.
 - [ ] Verify: clean-install round trip, bad password/tamper, cancellation, partial export, failed preservation, restored password.
+
+Evidence 2026-09-27 (Task 10, incomplete): API 35 exported a 588-byte synthetic encrypted backup into Android Downloads and locked on the picker transition. The file remained visible after app data was cleared. Selecting it returned to the locked vault, but after unlock the editor still showed “Choose backup”; no read error surfaced. Import handoff and clean-install restore remain unverified. The synthetic test user was removed.
 
 ### Checkpoint C
 

@@ -287,10 +287,23 @@ describe('VaultSession', () => {
     await session.start();
     await session.create('correct horse battery staple', 'correct horse battery staple');
 
+    await expect(session.changePassword('wrong password here', 'new correct horse battery staple', 'new correct horse battery staple')).rejects.toThrow('Unable to change master password');
     await session.changePassword('correct horse battery staple', 'new correct horse battery staple', 'new correct horse battery staple');
     session.lock();
     await expect(session.unlock('correct horse battery staple')).rejects.toThrow('Unable to unlock vault');
     await expect(session.unlock('new correct horse battery staple')).resolves.toBeUndefined();
+  });
+
+  it('requires an explicit save before changing the master password', async () => {
+    const session = new VaultSession(dependencies());
+    await session.start();
+    await session.create('correct horse battery staple', 'correct horse battery staple');
+    session.addEntry({ title: 'Unsaved', username: 'user', password: 'secret', url: '', notes: '', favorite: false });
+
+    await expect(session.changePassword('correct horse battery staple', 'new correct horse battery staple', 'new correct horse battery staple')).rejects.toThrow('save pending changes first');
+    session.lock();
+    await session.unlock('correct horse battery staple');
+    expect(session.snapshot()).toMatchObject({ status: 'unlocked', payload: { entries: [] } });
   });
 
   it('keeps old password when rekey commit fails', async () => {

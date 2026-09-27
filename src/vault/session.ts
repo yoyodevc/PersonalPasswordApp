@@ -166,7 +166,6 @@ export class VaultSession {
   }
 
   async changePassword(currentPassword: string, newPassword: string, confirmation: string): Promise<void> {
-    if (this.state.status === 'unlocked' && this.state.dirty) await this.save();
     return this.runExclusive(() => this.changePasswordInternal(currentPassword, newPassword, confirmation));
   }
 
