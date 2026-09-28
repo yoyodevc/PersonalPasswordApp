@@ -281,9 +281,11 @@ Evidence: eleven focused tests passed across transport, sync screen, and VaultSe
 
 Dependencies: 17. Likely files: auth MFA adapter, enrollment UI, auth integration test.
 
-- [ ] Use the authentication solution's supported TOTP enrollment; require recent authentication, confirm a valid code before activation, and rate-limit verification server-side.
-- [ ] Enforce MFA before issuing a fully authenticated sync session; never treat a client-side setting as enforcement.
+- [x] Use the authentication solution's supported TOTP enrollment; require recent authentication, confirm a valid code before activation, and rate-limit verification server-side.
+- [x] Enforce MFA before issuing a fully authenticated sync session; never treat a client-side setting as enforcement.
 - [ ] Verify: correct/incorrect/expired codes, interrupted enrollment, and attempted sync before completing MFA.
+
+Implementation evidence: sixteen focused checks passed for the supported SDK adapter, secret/code clearing, primary reauthentication window, interrupted setup, AAL1 client denial, and serialized MFA/sign-out operations. Live SQL proved AAL1 read/write and private-helper bypass denial, AAL2 access, and preservation of owner/revision/size controls after the migration; fixture rows were rolled back. TOTP is enabled in the project and its 15-minute AAL1 duration limit is on. Verification uses Supabase's documented server limits (15 challenge/verify requests per minute per IP, with bursts up to 30), not a client counter. Typecheck, Android export, and debug assembly passed. Successful/failed/expired verification responses were controlled in tests; an actual authenticated live authenticator walkthrough remains unverified, so the final verification item stays open.
 
 ### 21. Add MFA removal and re-enrollment — M
 

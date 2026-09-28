@@ -26,6 +26,13 @@ export const accountClient = configured() ? createClient(projectUrl!, publishabl
   auth: { storage: secureAccountStorage, storageKey: ACCOUNT_STORAGE_KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, lock: processLock },
 }) : null;
 
+let accountOperation = Promise.resolve();
+export function withAccountOperation<T>(operation: () => Promise<T>): Promise<T> {
+  const result = accountOperation.then(operation, operation);
+  accountOperation = result.then(() => undefined, () => undefined);
+  return result;
+}
+
 export async function clearAccountCredentials(): Promise<void> {
   const results = await Promise.allSettled([ACCOUNT_STORAGE_KEY, `${ACCOUNT_STORAGE_KEY}-code-verifier`, `${ACCOUNT_STORAGE_KEY}-user`].map((key) => secureAccountStorage.removeItem(key)));
   if (results.some((result) => result.status === 'rejected')) throw new Error('Unable to clear account credentials');

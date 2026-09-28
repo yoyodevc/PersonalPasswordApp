@@ -1,8 +1,12 @@
 import { accountClient } from './account-client';
 import { buildV2EnvelopeHeader } from './envelope-v2';
-import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, vaultIdForEnvelope } from './snapshot-api';
+import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError, vaultIdForEnvelope } from './snapshot-api';
 
-jest.mock('./account-client', () => ({ accountClient: { from: jest.fn(), rpc: jest.fn() } }));
+jest.mock('./account-client', () => ({ accountClient: { from: jest.fn(), rpc: jest.fn(), auth: { mfa: { getAuthenticatorAssuranceLevel: jest.fn() } } } }));
+
+beforeEach(() => {
+  (accountClient!.auth.mfa.getAuthenticatorAssuranceLevel as jest.Mock).mockResolvedValue({ data: { currentLevel: 'aal2' }, error: null });
+});
 
 const fixture = () => {
   const bytes = new Uint8Array(152);
@@ -12,6 +16,12 @@ const fixture = () => {
   return bytes;
 };
 const signal = () => new AbortController().signal;
+
+it('denies sync before MFA even when the account already has a session', async () => {
+  (accountClient!.auth.mfa.getAuthenticatorAssuranceLevel as jest.Mock).mockResolvedValue({ data: { currentLevel: 'aal1' }, error: null });
+  await expect(readRemoteSnapshot(signal())).rejects.toBeInstanceOf(SnapshotMfaError);
+  await expect(writeRemoteSnapshot(0, fixture(), signal())).rejects.toBeInstanceOf(SnapshotMfaError);
+});
 
 it('round trips only opaque bytes and revision metadata through two synthetic clients', async () => {
   let stored: any = null;

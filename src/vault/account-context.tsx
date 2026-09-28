@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { AppState } from 'react-native';
-import { accountClient, clearAccountCredentials } from './account-client';
+import { accountClient, clearAccountCredentials, withAccountOperation } from './account-client';
 import { useVaultSession } from './session-context';
 
 type AccountUser = { id: string; email?: string };
@@ -94,7 +94,7 @@ export function AccountProvider({ children }: PropsWithChildren) {
     const current = ++generation.current;
     try {
       const credentials = { email: email.trim(), password: accountPassword };
-      const result = create ? await accountClient.auth.signUp(credentials) : await accountClient.auth.signInWithPassword(credentials);
+      const result = await withAccountOperation(() => create ? accountClient!.auth.signUp(credentials) : accountClient!.auth.signInWithPassword(credentials));
       if (generation.current !== current) return;
       if (result.error) throw new Error('account authentication failed');
       if (result.data.session && result.data.user) {
@@ -124,13 +124,15 @@ export function AccountProvider({ children }: PropsWithChildren) {
     setMessage(null);
     accountClient.auth.stopAutoRefresh();
     try {
-      try {
-        const result = await accountClient.auth.signOut({ scope: 'local' });
-        if (result.error) throw result.error;
-      } catch {
-        setMessage('Signed out on this device. Server revocation could not be confirmed.');
-      }
-      await clearAccountCredentials();
+      await withAccountOperation(async () => {
+        try {
+          const result = await accountClient!.auth.signOut({ scope: 'local' });
+          if (result.error) throw result.error;
+        } catch {
+          setMessage('Signed out on this device. Server revocation could not be confirmed.');
+        }
+        await clearAccountCredentials();
+      });
     } catch {
       setError('Unable to finish clearing account credentials. Your vault is locked. Try signing out again.');
     } finally {

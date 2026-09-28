@@ -7,9 +7,20 @@ export class SnapshotConflictError extends Error {
   constructor() { super('The remote vault changed. Inspect it again before choosing a version.'); }
 }
 
-export async function readRemoteSnapshot(signal: AbortSignal): Promise<RemoteSnapshot | null> {
+export class SnapshotMfaError extends Error {
+  constructor() { super('Complete account MFA before syncing.'); }
+}
+
+async function requireMfaSession() {
   if (!accountClient) throw new Error('Account sync is not configured.');
-  const { data, error } = await accountClient.from('vault_snapshots')
+  const assurance = await accountClient.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assurance.error || assurance.data.currentLevel !== 'aal2') throw new SnapshotMfaError();
+  return accountClient;
+}
+
+export async function readRemoteSnapshot(signal: AbortSignal): Promise<RemoteSnapshot | null> {
+  const client = await requireMfaSession();
+  const { data, error } = await client.from('vault_snapshots')
     .select('vault_id,revision,envelope,updated_at').abortSignal(signal).maybeSingle();
   if (error) throw new Error('Unable to download the encrypted vault. Retry when connected.');
   if (!data) return null;
@@ -27,15 +38,16 @@ export async function readRemoteSnapshot(signal: AbortSignal): Promise<RemoteSna
 }
 
 export async function writeRemoteSnapshot(expectedRevision: number, envelope: Uint8Array, signal: AbortSignal): Promise<number> {
-  if (!accountClient) throw new Error('Account sync is not configured.');
+  const client = await requireMfaSession();
   const vaultId = vaultIdForEnvelope(envelope);
   const chunks: string[] = [];
   for (let offset = 0; offset < envelope.length; offset += 4096) chunks.push(Array.from(envelope.subarray(offset, offset + 4096), (byte) => byte.toString(16).padStart(2, '0')).join(''));
   const encoded = '\\x' + chunks.join('');
-  const { data, error } = await accountClient.rpc('commit_vault_snapshot', {
+  const { data, error } = await client.rpc('commit_vault_snapshot', {
     p_vault_id: vaultId, p_expected_revision: expectedRevision, p_envelope: encoded,
   }).abortSignal(signal);
   if (error?.code === 'PT409') throw new SnapshotConflictError();
+  if (error?.code === 'PT403') throw new SnapshotMfaError();
   if (error || !Number.isSafeInteger(data) || data < 1) {
     throw new Error('Upload could not be confirmed. Inspect the remote vault before retrying.');
   }

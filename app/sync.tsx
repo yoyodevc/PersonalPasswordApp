@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
 import { type BackupPreview } from '../src/vault/session';
-import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, type RemoteSnapshot } from '../src/vault/snapshot-api';
+import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError, type RemoteSnapshot } from '../src/vault/snapshot-api';
 
 type Comparison = { local: Uint8Array; remote: RemoteSnapshot | null; preview: BackupPreview | null };
 
@@ -56,7 +56,10 @@ export default function SyncScreen() {
       await operation(controller.signal, ensure);
     } catch (error) {
       if (current === generation.current) {
-        if (error instanceof SnapshotConflictError) {
+        if (error instanceof SnapshotMfaError) {
+          setComparison(null);
+          setMessage('Complete account MFA before syncing. Open Account authenticator to set up or verify your current code.');
+        } else if (error instanceof SnapshotConflictError) {
           setComparison(null);
           setMessage('The remote vault changed. Both saved versions remain intact. Check sync and inspect again.');
         } else {
@@ -133,6 +136,7 @@ export default function SyncScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[...text, styles.heading]}>Encrypted vault sync</Text>
       <Text style={text}>Your master password stays on this device. Sync sends only your saved encrypted vault.</Text>
+      {account.user ? <Button title="Account authenticator" onPress={() => router.push('/mfa')} /> : null}
       {!account.user ? <><Text style={text}>Sign in to your account to sync.</Text><Button title="Open account" onPress={() => router.push('/account')} /></> : !payload ? <Text style={text}>Unlock your local vault before syncing.</Text> : <>
         <Text style={text}>Local: {payload.entries.length} records · {new Date(payload.updatedUtc).toLocaleString()}</Text>
         {dirty ? <Text accessibilityRole="alert" style={text}>Save your changes in the vault before syncing. Offline edits remain available.</Text> : null}

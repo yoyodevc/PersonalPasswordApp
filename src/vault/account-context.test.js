@@ -5,6 +5,7 @@ import { accountClient, clearAccountCredentials } from './account-client';
 import { useVaultSession } from './session-context';
 
 jest.mock('./account-client', () => ({
+  withAccountOperation: (operation) => operation(),
   accountClient: { auth: { getSession: jest.fn(), getUser: jest.fn(), signInWithPassword: jest.fn(), signUp: jest.fn(), signOut: jest.fn(), onAuthStateChange: jest.fn(), startAutoRefresh: jest.fn(), stopAutoRefresh: jest.fn() } },
   clearAccountCredentials: jest.fn(),
 }));

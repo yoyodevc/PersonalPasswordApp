@@ -5,7 +5,7 @@ insert into auth.users (id) values
   ('18b00000-0000-4000-8000-000000000002');
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"18a00000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"18a00000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 
 do $$
 declare
@@ -50,7 +50,7 @@ begin
 end;
 $$;
 
-select set_config('request.jwt.claims', '{"sub":"18b00000-0000-4000-8000-000000000002","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"18b00000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
 do $$
 begin
   if exists (select 1 from public.vault_snapshots) then raise exception 'Cross-account read accepted'; end if;

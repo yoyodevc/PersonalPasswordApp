@@ -4,12 +4,12 @@ import { Alert } from 'react-native';
 import SyncScreen from '../../app/sync';
 import { useAccount } from './account-context';
 import { useVaultSession } from './session-context';
-import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError } from './snapshot-api';
+import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError } from './snapshot-api';
 
 jest.mock('./account-context', () => ({ useAccount: jest.fn() }));
 jest.mock('./session-context', () => ({ useVaultSession: jest.fn() }));
 jest.mock('./snapshot-api', () => ({
-  readRemoteSnapshot: jest.fn(), writeRemoteSnapshot: jest.fn(), SnapshotConflictError: class extends Error {},
+  readRemoteSnapshot: jest.fn(), writeRemoteSnapshot: jest.fn(), SnapshotConflictError: class extends Error {}, SnapshotMfaError: class extends Error {},
 }));
 jest.mock('expo-router', () => ({ router: { replace: jest.fn(), push: jest.fn() } }));
 
@@ -54,6 +54,16 @@ async function inspect(root) {
   await enter(root, 'SyntheticRemoteMaster19!');
   await press(root, 'Inspect remote vault locally');
 }
+
+it('shows how to complete account MFA when sync is denied', async () => {
+  readRemoteSnapshot.mockRejectedValue(new SnapshotMfaError());
+  const root = await mount();
+  await press(root, 'Check sync');
+  expect(JSON.stringify(root.toJSON())).toContain('Complete account MFA before syncing');
+  expect(root.root.findByProps({ title: 'Account authenticator' })).toBeDefined();
+  expect(writeRemoteSnapshot).not.toHaveBeenCalled();
+  await act(async () => root.unmount());
+});
 
 it('requires inspection and explicit choice before remote replacement; master password stays local', async () => {
   readRemoteSnapshot.mockResolvedValue(remote);
