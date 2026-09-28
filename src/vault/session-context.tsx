@@ -2,7 +2,7 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { createContext, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 
 import { LifecycleLock, type LifecycleState } from './lifecycle';
-import { VaultSession, type SessionSnapshot } from './session';
+import { VaultSession, type SessionSnapshot, type BackupPreview } from './session';
 import { sessionDependencies } from './session-runtime';
 import type { RecordInput } from './records';
 import { nativeAutofill } from './native-autofill';
@@ -11,10 +11,15 @@ type SessionContextValue = {
   snapshot: SessionSnapshot;
   busy: boolean;
   error: string | null;
+  pendingRestore: Uint8Array | null;
+  setPendingRestore(candidate: Uint8Array | null): void;
+  backupMessage: string | null;
+  setBackupMessage(message: string | null): void;
   create(password: string, confirmation: string): Promise<void>;
   unlock(password: string): Promise<void>;
   changePassword(currentPassword: string, newPassword: string, confirmation: string): Promise<void>;
   exportBackup(): Promise<Uint8Array>;
+  previewBackup(password: string, candidate: Uint8Array): Promise<BackupPreview | undefined>;
   restoreBackup(password: string, candidate: Uint8Array): Promise<void>;
   save(): Promise<void>;
   addEntry(input: RecordInput): void;
@@ -30,6 +35,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [snapshot, setSnapshot] = useState<SessionSnapshot>(session.snapshot());
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<Uint8Array | null>(null);
+  const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [concealed, setConcealed] = useState(false);
   const lifecycle = useRef<LifecycleLock | null>(null);
 
@@ -71,13 +78,14 @@ export function SessionProvider({ children }: PropsWithChildren) {
     };
   }, [session]);
 
-  const run = async (operation: () => Promise<void>, message: string) => {
+  const run = async <T,>(operation: () => Promise<T>, message: string) => {
     setBusy(true);
     setError(null);
     try {
-      await operation();
+      const result = await operation();
       lifecycle.current?.touch();
       setSnapshot(session.snapshot());
+      return result;
     } catch (caught) {
       if (session.snapshot().status !== 'unlocked') nativeAutofill.clearEntries();
       setSnapshot(session.snapshot());
@@ -95,11 +103,19 @@ export function SessionProvider({ children }: PropsWithChildren) {
         snapshot,
         busy,
         error,
+        pendingRestore,
+        setPendingRestore,
+        backupMessage,
+        setBackupMessage,
         create: (password, confirmation) => run(() => session.create(password, confirmation), 'Unable to create vault'),
         unlock: (password) => run(() => session.unlock(password), 'Unable to unlock vault'),
         changePassword: (currentPassword, newPassword, confirmation) => run(() => session.changePassword(currentPassword, newPassword, confirmation), 'Unable to change master password'),
         exportBackup: () => session.exportBackup(),
-        restoreBackup: (password, candidate) => run(() => session.restoreBackup(password, candidate), 'Unable to restore backup'),
+        previewBackup: (password, candidate) => run(() => session.previewBackup(password, candidate), 'Unable to read backup'),
+        restoreBackup: (password, candidate) => run(async () => {
+          await session.restoreBackup(password, candidate);
+          setPendingRestore(null);
+        }, 'Unable to restore backup'),
         save: () => run(() => session.save(), 'Unable to save changes'),
         addEntry: (input) => {
           session.addEntry(input);

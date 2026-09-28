@@ -134,9 +134,7 @@ class PasswordCryptoModule : Module() {
           promise.resolve(null)
         } else {
           try {
-            requireNotNull(appContext.reactContext).contentResolver.openOutputStream(uri).use { output ->
-              requireNotNull(output).write(bytes)
-            }
+            BackupDocumentStreams.write(requireContext().contentResolver.openOutputStream(uri), bytes)
             promise.resolve(null)
           } catch (error: Throwable) {
             promise.reject("E_BACKUP_WRITE", error.message, error)
@@ -200,22 +198,7 @@ class PasswordCryptoModule : Module() {
   private fun requireContext() = requireNotNull(appContext.reactContext)
 
   private fun readBounded(uri: Uri): ByteArray {
-    val resolver = requireContext().contentResolver
-    val output = ByteArrayOutputStream()
-    resolver.openInputStream(uri).use { input ->
-      requireNotNull(input).use { stream ->
-        val buffer = ByteArray(8192)
-        var total = 0L
-        while (true) {
-          val count = stream.read(buffer)
-          if (count < 0) break
-          total += count
-          require(total <= maxFileBytes) { "backup too large" }
-          output.write(buffer, 0, count)
-        }
-      }
-    }
-    return output.toByteArray()
+    return BackupDocumentStreams.read(requireContext().contentResolver.openInputStream(uri), maxFileBytes)
   }
 
   private class OpenBackupContract : AppContextActivityResultContract<String, Uri?> {

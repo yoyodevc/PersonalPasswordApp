@@ -7,6 +7,7 @@ import { ClipboardController } from '../src/vault/clipboard';
 import { nativeClipboard } from '../src/vault/native-clipboard';
 import { nativeBackupDocuments } from '../src/vault/native-backup-documents';
 import { generatePassword } from '../src/vault/password-generator';
+import type { BackupPreview } from '../src/vault/session';
 import { toAutofillEntries } from '../src/vault/autofill';
 import { nativeAutofill } from '../src/vault/native-autofill';
 import { useVaultSession } from '../src/vault/session-context';
@@ -14,11 +15,10 @@ import { useVaultSession } from '../src/vault/session-context';
 const clipboard = new ClipboardController(nativeClipboard);
 
 export default function VaultScreen() {
-  const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, restoreBackup, lock } = useVaultSession();
+  const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, previewBackup, restoreBackup, lock, pendingRestore, setPendingRestore } = useVaultSession();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [autofillAuthPending, setAutofillAuthPending] = useState(() => nativeAutofill.hasPendingAuthentication());
-  const [pendingRestore, setPendingRestore] = useState<Uint8Array | null>(null);
 
   useEffect(() => {
     const refreshAutofillAuth = () => setAutofillAuthPending(nativeAutofill.hasPendingAuthentication());
@@ -72,13 +72,13 @@ export default function VaultScreen() {
       </CredentialShell>
     );
   }
-  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} changePassword={changePassword} exportBackup={exportBackup} restoreBackup={restoreBackup} lock={lock} pendingRestore={pendingRestore} setPendingRestore={setPendingRestore} />;
+  return <VaultUnlocked snapshot={snapshot} busy={busy} error={error} save={save} addEntry={addEntry} updateEntry={updateEntry} deleteEntry={deleteEntry} changePassword={changePassword} exportBackup={exportBackup} previewBackup={previewBackup} restoreBackup={restoreBackup} lock={lock} pendingRestore={pendingRestore} setPendingRestore={setPendingRestore} />;
 }
 
 type FormState = RecordInput;
 const emptyForm: FormState = { title: '', username: '', password: '', url: '', notes: '', favorite: false };
 
-function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, restoreBackup, lock, pendingRestore, setPendingRestore }: {
+function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, previewBackup, restoreBackup, lock, pendingRestore, setPendingRestore }: {
   snapshot: Extract<ReturnType<typeof useVaultSession>['snapshot'], { status: 'unlocked' }>;
   busy: boolean;
   error: string | null;
@@ -88,6 +88,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   deleteEntry(id: string): void;
   changePassword(currentPassword: string, newPassword: string, confirmation: string): Promise<void>;
   exportBackup(): Promise<Uint8Array>;
+  previewBackup(password: string, candidate: Uint8Array): Promise<BackupPreview | undefined>;
   restoreBackup(password: string, candidate: Uint8Array): Promise<void>;
   lock(): void;
   pendingRestore: Uint8Array | null;
@@ -103,7 +104,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   const [newMaster, setNewMaster] = useState('');
   const [newMasterConfirmation, setNewMasterConfirmation] = useState('');
   const [restorePassword, setRestorePassword] = useState('');
-  const [backupMessage, setBackupMessage] = useState<string | null>(null);
+  const { backupMessage, setBackupMessage } = useVaultSession();
   const [formError, setFormError] = useState<string | null>(null);
   const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly);
 
@@ -207,8 +208,9 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       </View>
       <View style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Encrypted backup</Text>
-      <Text style={[styles.small, dark && styles.darkText]}>Backup contains ciphertext only. Save changes first.</Text>
+      <Text style={[styles.small, dark && styles.darkText]}>Only encrypted data is exported. Save changes first. Your chosen storage provider may save it online.</Text>
       <Button title="Export backup" onPress={() => {
+        setBackupMessage(null);
         if (snapshot.dirty) {
           setBackupMessage('Save changes first');
           return;
@@ -216,17 +218,21 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
         void exportBackup().then((backup) => {
           lock();
           return nativeBackupDocuments.write(backup);
-        }).catch(() => setBackupMessage('Unable to export backup'));
+        }).catch(() => setBackupMessage('Export failed. A partial file may remain; delete it and retry.'));
       }} />
       <PasswordInput label="Backup master password" value={restorePassword} onChangeText={setRestorePassword} />
       <Button title={pendingRestore ? 'Restore selected backup' : 'Choose backup'} onPress={() => {
+        setBackupMessage(null);
         if (pendingRestore) {
-          Alert.alert('Replace vault?', 'Current vault will be preserved as the previous generation.', [
-            { text: 'Cancel' },
-            { text: 'Restore', style: 'destructive', onPress: () => {
-              void restoreBackup(restorePassword, pendingRestore).then(() => setPendingRestore(null)).finally(() => setRestorePassword(''));
-            } },
-          ]);
+          void previewBackup(restorePassword, pendingRestore).then((preview) => {
+            if (!preview) return;
+            Alert.alert('Replace vault?', `${preview.recordCount} records · ${new Date(preview.updatedUtc).toLocaleString()}. Current saved vault will be kept for recovery. Unsaved changes will be discarded. The backup password becomes your master password.`, [
+              { text: 'Cancel' },
+              { text: 'Restore', style: 'destructive', onPress: () => {
+                void restoreBackup(restorePassword, pendingRestore);
+              } },
+            ]);
+          }).finally(() => setRestorePassword(''));
           return;
         }
         lock();
@@ -236,6 +242,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           setBackupMessage('Unable to read backup');
         });
       }} />
+      {pendingRestore ? <Button title="Discard selected backup" onPress={() => setPendingRestore(null)} /> : null}
       {backupMessage ? <Text accessibilityRole="alert" style={[styles.small, dark && styles.darkText]}>{backupMessage}</Text> : null}
       </View>
       <Button title="Lock vault" onPress={lock} />

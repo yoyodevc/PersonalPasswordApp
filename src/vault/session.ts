@@ -38,6 +38,8 @@ export type SessionSnapshot =
   | { status: 'locked' }
   | { status: 'unlocked'; payload: VaultPayload; dirty: boolean };
 
+export type BackupPreview = { recordCount: number; updatedUtc: string };
+
 export class VaultSession {
   private generation = 0;
   private operationGate = Promise.resolve();
@@ -221,31 +223,24 @@ export class VaultSession {
     return this.runExclusive(() => this.restoreBackupInternal(password, candidate));
   }
 
+  previewBackup(password: string, candidate: Uint8Array): Promise<BackupPreview> {
+    return this.runExclusive(async () => {
+      if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
+      const operation = this.generation;
+      const payload = await this.authenticateBackup(candidate, validateMasterPassword(password));
+      this.ensureCurrent(operation);
+      return { recordCount: payload.entries.length, updatedUtc: payload.updatedUtc };
+    });
+  }
+
   private async restoreBackupInternal(password: string, candidate: Uint8Array): Promise<void> {
+    if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
     const validPassword = validateMasterPassword(password);
     const operation = this.generation;
-    const candidateIsV2 = isV2(candidate);
-    if (candidateIsV2) this.deps.v2.readHeader(candidate);
-    else this.deps.readHeader(candidate);
     const backup = candidate.slice();
     let committed = false;
     try {
-      if (candidateIsV2) {
-        const opened = await this.deps.v2.open(backup, validPassword);
-        opened.key.fill(0);
-      } else {
-        const header = this.deps.readHeader(backup);
-        const passwordBytes = new TextEncoder().encode(validPassword);
-        let key: Uint8Array | undefined;
-        try {
-          key = await this.deps.deriveKey(passwordBytes, header.salt, header.iterations);
-          this.ensureCurrent(operation);
-          await this.deps.decrypt(backup, key);
-        } finally {
-          passwordBytes.fill(0);
-          key?.fill(0);
-        }
-      }
+      await this.authenticateBackup(backup, validPassword);
       this.ensureCurrent(operation);
       await this.deps.store.replace(backup);
       committed = true;
@@ -259,6 +254,25 @@ export class VaultSession {
       if (committed && operation === this.generation) this.lock();
       if (error instanceof Error && error.message === 'operation cancelled') throw error;
       throw new Error('Unable to restore backup');
+    }
+  }
+
+  private async authenticateBackup(candidate: Uint8Array, password: string): Promise<VaultPayload> {
+    if (isV2(candidate)) {
+      this.deps.v2.readHeader(candidate);
+      const opened = await this.deps.v2.open(candidate, password);
+      opened.key.fill(0);
+      return opened.payload;
+    }
+    const header = this.deps.readHeader(candidate);
+    const passwordBytes = new TextEncoder().encode(password);
+    let key: Uint8Array | undefined;
+    try {
+      key = await this.deps.deriveKey(passwordBytes, header.salt, header.iterations);
+      return await this.deps.decrypt(candidate, key);
+    } finally {
+      passwordBytes.fill(0);
+      key?.fill(0);
     }
   }
 

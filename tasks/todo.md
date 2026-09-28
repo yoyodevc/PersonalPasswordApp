@@ -157,11 +157,11 @@ Evidence 2026-09-27 (Task 9): focused session tests pass for wrong-current rejec
 
 Dependencies: 9. Files: document-picker settings flow, VaultFileStore/session, restore tests.
 
-- [ ] Scoped document access; lock/re-unlock flow; ciphertext-only committed exports; bounded provider streams.
-- [ ] Authenticate/validate candidate, destructive confirmation, preserve active file, atomic replacement, finish locked.
-- [ ] Verify: clean-install round trip, bad password/tamper, cancellation, partial export, failed preservation, restored password.
+- [x] Scoped document access; lock/re-unlock flow; ciphertext-only committed exports; bounded provider streams.
+- [x] Authenticate/validate candidate, destructive confirmation, preserve active file, atomic replacement, finish locked.
+- [x] Verify: clean-install round trip, bad password/tamper, cancellation, partial export, failed preservation, restored password.
 
-Evidence 2026-09-27 (Task 10, incomplete): API 35 exported a 588-byte synthetic encrypted backup into Android Downloads and locked on the picker transition. The file remained visible after app data was cleared. Selecting it returned to the locked vault, but after unlock the editor still showed “Choose backup”; no read error surfaced. Import handoff and clean-install restore remain unverified. The synthetic test user was removed.
+Evidence 2026-09-28 (Task 10): the privacy cover unmounted the picker caller; keeping the encrypted candidate and status in SessionProvider fixed the handoff. Focused provider/session tests cover concealment, retry after failure, authenticated preview without replacement, locked-state refusal, committed-only export, wrong password/tamper, and failed replacement. Native stream tests pass for bounded reads and partial-write failure/closure. API 35 exported a synthetic login, restored it after clearing app data, matched its password, finished locked, and rejected the displaced password. Picker cancellation, wrong-password retry, authenticated count/date confirmation, and discarding a selection passed. Synthetic profiles were removed. Provider failures can leave a partial external file; the app reports this limitation.
 
 ### Checkpoint C
 
