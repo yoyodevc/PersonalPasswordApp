@@ -319,9 +319,11 @@ Issued-credential verification passed against the real Auth/API endpoints using 
 
 Dependencies: 16, 19, 22. Likely files: threat model, architecture diagram, synthetic evidence artifact.
 
-- [ ] Diagram master password → Argon2id → wrapping key → vault key → encrypted snapshot; distinguish client trust, server metadata, MFA, and vault unlock.
+- [x] Diagram master password → Argon2id → wrapping key → vault key → encrypted snapshot; distinguish client trust, server metadata, MFA, and vault unlock.
 - [ ] Capture a synthetic sync request and server record; reference passing crypto, isolation, lifecycle, conflict, and revocation evidence. No real secrets in screenshots or fixtures.
 - [ ] Verify: every portfolio claim has linked evidence; document compromised-client, weak-password, backup, rollback, recovery, and offline-copy limitations. No audit claim.
+
+Progress: `docs/security-boundary.md` diagrams the implemented v2 cryptographic chain and separates account/MFA authorization, local unlock, public metadata and ciphertext storage. It links implementation and existing evidence, documents the required limitations without an audit claim, and leaves real-vault capture, native two-client and broader execution-evidence gates open.
 
 ### 24. Polish React Native UI and accessibility — M
 
