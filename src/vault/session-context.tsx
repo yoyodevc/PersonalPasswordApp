@@ -21,6 +21,7 @@ type SessionContextValue = {
   exportBackup(): Promise<Uint8Array>;
   previewBackup(password: string, candidate: Uint8Array): Promise<BackupPreview | undefined>;
   restoreBackup(password: string, candidate: Uint8Array): Promise<void>;
+  restoreSyncedSnapshot(password: string, candidate: Uint8Array, expected: Uint8Array, signal?: AbortSignal): Promise<boolean>;
   save(): Promise<void>;
   addEntry(input: RecordInput): void;
   updateEntry(id: string, input: RecordInput): void;
@@ -117,6 +118,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
           await session.restoreBackup(password, candidate);
           setPendingRestore(null);
         }, 'Unable to restore backup'),
+        restoreSyncedSnapshot: async (password, candidate, expected, signal) => (await run(async () => {
+          await session.restoreSyncedSnapshot(password, candidate, expected, signal);
+          return true;
+        }, 'Unable to restore synced vault. Your saved vault is preserved.')) === true,
         save: () => run(() => session.save(), 'Unable to save changes'),
         addEntry: (input) => {
           session.addEntry(input);

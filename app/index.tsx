@@ -175,6 +175,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
     <ScrollView ref={scroll} accessibilityLabel="Vault record list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[styles.title, styles.vaultTitle, dark && styles.darkTitle]}>Your vault</Text>
       <Button title="Account" onPress={() => router.push('/account')} />
+      <Button title="Sync encrypted vault" onPress={() => router.push('/sync')} />
       <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} records · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
       <View style={styles.toolbar}>
         <TextInput accessibilityLabel="Search records" placeholder="Search records" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} selectionColor={dark ? '#5EEAD4' : '#0F766E'} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />

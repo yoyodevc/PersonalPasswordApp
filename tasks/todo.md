@@ -265,9 +265,11 @@ Evidence: migration applied to the isolated PersonalPasswordApp Supabase project
 
 Dependencies: 18, 10. Likely files: sync coordinator, sync/conflict UI, focused tests.
 
-- [ ] Upload ciphertext only; authenticate and validate downloaded envelopes locally before replacing a vault through the established durable storage path.
-- [ ] Preserve local and remote encrypted versions on conflict; require an explicit selection after client-side inspection, never silent last-write-wins. Offline edits remain usable and failed sync remains visible.
-- [ ] Verify: two-device synthetic round trip, offline/retry, concurrent edit, tampered download, and lock during sync; failures preserve the last committed local vault.
+- [x] Upload ciphertext only; authenticate and validate downloaded envelopes locally before replacing a vault through the established durable storage path.
+- [x] Preserve local and remote encrypted versions on conflict; require an explicit selection after client-side inspection, never silent last-write-wins. Offline edits remain usable and failed sync remains visible.
+- [x] Verify: two-device synthetic round trip, offline/retry, concurrent edit, tampered download, and lock during sync; failures preserve the last committed local vault.
+
+Evidence: eleven focused tests passed across transport, sync screen, and VaultSession. Two synthetic sessions round-tripped a credential through the authenticated durable restore path (crypto dependencies controlled by the test fixture); transport tests verified ciphertext/metadata-only RPC fields and stale-revision preservation. Screen checks covered explicit inspection/selection, failed authentication, offline retry, concurrent remote changes, stale consent, and locking during download. Restore checks covered tampering, changed/dirty local state, locking, and cancellation before commit. Typecheck, Android export, and debug assembly passed. A disposable Android profile created a local vault and rendered the account-gated sync screen. A successful authenticated live two-client/server demonstration remains open under Checkpoint E.
 
 ### Checkpoint E
 

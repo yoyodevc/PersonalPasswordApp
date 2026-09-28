@@ -223,6 +223,11 @@ export class VaultSession {
     return this.runExclusive(() => this.restoreBackupInternal(password, candidate));
   }
 
+  restoreSyncedSnapshot(password: string, candidate: Uint8Array, expected: Uint8Array, signal?: AbortSignal): Promise<void> {
+    const committed = expected.slice();
+    return this.runExclusive(() => this.restoreBackupInternal(password, candidate, committed, signal));
+  }
+
   previewBackup(password: string, candidate: Uint8Array): Promise<BackupPreview> {
     return this.runExclusive(async () => {
       if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
@@ -233,15 +238,19 @@ export class VaultSession {
     });
   }
 
-  private async restoreBackupInternal(password: string, candidate: Uint8Array): Promise<void> {
+  private async restoreBackupInternal(password: string, candidate: Uint8Array, expected?: Uint8Array, signal?: AbortSignal): Promise<void> {
     if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
     const validPassword = validateMasterPassword(password);
     const operation = this.generation;
     const backup = candidate.slice();
     let committed = false;
     try {
+      if (signal?.aborted) throw new Error('operation cancelled');
+      if (expected && (this.state.dirty || !equalBytes(this.state.encrypted, expected))) throw new Error('local vault changed');
       await this.authenticateBackup(backup, validPassword);
       this.ensureCurrent(operation);
+      if (signal?.aborted) throw new Error('operation cancelled');
+      if (expected && (this.state.status !== 'unlocked' || this.state.dirty || !equalBytes(this.state.encrypted, expected))) throw new Error('local vault changed');
       await this.deps.store.replace(backup);
       committed = true;
       this.ensureCurrent(operation);

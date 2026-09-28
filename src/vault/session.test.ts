@@ -69,6 +69,64 @@ function dependencies(overrides: Partial<SessionDependencies> = {}): SessionDepe
 }
 
 describe('VaultSession', () => {
+  it('syncs a saved synthetic credential between two sessions through authenticated durable restore', async () => {
+    const first = new VaultSession(dependencies());
+    const second = new VaultSession(dependencies());
+    const password = 'correct horse battery staple';
+    for (const session of [first, second]) {
+      await session.start();
+      await session.create(password, password);
+    }
+    first.addEntry({ title: 'Synthetic sync record', username: 'fixture', password: 'SyntheticOnly19!', url: '', notes: '', favorite: false });
+    await first.save();
+    const remote = await first.exportBackup();
+    const local = await second.exportBackup();
+    expect(await second.previewBackup(password, remote)).toMatchObject({ recordCount: 1 });
+    await second.restoreSyncedSnapshot(password, remote, local);
+    expect(second.snapshot().status).toBe('locked');
+    await second.unlock(password);
+    const snapshot = second.snapshot();
+    expect(snapshot.status === 'unlocked' && snapshot.payload.entries[0].title).toBe('Synthetic sync record');
+    expect(await second.exportBackup()).toEqual(remote);
+  });
+
+  it('sync rejects a changed local copy or unauthenticated remote without replacing committed bytes', async () => {
+    const session = new VaultSession(dependencies());
+    const password = 'correct horse battery staple';
+    await session.start();
+    await session.create(password, password);
+    const local = await session.exportBackup();
+    await expect(session.restoreSyncedSnapshot('wrong master password', local, local)).rejects.toThrow();
+    const changed = local.slice();
+    changed[changed.length - 1] ^= 1;
+    await expect(session.restoreSyncedSnapshot(password, changed, local)).rejects.toThrow();
+    await expect(session.restoreSyncedSnapshot(password, local, changed)).rejects.toThrow();
+    session.addEntry({ title: 'Offline edit', username: '', password: 'SyntheticOnly19!', url: '', notes: '', favorite: false });
+    await expect(session.restoreSyncedSnapshot(password, local, local)).rejects.toThrow();
+    expect(await session.exportBackup()).toEqual(local);
+    expect(session.snapshot()).toMatchObject({ status: 'unlocked', dirty: true });
+  });
+
+  it.each(['lock', 'abort'])('sync preserves committed bytes when %s happens during authentication', async (cancel) => {
+    const deps = dependencies();
+    const session = new VaultSession(deps);
+    const password = 'correct horse battery staple';
+    await session.start();
+    await session.create(password, password);
+    const local = await session.exportBackup();
+    const originalOpen = deps.v2.open;
+    let finish!: () => void;
+    const gate = new Promise<void>((resolve) => { finish = resolve; });
+    deps.v2.open = async (bytes, secret) => { await gate; return originalOpen(bytes, secret); };
+    const controller = new AbortController();
+    const pending = session.restoreSyncedSnapshot(password, local, local, controller.signal);
+    await Promise.resolve();
+    if (cancel === 'lock') session.lock(); else controller.abort();
+    finish();
+    await expect(pending).rejects.toThrow('cancelled');
+    expect(await deps.store.readCommitted()).toEqual(local);
+  });
+
   it('creates a vault only with matching valid passwords', async () => {
     const deps = dependencies();
     const session = new VaultSession(deps);
