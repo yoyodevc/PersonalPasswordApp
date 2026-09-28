@@ -175,9 +175,11 @@ For Tasks 11–23, likely files mean responsibilities to locate, not invented re
 
 Dependencies: 6, 10. Likely files: record schema, editor, list filters.
 
-- [ ] Add one optional folder and multiple tags to login records; include names/assignments inside encrypted content and define backward-compatible defaults.
-- [ ] Create, rename, filter, and remove labels without deleting their credentials; search remains local while unlocked.
-- [ ] Verify: label editing/filtering survives save/reopen and no label is readable in stored ciphertext metadata.
+- [x] Add one optional folder and multiple tags to login records; include names/assignments inside encrypted content and define backward-compatible defaults.
+- [x] Create, rename, filter, and remove labels without deleting their credentials; search remains local while unlocked.
+- [x] Verify: label editing/filtering survives save/reopen and no label is readable in stored ciphertext metadata.
+
+Evidence 2026-09-28 (Task 11): five focused record/session/real AES-GCM tests and type checking passed. Older entries default to no folder and empty tags. Labels are trimmed, deduplicated, limited to 64 characters and 20 tags; folders and tags are created by assigning them in the editor. Renaming merges matching tag assignments; removing a label preserves credentials. Explicit save/reopen retains edits and exact filters. Ciphertext contains neither folder nor tag sentinel names; there is no plaintext label catalog.
 
 ### 12. Add secure notes — M
 

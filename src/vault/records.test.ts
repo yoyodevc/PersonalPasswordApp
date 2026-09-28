@@ -1,4 +1,5 @@
-import { createEntry, deleteEntry, filterEntries, updateEntry, type RecordInput } from './records';
+import { changeLabel, createEntry, deleteEntry, filterEntries, updateEntry, type RecordInput } from './records';
+import { parseVaultPayload } from './schema';
 import type { VaultEntry } from './schema';
 
 const input: RecordInput = {
@@ -16,6 +17,33 @@ const entries: VaultEntry[] = [
 ];
 
 describe('vault records', () => {
+  it('normalizes labels and filters their assignments locally', () => {
+    const labeled = createEntry({ ...input, folder: ' Work ', tags: [' Team ', 'Team', '', 'Personal'] }, 'id', '2026-09-16T00:00:00.000Z');
+    expect(labeled).toMatchObject({ folder: 'Work', tags: ['Team', 'Personal'] });
+    expect(filterEntries([labeled], 'team', false, { folder: 'Work', tag: 'Team' })).toEqual([labeled]);
+    expect(filterEntries([labeled], '', false, { tag: 'Other' })).toEqual([]);
+    expect(createEntry(input, 'id', labeled.createdUtc)).toMatchObject({ folder: null, tags: [] });
+    expect(() => createEntry({ ...input, tags: Array.from({ length: 21 }, (_, index) => `${index}`) }, 'id', labeled.createdUtc)).toThrow('tags');
+    expect(() => changeLabel([labeled], 'folder', 'Work', ' ', labeled.createdUtc)).toThrow('folder');
+  });
+
+  it('renames and removes assignments without deleting credentials', () => {
+    const labeled = createEntry({ ...input, folder: 'Work', tags: ['Team', 'Personal'] }, 'id', '2026-09-16T00:00:00.000Z');
+    const renamed = changeLabel(changeLabel([labeled], 'folder', 'Work', 'Office', labeled.createdUtc), 'tag', 'Team', 'Personal', labeled.createdUtc);
+    expect(renamed[0]).toMatchObject({ folder: 'Office', tags: ['Personal'], password: input.password });
+    const removed = changeLabel(changeLabel(renamed, 'folder', 'Office', null, labeled.createdUtc), 'tag', 'Personal', null, labeled.createdUtc);
+    expect(removed).toHaveLength(1);
+    expect(removed[0]).toMatchObject({ folder: null, tags: [], id: 'id', password: input.password });
+  });
+
+  it('opens old records with empty labels and rejects malformed encrypted labels', () => {
+    const old = { ...input, id: '12345678-1234-4234-8234-123456789abc', createdUtc: '2026-09-16T00:00:00.000Z', updatedUtc: '2026-09-16T00:00:00.000Z' };
+    const payload = { schemaVersion: 1, vaultId: old.id, createdUtc: old.createdUtc, updatedUtc: old.updatedUtc, settings: { idleLockMinutes: 5 }, entries: [old] };
+    expect(parseVaultPayload(JSON.stringify(payload)).entries[0]).toMatchObject({ folder: null, tags: [] });
+    for (const labels of [{ folder: '' }, { tags: ['same', 'same'] }, { tags: ['x'.repeat(65)] }, { tags: 'tag' }]) {
+      expect(() => parseVaultPayload(JSON.stringify({ ...payload, entries: [{ ...old, ...labels }] }))).toThrow();
+    }
+  });
   it('creates and updates without changing secret text', () => {
     const created = createEntry(input, 'id', '2026-09-16T00:00:00.000Z');
     expect(created.password).toBe('  exact secret  ');

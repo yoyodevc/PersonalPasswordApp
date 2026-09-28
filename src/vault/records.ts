@@ -4,12 +4,12 @@ export type RecordInput = Omit<VaultEntry, 'id' | 'createdUtc' | 'updatedUtc'>;
 
 export function createEntry(input: RecordInput, id: string, now: string): VaultEntry {
   validateRecordInput(input);
-  return { ...input, id, createdUtc: now, updatedUtc: now };
+  return { ...input, ...normalizeLabels(input), id, createdUtc: now, updatedUtc: now };
 }
 
 export function updateEntry(entry: VaultEntry, input: RecordInput, now: string): VaultEntry {
   validateRecordInput(input);
-  return { ...input, id: entry.id, createdUtc: entry.createdUtc, updatedUtc: now };
+  return { ...input, ...normalizeLabels(input), id: entry.id, createdUtc: entry.createdUtc, updatedUtc: now };
 }
 
 export function deleteEntry(entries: VaultEntry[], id: string): VaultEntry[] {
@@ -18,13 +18,36 @@ export function deleteEntry(entries: VaultEntry[], id: string): VaultEntry[] {
   return result;
 }
 
-export function filterEntries(entries: VaultEntry[], query: string, favoritesOnly: boolean): VaultEntry[] {
+export function filterEntries(entries: VaultEntry[], query: string, favoritesOnly: boolean, labels: { folder?: string; tag?: string } = {}): VaultEntry[] {
   const needle = query.toLowerCase();
   return entries
     .filter((entry) => !favoritesOnly || entry.favorite)
-    .filter((entry) => !needle || [entry.title, entry.username, entry.url].some((value) => value.toLowerCase().includes(needle)))
+    .filter((entry) => !labels.folder || entry.folder === labels.folder)
+    .filter((entry) => !labels.tag || entry.tags?.includes(labels.tag))
+    .filter((entry) => !needle || [entry.title, entry.username, entry.url, entry.folder ?? '', ...(entry.tags ?? [])].some((value) => value.toLowerCase().includes(needle)))
     .slice()
     .sort((left, right) => left.title.toLowerCase().localeCompare(right.title.toLowerCase()) || left.id.localeCompare(right.id));
+}
+
+export function changeLabel(entries: VaultEntry[], kind: 'folder' | 'tag', name: string, replacement: string | null, now: string): VaultEntry[] {
+  if (replacement !== null) text(replacement.trim(), 1, 64, kind);
+  const next = replacement?.trim() ?? null;
+  return entries.map((entry) => {
+    if (kind === 'folder' && entry.folder === name) return { ...entry, folder: next, updatedUtc: now };
+    if (kind === 'tag' && entry.tags?.includes(name)) {
+      return { ...entry, tags: [...new Set(entry.tags.flatMap((tag) => tag === name ? (next === null ? [] : [next]) : [tag]))], updatedUtc: now };
+    }
+    return entry;
+  });
+}
+
+function normalizeLabels(input: RecordInput): { folder: string | null; tags: string[] } {
+  const folder = input.folder?.trim() || null;
+  const tags = [...new Set((input.tags ?? []).map((tag) => tag.trim()).filter(Boolean))];
+  if (folder !== null) text(folder, 1, 64, 'folder');
+  if (tags.length > 20) throw new Error('invalid tags');
+  tags.forEach((tag) => text(tag, 1, 64, 'tag'));
+  return { folder, tags };
 }
 
 function validateRecordInput(input: RecordInput): void {

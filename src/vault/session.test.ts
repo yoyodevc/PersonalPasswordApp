@@ -280,6 +280,23 @@ describe('VaultSession', () => {
     await reopened.start();
     await reopened.unlock('correct horse battery staple');
     expect(reopened.searchEntries('github', false)).toHaveLength(1);
+    const id = reopened.searchEntries('github')[0].id;
+    reopened.updateEntry(id, { title: 'GitHub', username: 'user', password: 'secret', url: '', notes: '', favorite: false, folder: 'Work', tags: ['Team', 'Personal'] });
+    reopened.changeLabel('folder', 'Work', 'Office');
+    reopened.changeLabel('tag', 'Team', 'Shared');
+    reopened.changeLabel('tag', 'Personal', null);
+    await reopened.save();
+    reopened.lock();
+    await reopened.unlock('correct horse battery staple');
+    expect(reopened.searchEntries('', false, { folder: 'Office', tag: 'Shared' })).toHaveLength(1);
+    expect(reopened.searchEntries('github')[0]).toMatchObject({ id, password: 'secret', tags: ['Shared'] });
+    reopened.changeLabel('folder', 'Office', null);
+    reopened.changeLabel('tag', 'Shared', null);
+    await reopened.save();
+    reopened.lock();
+    expect(() => reopened.changeLabel('tag', 'Shared', null)).toThrow('not unlocked');
+    await reopened.unlock('correct horse battery staple');
+    expect(reopened.searchEntries('github')[0]).toMatchObject({ id, folder: null, tags: [], password: 'secret' });
   });
 
   it('changes password only after reauthentication and commit', async () => {

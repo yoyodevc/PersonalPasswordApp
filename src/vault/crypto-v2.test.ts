@@ -50,6 +50,14 @@ const payload: VaultPayload = {
 
 describe('v2 vault crypto with real AES-GCM and a KDF stand-in', () => {
   beforeEach(() => jest.clearAllMocks());
+  it('encrypts folder and tag names without exposing them in metadata', async () => {
+    const labeled: VaultPayload = { ...payload, entries: [{ id: payload.vaultId, title: 'Login', username: '', password: 'secret', url: '', notes: '', favorite: false, folder: 'PrivateFolderSentinel', tags: ['PrivateTagSentinel'], createdUtc: payload.createdUtc, updatedUtc: payload.updatedUtc }] };
+    const bytes = await encryptVaultV2(labeled, 'password', params);
+    const stored = new TextDecoder().decode(bytes);
+    expect(stored).not.toContain('PrivateFolderSentinel');
+    expect(stored).not.toContain('PrivateTagSentinel');
+    expect(await decryptVaultV2(bytes, 'password')).toEqual(labeled);
+  });
 
   it('round-trips exact non-ASCII password bytes with separate nonces', async () => {
     const password = ' é🔐  ';

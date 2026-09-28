@@ -13,6 +13,8 @@ export type VaultEntry = {
   url: string;
   notes: string;
   favorite: boolean;
+  folder?: string | null;
+  tags?: string[];
   createdUtc: string;
   updatedUtc: string;
 };
@@ -33,6 +35,7 @@ export function parseVaultPayload(json: string): VaultPayload {
   scanJson(json);
   const value: unknown = JSON.parse(json);
   assertVaultPayload(value);
+  value.entries = value.entries.map((entry) => ({ ...entry, folder: entry.folder ?? null, tags: entry.tags ?? [] }));
   return value;
 }
 
@@ -66,7 +69,8 @@ function assertVaultPayload(value: unknown): asserts value is VaultPayload {
 }
 
 function assertEntry(value: unknown): asserts value is VaultEntry {
-  assertKeys(value, ['id', 'title', 'username', 'password', 'url', 'notes', 'favorite', 'createdUtc', 'updatedUtc'], 'entry');
+  const labels = isRecord(value) ? ['folder', 'tags'].filter((key) => Object.prototype.hasOwnProperty.call(value, key)) : [];
+  assertKeys(value, ['id', 'title', 'username', 'password', 'url', 'notes', 'favorite', 'createdUtc', 'updatedUtc', ...labels], 'entry');
   const entry = value as Record<string, unknown>;
   assertUuid(entry.id, 'id');
   assertText(entry.title, 1, 200, 'title');
@@ -75,6 +79,11 @@ function assertEntry(value: unknown): asserts value is VaultEntry {
   assertText(entry.url, 0, 2048, 'url');
   assertText(entry.notes, 0, 16_384, 'notes');
   if (typeof entry.favorite !== 'boolean') throw new Error('invalid favorite');
+  if (entry.folder !== undefined && entry.folder !== null) assertText(entry.folder, 1, 64, 'folder');
+  if (entry.tags !== undefined) {
+    if (!Array.isArray(entry.tags) || entry.tags.length > 20 || new Set(entry.tags).size !== entry.tags.length) throw new Error('invalid tags');
+    entry.tags.forEach((tag) => assertText(tag, 1, 64, 'tag'));
+  }
   assertUtc(entry.createdUtc, 'createdUtc');
   assertUtc(entry.updatedUtc, 'updatedUtc');
 }

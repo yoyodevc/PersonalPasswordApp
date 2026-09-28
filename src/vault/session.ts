@@ -1,7 +1,7 @@
 import { parseEnvelopeHeader, type EnvelopeHeader } from './envelope';
 import type { Argon2Parameters, V2EnvelopeHeader } from './envelope-v2';
 import { validateMasterPassword, validateMasterPasswordPair } from './master-password';
-import { createEntry, deleteEntry, filterEntries, updateEntry, type RecordInput } from './records';
+import { changeLabel, createEntry, deleteEntry, filterEntries, updateEntry, type RecordInput } from './records';
 import type { VaultEntry, VaultPayload } from './schema';
 
 export type SessionDependencies = {
@@ -305,9 +305,18 @@ export class VaultSession {
     this.state.revision += 1;
   }
 
-  searchEntries(query: string, favoritesOnly = false): VaultEntry[] {
+  changeLabel(kind: 'folder' | 'tag', name: string, replacement: string | null): void {
     if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
-    return filterEntries(this.state.payload.entries, query, favoritesOnly);
+    const now = this.deps.now();
+    const entries = changeLabel(this.state.payload.entries, kind, name, replacement, now);
+    this.state.payload = { ...this.state.payload, entries, updatedUtc: now };
+    this.state.dirty = true;
+    this.state.revision += 1;
+  }
+
+  searchEntries(query: string, favoritesOnly = false, labels: { folder?: string; tag?: string } = {}): VaultEntry[] {
+    if (this.state.status !== 'unlocked') throw new Error('vault is not unlocked');
+    return filterEntries(this.state.payload.entries, query, favoritesOnly, labels);
   }
 
   save(): Promise<void> {

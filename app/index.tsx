@@ -104,9 +104,28 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   const [newMaster, setNewMaster] = useState('');
   const [newMasterConfirmation, setNewMasterConfirmation] = useState('');
   const [restorePassword, setRestorePassword] = useState('');
-  const { backupMessage, setBackupMessage } = useVaultSession();
+  const { backupMessage, setBackupMessage, changeLabel } = useVaultSession();
+  const [labelFilter, setLabelFilter] = useState<{ folder?: string; tag?: string }>({});
+  const [renaming, setRenaming] = useState<{ kind: 'folder' | 'tag'; name: string } | null>(null);
+  const [labelName, setLabelName] = useState('');
+  const [tagsText, setTagsText] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
-  const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly);
+  const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly, labelFilter);
+  const folders = [...new Set(snapshot.payload.entries.flatMap((entry) => entry.folder ? [entry.folder] : []))].sort();
+  const tags = [...new Set(snapshot.payload.entries.flatMap((entry) => entry.tags ?? []))].sort();
+  const editLabel = (kind: 'folder' | 'tag', name: string, replacement: string | null) => {
+    try {
+      const next = replacement?.trim() ?? null;
+      changeLabel(kind, name, next);
+      if (kind === 'folder' && form.folder === name) setForm((current) => ({ ...current, folder: next }));
+      if (kind === 'tag') setTagsText((current) => [...new Set(current.split(',').map((tag) => tag.trim()).flatMap((tag) => tag === name ? (next === null ? [] : [next]) : [tag]))].join(', '));
+      setLabelFilter({});
+      setRenaming(null);
+      setFormError(null);
+    } catch (failure) {
+      setFormError(failure instanceof Error ? failure.message : 'Unable to change label');
+    }
+  };
 
   useEffect(() => {
     if (!revealedId) return undefined;
@@ -122,9 +141,11 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
 
   const submit = () => {
     try {
-      if (editingId) updateEntry(editingId, form);
-      else addEntry(form);
+      const input = { ...form, tags: tagsText.split(',') };
+      if (editingId) updateEntry(editingId, input);
+      else addEntry(input);
       setForm(emptyForm);
+      setTagsText('');
       setEditingId(null);
       setFormError(null);
     } catch (caught) {
@@ -152,13 +173,30 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
         <TextInput accessibilityLabel="Search logins" placeholder="Search logins" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} selectionColor={dark ? '#5EEAD4' : '#0F766E'} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
         <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch accessibilityLabel="Show favorite logins only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
       </View>
+      <View style={[styles.panel, dark && styles.darkRow]}>
+        <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Folders and tags</Text>
+        <Text style={[styles.small, dark && styles.darkText]}>Create labels in the login editor. Rename or remove them here, then save changes.</Text>
+        {([['folder', folders], ['tag', tags]] as const).map(([kind, names]) => names.map((name) => (
+          <View key={`${kind}:${name}`}>
+            <Text style={[styles.body, dark && styles.darkText]}>{kind === 'folder' ? 'Folder' : 'Tag'}: {name}</Text>
+            <Button title={`${labelFilter[kind] === name ? 'Clear' : 'Filter'} ${kind}: ${name}`} onPress={() => setLabelFilter((current) => ({ ...current, [kind]: current[kind] === name ? undefined : name }))} />
+            <Button title={`Rename ${kind}: ${name}`} onPress={() => { setRenaming({ kind, name }); setLabelName(name); }} />
+            <Button title={`Remove ${kind}: ${name}`} onPress={() => editLabel(kind, name, null)} />
+          </View>
+        )))}
+        {renaming ? <View>
+          <TextInput accessibilityLabel="New label name" value={labelName} onChangeText={setLabelName} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
+          <Button title="Apply label rename" onPress={() => editLabel(renaming.kind, renaming.name, labelName)} />
+          <Button title="Cancel label rename" onPress={() => setRenaming(null)} />
+        </View> : null}
+      </View>
       {entries.length === 0 ? <Text style={[styles.subtitle, dark && styles.darkText]}>No matching logins.</Text> : entries.map((entry) => (
         <View key={entry.id} style={[styles.row, dark && styles.darkRow]}>
           <View style={styles.rowText}><Text accessibilityRole="header" style={[styles.rowTitle, dark && styles.darkTitle]}>{entry.title}</Text><Text style={[styles.body, dark && styles.darkText]}>{entry.username || 'No username'}</Text><Text style={[styles.body, dark && styles.darkText]}>Password: {revealedId === entry.id ? entry.password : '••••••••'}</Text></View>
           <View style={styles.rowButtons}>
             <Button title={revealedId === entry.id ? 'Hide' : 'Reveal'} onPress={() => setRevealedId(revealedId === entry.id ? null : entry.id)} />
             {revealedId === entry.id ? <Button title="Copy" onPress={() => { void clipboard.copy(entry.password).catch(() => setFormError('Unable to copy password')); }} /> : null}
-            <Button title="Edit" onPress={() => { setEditingId(entry.id); setForm(entry); }} />
+            <Button title="Edit" onPress={() => { setEditingId(entry.id); setForm(entry); setTagsText((entry.tags ?? []).join(', ')); }} />
             <Button tone="danger" title="Delete" onPress={() => Alert.alert('Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
           </View>
         </View>
@@ -186,8 +224,10 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       ))}
       <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch accessibilityLabel="Favorite login" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
       <Message error={formError} />
+      <TextInput accessibilityLabel="Folder" placeholder="Folder (optional)" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={form.folder ?? ''} onChangeText={(folder) => setForm((current) => ({ ...current, folder }))} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
+      <TextInput accessibilityLabel="Tags" placeholder="Tags, separated by commas" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={tagsText} onChangeText={setTagsText} style={[styles.input, dark && styles.darkInput]} />
       <Button tone="primary" title={editingId ? 'Update login' : 'Add login'} onPress={submit} />
-      {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); }} /> : null}
+      {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); setTagsText(''); }} /> : null}
       </View>
       <Message error={error} />
       <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />

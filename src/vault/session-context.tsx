@@ -25,6 +25,7 @@ type SessionContextValue = {
   addEntry(input: RecordInput): void;
   updateEntry(id: string, input: RecordInput): void;
   deleteEntry(id: string): void;
+  changeLabel(kind: 'folder' | 'tag', name: string, replacement: string | null): void;
   lock(): void;
 };
 
@@ -129,6 +130,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
         },
         deleteEntry: (id) => {
           session.deleteEntry(id);
+          lifecycle.current?.touch();
+          setSnapshot(session.snapshot());
+        },
+        changeLabel: (kind, name, replacement) => {
+          session.changeLabel(kind, name, replacement);
           lifecycle.current?.touch();
           setSnapshot(session.snapshot());
         },
