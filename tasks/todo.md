@@ -255,9 +255,11 @@ Evidence: eight focused account tests cover credentials-only requests through th
 
 Dependencies: 17. Likely files: vault API, database migration, authorization tests. Split before implementation if backend setup adds another independent change.
 
-- [ ] Provide authenticated read/write of a bounded opaque encrypted envelope, scoped to the authenticated owner; store revision and necessary metadata only. Exclude payloads/tokens from logs.
-- [ ] Use atomic conditional writes: a mismatched revision returns a conflict and preserves stored data; enforce access checks and size limits server-side.
-- [ ] Verify: two-account isolation, unauthenticated denial, oversized input rejection, and stale-revision conflict; inspect synthetic storage/logs for plaintext absence.
+- [x] Provide authenticated read/write of a bounded opaque encrypted envelope, scoped to the authenticated owner; store revision and necessary metadata only. Exclude payloads/tokens from logs.
+- [x] Use atomic conditional writes: a mismatched revision returns a conflict and preserves stored data; enforce access checks and size limits server-side.
+- [x] Verify: two-account isolation, unauthenticated denial, oversized input rejection, and stale-revision conflict; inspect synthetic storage/logs for plaintext absence.
+
+Evidence: migration applied to the isolated PersonalPasswordApp Supabase project. Live SQL checks passed for two synthetic authenticated identities, missing identity and anonymous denial, creation/update revisions, stale/duplicate conflicts preserving stored bytes, oversized/invalid input, and direct-write denial. All test identities/snapshots were rolled back. Real anonymous Data API reads and RPC writes returned HTTP 401. Unified Logs showed fixed permission errors and method/status/path messages without snapshot contents or credentials. Authenticated authorization was exercised as database roles with synthetic JWT claims; authenticated HTTP sync is part of Task 19. API framing does not prove cryptographic validity; downloads must be authenticated locally.
 
 ### 19. Sync from Android with explicit conflict handling — M
 
