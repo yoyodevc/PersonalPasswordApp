@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { analyzePasswordReuse } from './password-analysis';
 import { analyzePasswordStrength } from './password-strength';
+import { BreachChecks } from './breach-checks';
 import type { SessionSnapshot } from './session';
 
 export function SecurityDashboard({ snapshot, busy, onEdit }: { snapshot: SessionSnapshot; busy: boolean; onEdit(id: string): void }) {
@@ -19,7 +20,7 @@ export function SecurityDashboard({ snapshot, busy, onEdit }: { snapshot: Sessio
     {strength.length === 0 ? <Text style={textStyle}>No credential passwords to analyze.</Text> : <>
       <Text style={textStyle}>Weak estimates: {weak.size}</Text>
       <Text style={textStyle}>Reused passwords: {reuse.affectedCount} logins in {reuse.groups.length} groups</Text>
-      <Text style={textStyle}>Estimates below Good need attention. These local checks do not guarantee safety. Breach checks have not been run.</Text>
+      <Text style={textStyle}>Estimates below Good need attention. These local estimates do not include breach data or guarantee safety.</Text>
       {affected.map((entry) => <View key={entry.id}>
         <Text style={textStyle}>{entry.title}</Text>
         <Text style={textStyle}>{[weak.has(entry.id) ? 'Weak estimate' : '', reused.has(entry.id) ? 'Password reused' : ''].filter(Boolean).join(' · ')}</Text>
@@ -27,6 +28,7 @@ export function SecurityDashboard({ snapshot, busy, onEdit }: { snapshot: Sessio
           <Text style={styles.buttonText}>Edit {entry.title}</Text>
         </Pressable>
       </View>)}
+      <BreachChecks snapshot={snapshot} onEdit={onEdit} />
     </>}
   </View>;
 }

@@ -223,7 +223,9 @@ Evidence 2026-09-28 (Task 15): two focused rendered-component tests and type che
 
 ### Checkpoint D
 
-- [ ] Local vault, notes, organization, and dashboard work without network access; record focused results without rerunning passing checks.
+- [x] Local vault, notes, organization, and dashboard work without network access; record focused results without rerunning passing checks.
+
+Evidence 2026-09-28 (Checkpoint D): Tasks 11–15 passed focused data, encrypted-content, lifecycle, and rendered-dashboard checks. Android Internet permission remained blocked through Task 15; Task 16 explicitly enables it for user-confirmed breach checks. Local vault and analysis operations require no requests.
 
 ## Phase 5 — opt-in compromised-password checks
 
@@ -231,9 +233,11 @@ Evidence 2026-09-28 (Task 15): two focused rendered-component tests and type che
 
 Dependencies: 15. Likely files: breach client, dashboard action/status, app network configuration.
 
-- [ ] Add explicit opt-in/check action, disclose third-party prefix/IP exposure, enable required network permission, and implement the documented prefix/range protocol with padding and timeout handling.
-- [ ] Send neither plaintext nor full hashes; compare suffixes locally, avoid secret-derived logs, and invalidate stale responses after lock or password edits. Distinguish checking/compromised/no-match/unknown.
-- [ ] Verify: mocked hit/miss/error fixtures, actual request-shape inspection with synthetic passwords, and lock/edit races; no request before consent.
+- [x] Add explicit opt-in/check action, disclose third-party prefix/IP exposure, enable required network permission, and implement the documented prefix/range protocol with padding and timeout handling.
+- [x] Send neither plaintext nor full hashes; compare suffixes locally, avoid secret-derived logs, and invalidate stale responses after lock or password edits. Distinguish checking/compromised/no-match/unknown.
+- [x] Verify: mocked hit/miss/error fixtures, actual request-shape inspection with synthetic passwords, and lock/edit races; no request before consent.
+
+Evidence 2026-09-28 (Task 16): five focused client/consent tests, a targeted stale-confirmation/race check, type checking, and the updated security-config gate passed. The HTTPS request sends exactly five SHA-1 characters, Add-Padding: true, no body, and no plaintext/full hash. A real synthetic request returned HTTP 200 with valid suffix/count rows; logs recorded only request shape and aggregate response metadata. Local suffix comparison ignores zero-count padding; malformed, failed, cancelled, or 10-second timeout checks are unknown. Each check requires confirmation after prefix/IP disclosure. Password edits, snapshot changes, and lock abort requests and discard late responses; stale confirmation cannot start a request. Protocol: https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange.
 
 ## Phase 6 — account and encrypted sync
 
