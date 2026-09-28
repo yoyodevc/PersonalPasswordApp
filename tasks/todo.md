@@ -203,9 +203,11 @@ Dependencies: 6. Likely files: analysis module, editor feedback, focused test.
 
 Dependencies: 12. Likely files: analysis module and focused test.
 
-- [ ] Compare exact, nonempty passwords without trimming or case normalization; group matches across different credentials.
-- [ ] Count affected credentials separately from duplicate groups; clear results on lock and update after edits/deletion.
-- [ ] Verify: unique, duplicate, case-different, empty, and edited-password fixtures produce expected groups/counts.
+- [x] Compare exact, nonempty passwords without trimming or case normalization; group matches across different credentials.
+- [x] Count affected credentials separately from duplicate groups; clear results on lock and update after edits/deletion.
+- [x] Verify: unique, duplicate, case-different, empty, and edited-password fixtures produce expected groups/counts.
+
+Evidence 2026-09-28 (Task 14): three focused local-analysis tests passed for exact matches, multiple groups, distinct affected counts, case/whitespace differences, unique/empty passwords, note exclusion, edits/deletion, and locked/starting/no-vault states. Analysis derives from the current unlocked snapshot with no persistent cache; outputs contain only record IDs and counts, never passwords. Dashboard integration remains Task 15.
 
 ### 15. Build the security dashboard — M
 
