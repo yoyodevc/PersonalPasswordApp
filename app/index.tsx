@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme } from 'react-native';
 
@@ -8,6 +8,7 @@ import { nativeClipboard } from '../src/vault/native-clipboard';
 import { nativeBackupDocuments } from '../src/vault/native-backup-documents';
 import { generatePassword } from '../src/vault/password-generator';
 import { estimatePasswordStrength } from '../src/vault/password-strength';
+import { SecurityDashboard } from '../src/vault/security-dashboard';
 import type { BackupPreview } from '../src/vault/session';
 import { toAutofillEntries } from '../src/vault/autofill';
 import { nativeAutofill } from '../src/vault/native-autofill';
@@ -97,6 +98,8 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
 }) {
   const dark = useColorScheme() === 'dark';
   const [query, setQuery] = useState('');
+  const scroll = useRef<ScrollView>(null);
+  const editorTop = useRef(0);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -168,13 +171,21 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   return (
     <SafeAreaView style={[styles.safe, styles.background, dark && styles.darkScreen]}>
     <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <ScrollView accessibilityLabel="Vault record list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroll} accessibilityLabel="Vault record list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[styles.title, styles.vaultTitle, dark && styles.darkTitle]}>Your vault</Text>
       <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} records · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
       <View style={styles.toolbar}>
         <TextInput accessibilityLabel="Search records" placeholder="Search records" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} selectionColor={dark ? '#5EEAD4' : '#0F766E'} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
         <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch accessibilityLabel="Show favorite records only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
       </View>
+      <SecurityDashboard snapshot={snapshot} busy={busy} onEdit={(id) => {
+        const entry = snapshot.payload.entries.find((candidate) => candidate.id === id);
+        if (!entry) return;
+        setEditingId(id);
+        setForm(entry);
+        setTagsText((entry.tags ?? []).join(', '));
+        scroll.current?.scrollTo({ y: editorTop.current, animated: true });
+      }} />
       <View style={[styles.panel, dark && styles.darkRow]}>
         <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Folders and tags</Text>
         <Text style={[styles.small, dark && styles.darkText]}>Create labels in the record editor. Rename or remove them here, then save changes.</Text>
@@ -203,7 +214,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           </View>
         </View>
       ))}
-      <View style={[styles.panel, dark && styles.darkRow]}>
+      <View onLayout={(event) => { editorTop.current = event.nativeEvent.layout.y; }} style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>{editingId ? 'Edit' : 'Add'} {form.kind === 'note' ? 'secure note' : 'login'}</Text>
       {!editingId ? <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Secure note</Text><Switch accessibilityLabel="Create a secure note" value={form.kind === 'note'} onValueChange={(note) => setForm((current) => ({ ...current, kind: note ? 'note' : 'login', username: '', password: '', url: '' }))} /></View> : null}
       {(['title', 'username', 'password', 'url', 'notes'] as const).filter((field) => form.kind !== 'note' || field === 'title' || field === 'notes').map((field) => (

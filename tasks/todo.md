@@ -215,9 +215,11 @@ Evidence 2026-09-28 (Task 14): three focused local-analysis tests passed for exa
 
 Dependencies: 13, 14. Likely files: dashboard screen, routing, focused UI test.
 
-- [ ] Show weak-password and reused-password counts with affected records and direct edit navigation; keep all secrets masked.
-- [ ] Handle empty/locked/loading states; never invent a combined security score or imply that an unchecked password is safe.
-- [ ] Verify: synthetic dataset gives exact counts, editing fixes the relevant warning, and locking removes dashboard data.
+- [x] Show weak-password and reused-password counts with affected records and direct edit navigation; keep all secrets masked.
+- [x] Handle empty/locked/loading states; never invent a combined security score or imply that an unchecked password is safe.
+- [x] Verify: synthetic dataset gives exact counts, editing fixes the relevant warning, and locking removes dashboard data.
+
+Evidence 2026-09-28 (Task 15): two focused rendered-component tests and type checking passed. A synthetic dataset reports 2 weak estimates and 4 affected logins in 2 reuse groups; editing one login updates those counts to 1 and 2 in 1 group. Edit actions select the correct record and scroll to its editor. Notes and passwords are absent from rendered dashboard data. Locked/loading/empty states hide analysis; the UI explains that local checks do not guarantee safety and breach checks have not run.
 
 ### Checkpoint D
 
