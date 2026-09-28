@@ -17,6 +17,14 @@ const entries: VaultEntry[] = [
 ];
 
 describe('vault records', () => {
+  it('creates and edits bounded secure notes and searches their body locally', () => {
+    const note = createEntry({ ...input, kind: 'note', username: '', password: '', url: '', notes: 'Private body sentinel', folder: 'Personal', tags: ['Paper'] }, 'id', '2026-09-16T00:00:00.000Z');
+    expect(filterEntries([note], 'body sentinel', false)).toEqual([note]);
+    expect(updateEntry(note, { ...note, notes: 'Updated body' }, note.updatedUtc)).toMatchObject({ kind: 'note', notes: 'Updated body', password: '' });
+    expect(() => createEntry({ ...note, notes: '' }, 'id', note.updatedUtc)).toThrow('notes');
+    expect(() => createEntry({ ...note, notes: 'x'.repeat(16_385) }, 'id', note.updatedUtc)).toThrow('notes');
+    expect(() => createEntry({ ...note, password: 'secret' }, 'id', note.updatedUtc)).toThrow('password');
+  });
   it('normalizes labels and filters their assignments locally', () => {
     const labeled = createEntry({ ...input, folder: ' Work ', tags: [' Team ', 'Team', '', 'Personal'] }, 'id', '2026-09-16T00:00:00.000Z');
     expect(labeled).toMatchObject({ folder: 'Work', tags: ['Team', 'Personal'] });

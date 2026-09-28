@@ -149,7 +149,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       setEditingId(null);
       setFormError(null);
     } catch (caught) {
-      setFormError(caught instanceof Error ? caught.message : 'Invalid login');
+      setFormError(caught instanceof Error ? caught.message : 'Invalid record');
     }
   };
 
@@ -166,16 +166,16 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   return (
     <SafeAreaView style={[styles.safe, styles.background, dark && styles.darkScreen]}>
     <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <ScrollView accessibilityLabel="Vault login list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
+    <ScrollView accessibilityLabel="Vault record list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[styles.title, styles.vaultTitle, dark && styles.darkTitle]}>Your vault</Text>
-      <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} saved logins · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
+      <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} records · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
       <View style={styles.toolbar}>
-        <TextInput accessibilityLabel="Search logins" placeholder="Search logins" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} selectionColor={dark ? '#5EEAD4' : '#0F766E'} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
-        <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch accessibilityLabel="Show favorite logins only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
+        <TextInput accessibilityLabel="Search records" placeholder="Search records" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} selectionColor={dark ? '#5EEAD4' : '#0F766E'} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
+        <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch accessibilityLabel="Show favorite records only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
       </View>
       <View style={[styles.panel, dark && styles.darkRow]}>
         <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Folders and tags</Text>
-        <Text style={[styles.small, dark && styles.darkText]}>Create labels in the login editor. Rename or remove them here, then save changes.</Text>
+        <Text style={[styles.small, dark && styles.darkText]}>Create labels in the record editor. Rename or remove them here, then save changes.</Text>
         {([['folder', folders], ['tag', tags]] as const).map(([kind, names]) => names.map((name) => (
           <View key={`${kind}:${name}`}>
             <Text style={[styles.body, dark && styles.darkText]}>{kind === 'folder' ? 'Folder' : 'Tag'}: {name}</Text>
@@ -190,28 +190,29 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           <Button title="Cancel label rename" onPress={() => setRenaming(null)} />
         </View> : null}
       </View>
-      {entries.length === 0 ? <Text style={[styles.subtitle, dark && styles.darkText]}>No matching logins.</Text> : entries.map((entry) => (
+      {entries.length === 0 ? <Text style={[styles.subtitle, dark && styles.darkText]}>No matching records.</Text> : entries.map((entry) => (
         <View key={entry.id} style={[styles.row, dark && styles.darkRow]}>
-          <View style={styles.rowText}><Text accessibilityRole="header" style={[styles.rowTitle, dark && styles.darkTitle]}>{entry.title}</Text><Text style={[styles.body, dark && styles.darkText]}>{entry.username || 'No username'}</Text><Text style={[styles.body, dark && styles.darkText]}>Password: {revealedId === entry.id ? entry.password : '••••••••'}</Text></View>
+          <View style={styles.rowText}><Text accessibilityRole="header" style={[styles.rowTitle, dark && styles.darkTitle]}>{entry.title}</Text><Text style={[styles.body, dark && styles.darkText]}>{entry.kind === 'note' ? 'Secure note' : entry.username || 'No username'}</Text><Text style={[styles.body, dark && styles.darkText]}>{entry.kind === 'note' ? 'Body' : 'Password'}: {revealedId === entry.id ? (entry.kind === 'note' ? entry.notes : entry.password) : '••••••••'}</Text></View>
           <View style={styles.rowButtons}>
             <Button title={revealedId === entry.id ? 'Hide' : 'Reveal'} onPress={() => setRevealedId(revealedId === entry.id ? null : entry.id)} />
-            {revealedId === entry.id ? <Button title="Copy" onPress={() => { void clipboard.copy(entry.password).catch(() => setFormError('Unable to copy password')); }} /> : null}
+            {revealedId === entry.id && entry.kind !== 'note' ? <Button title="Copy" onPress={() => { void clipboard.copy(entry.password).catch(() => setFormError('Unable to copy password')); }} /> : null}
             <Button title="Edit" onPress={() => { setEditingId(entry.id); setForm(entry); setTagsText((entry.tags ?? []).join(', ')); }} />
-            <Button tone="danger" title="Delete" onPress={() => Alert.alert('Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
+            <Button tone="danger" title="Delete" onPress={() => Alert.alert(entry.kind === 'note' ? 'Delete secure note?' : 'Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
           </View>
         </View>
       ))}
       <View style={[styles.panel, dark && styles.darkRow]}>
-      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>{editingId ? 'Edit login' : 'Add login'}</Text>
-      {(['title', 'username', 'password', 'url', 'notes'] as const).map((field) => (
+      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>{editingId ? 'Edit' : 'Add'} {form.kind === 'note' ? 'secure note' : 'login'}</Text>
+      {!editingId ? <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Secure note</Text><Switch accessibilityLabel="Create a secure note" value={form.kind === 'note'} onValueChange={(note) => setForm((current) => ({ ...current, kind: note ? 'note' : 'login', username: '', password: '', url: '' }))} /></View> : null}
+      {(['title', 'username', 'password', 'url', 'notes'] as const).filter((field) => form.kind !== 'note' || field === 'title' || field === 'notes').map((field) => (
         <View key={field} style={styles.field}>
           <Text style={[styles.label, dark && styles.darkText]}>{field === 'url' ? 'Website' : field[0].toUpperCase() + field.slice(1)}</Text>
           <TextInput
-            accessibilityLabel={field}
+            accessibilityLabel={form.kind === 'note' && field === 'notes' ? 'Note body' : field}
             autoCapitalize="none"
             autoCorrect={false}
             multiline={field === 'notes'}
-            placeholder={field[0].toUpperCase() + field.slice(1)}
+            placeholder={form.kind === 'note' && field === 'notes' ? 'Note body' : field[0].toUpperCase() + field.slice(1)}
             placeholderTextColor={dark ? '#B8C7D3' : '#526777'}
             selectionColor={dark ? '#5EEAD4' : '#0F766E'}
             secureTextEntry={field === 'password'}
@@ -222,11 +223,11 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           {field === 'password' ? <Button title="Generate password" onPress={() => { void makePassword(); }} /> : null}
         </View>
       ))}
-      <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch accessibilityLabel="Favorite login" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
+      <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch accessibilityLabel="Favorite record" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
       <Message error={formError} />
       <TextInput accessibilityLabel="Folder" placeholder="Folder (optional)" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={form.folder ?? ''} onChangeText={(folder) => setForm((current) => ({ ...current, folder }))} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
       <TextInput accessibilityLabel="Tags" placeholder="Tags, separated by commas" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={tagsText} onChangeText={setTagsText} style={[styles.input, dark && styles.darkInput]} />
-      <Button tone="primary" title={editingId ? 'Update login' : 'Add login'} onPress={submit} />
+      <Button tone="primary" title={`${editingId ? 'Update' : 'Add'} ${form.kind === 'note' ? 'secure note' : 'login'}`} onPress={submit} />
       {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); setTagsText(''); }} /> : null}
       </View>
       <Message error={error} />

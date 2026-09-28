@@ -14,6 +14,9 @@ const entry: VaultEntry = {
 };
 
 describe('toAutofillEntries', () => {
+  it('excludes secure notes and empty credential passwords', () => {
+    expect(toAutofillEntries([{ ...entry, kind: 'note', password: '' }, { ...entry, password: '' }])).toEqual([]);
+  });
   it('exports only the fields required to fill a login', () => {
     expect(toAutofillEntries([entry])).toEqual([{
       title: 'Example',

@@ -185,9 +185,11 @@ Evidence 2026-09-28 (Task 11): five focused record/session/real AES-GCM tests an
 
 Dependencies: 11. Likely files: record schema, editor/detail, focused record test.
 
-- [ ] Support typed login and secure-note records; notes have title, body, folder/tags and explicit saves, with bounded input.
-- [ ] Include notes in encrypted backups/search; hide and discard visible plaintext on lock; exclude notes from password metrics.
-- [ ] Verify: create/edit/restore note plus lock during editing; legacy login records still open.
+- [x] Support typed login and secure-note records; notes have title, body, folder/tags and explicit saves, with bounded input.
+- [x] Include notes in encrypted backups/search; hide and discard visible plaintext on lock; exclude notes from password metrics.
+- [x] Verify: create/edit/restore note plus lock during editing; legacy login records still open.
+
+Evidence 2026-09-28 (Task 12): five focused record/autofill/real AES-GCM/session tests and type checking passed. An absent kind remains a legacy login. Secure notes require a 1–16,384 character body and empty credential fields; their body is searched locally while unlocked and masked until reveal. The existing reveal timeout and privacy-cover unmount clear visible plaintext. Explicitly saved edits survive lock/unlock and encrypted backup restore; unsaved edits are discarded. Notes and empty passwords are excluded from autofill and provide no credential password for later metrics.
 
 ### 13. Analyze password strength locally — S
 

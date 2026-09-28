@@ -299,6 +299,38 @@ describe('VaultSession', () => {
     expect(reopened.searchEntries('github')[0]).toMatchObject({ id, folder: null, tags: [], password: 'secret' });
   });
 
+  it('saves, edits and restores secure notes while discarding unsaved edits on lock', async () => {
+    let committed: Uint8Array | null = null;
+    const session = new VaultSession(dependencies({ store: {
+      readCommitted: async () => committed,
+      readPrevious: async () => null,
+      create: async (bytes) => { committed = bytes; },
+      replace: async (bytes) => { committed = bytes; },
+    } }));
+    const password = 'correct horse battery staple';
+    await session.start();
+    await session.create(password, password);
+    const input = { kind: 'note' as const, title: 'Private note', username: '', password: '', url: '', notes: 'Original body', favorite: false, folder: 'Personal', tags: ['Paper'] };
+    const id = session.addEntry(input);
+    await session.save();
+    session.updateEntry(id, { ...input, notes: 'Edited body' });
+    await session.save();
+    const backup = await session.exportBackup();
+    session.updateEntry(id, { ...input, notes: 'Unsaved body' });
+    session.lock();
+    expect(session.snapshot()).toEqual({ status: 'locked' });
+    expect(() => session.searchEntries('body')).toThrow('not unlocked');
+    await session.unlock(password);
+    expect(session.searchEntries('edited body')[0]).toMatchObject({ id, kind: 'note', notes: 'Edited body', folder: 'Personal', tags: ['Paper'] });
+    expect(session.searchEntries('unsaved body')).toEqual([]);
+    session.deleteEntry(id);
+    await session.save();
+    await session.restoreBackup(password, backup);
+    expect(session.snapshot()).toEqual({ status: 'locked' });
+    await session.unlock(password);
+    expect(session.searchEntries('edited body')[0]).toMatchObject({ id, kind: 'note', password: '' });
+  });
+
   it('changes password only after reauthentication and commit', async () => {
     const session = new VaultSession(dependencies());
     await session.start();

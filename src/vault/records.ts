@@ -24,7 +24,7 @@ export function filterEntries(entries: VaultEntry[], query: string, favoritesOnl
     .filter((entry) => !favoritesOnly || entry.favorite)
     .filter((entry) => !labels.folder || entry.folder === labels.folder)
     .filter((entry) => !labels.tag || entry.tags?.includes(labels.tag))
-    .filter((entry) => !needle || [entry.title, entry.username, entry.url, entry.folder ?? '', ...(entry.tags ?? [])].some((value) => value.toLowerCase().includes(needle)))
+    .filter((entry) => !needle || [entry.title, entry.username, entry.url, entry.kind === 'note' ? entry.notes : '', entry.folder ?? '', ...(entry.tags ?? [])].some((value) => value.toLowerCase().includes(needle)))
     .slice()
     .sort((left, right) => left.title.toLowerCase().localeCompare(right.title.toLowerCase()) || left.id.localeCompare(right.id));
 }
@@ -51,11 +51,13 @@ function normalizeLabels(input: RecordInput): { folder: string | null; tags: str
 }
 
 function validateRecordInput(input: RecordInput): void {
+  if (input.kind !== undefined && input.kind !== 'login' && input.kind !== 'note') throw new Error('invalid record kind');
+  const note = input.kind === 'note';
   text(input.title, 1, 200, 'title');
-  text(input.username, 0, 1024, 'username');
-  text(input.password, 1, 4096, 'password');
-  text(input.url, 0, 2048, 'url');
-  text(input.notes, 0, 16_384, 'notes');
+  text(input.username, 0, note ? 0 : 1024, 'username');
+  text(input.password, note ? 0 : 1, note ? 0 : 4096, 'password');
+  text(input.url, 0, note ? 0 : 2048, 'url');
+  text(input.notes, note ? 1 : 0, 16_384, 'notes');
   if (typeof input.favorite !== 'boolean') throw new Error('invalid favorite');
 }
 

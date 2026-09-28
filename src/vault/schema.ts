@@ -6,6 +6,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 export type VaultEntry = {
+  kind?: 'login' | 'note';
   id: string;
   title: string;
   username: string;
@@ -69,15 +70,17 @@ function assertVaultPayload(value: unknown): asserts value is VaultPayload {
 }
 
 function assertEntry(value: unknown): asserts value is VaultEntry {
-  const labels = isRecord(value) ? ['folder', 'tags'].filter((key) => Object.prototype.hasOwnProperty.call(value, key)) : [];
+  const labels = isRecord(value) ? ['kind', 'folder', 'tags'].filter((key) => Object.prototype.hasOwnProperty.call(value, key)) : [];
   assertKeys(value, ['id', 'title', 'username', 'password', 'url', 'notes', 'favorite', 'createdUtc', 'updatedUtc', ...labels], 'entry');
   const entry = value as Record<string, unknown>;
+  if (entry.kind !== undefined && entry.kind !== 'login' && entry.kind !== 'note') throw new Error('invalid record kind');
+  const note = entry.kind === 'note';
   assertUuid(entry.id, 'id');
   assertText(entry.title, 1, 200, 'title');
-  assertText(entry.username, 0, 1024, 'username');
-  assertText(entry.password, 1, 4096, 'password');
-  assertText(entry.url, 0, 2048, 'url');
-  assertText(entry.notes, 0, 16_384, 'notes');
+  assertText(entry.username, 0, note ? 0 : 1024, 'username');
+  assertText(entry.password, note ? 0 : 1, note ? 0 : 4096, 'password');
+  assertText(entry.url, 0, note ? 0 : 2048, 'url');
+  assertText(entry.notes, note ? 1 : 0, 16_384, 'notes');
   if (typeof entry.favorite !== 'boolean') throw new Error('invalid favorite');
   if (entry.folder !== undefined && entry.folder !== null) assertText(entry.folder, 1, 64, 'folder');
   if (entry.tags !== undefined) {
