@@ -21,6 +21,7 @@ export default function AccountScreen() {
       {status === 'unconfigured' ? <Text style={textStyle}>Account setup is not available yet. You can keep using your local vault.</Text> : status === 'starting' ? <ActivityIndicator accessibilityLabel="Loading account" /> : user ? <View style={styles.section}>
         <Text style={textStyle}>Signed in as {user.email || 'your account'}</Text>
         <Pressable disabled={busy} accessibilityRole="button" style={styles.button} onPress={() => router.push('/mfa')}><Text style={styles.buttonText}>Account authenticator</Text></Pressable>
+        <Pressable disabled={busy} accessibilityRole="button" style={styles.button} onPress={() => router.push('/devices')}><Text style={styles.buttonText}>Account devices</Text></Pressable>
         <Pressable disabled={busy} accessibilityRole="button" style={styles.button} onPress={() => { void signOut(); }}><Text style={styles.buttonText}>Sign out and lock vault</Text></Pressable>
       </View> : <View style={styles.section}>
         <TextInput accessibilityLabel="Account email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" maxLength={254} placeholder="Account email" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
