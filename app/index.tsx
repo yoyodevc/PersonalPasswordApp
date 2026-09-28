@@ -9,6 +9,7 @@ import { nativeBackupDocuments } from '../src/vault/native-backup-documents';
 import { generatePassword } from '../src/vault/password-generator';
 import { estimatePasswordStrength } from '../src/vault/password-strength';
 import { SecurityDashboard } from '../src/vault/security-dashboard';
+import { router } from 'expo-router';
 import type { BackupPreview } from '../src/vault/session';
 import { toAutofillEntries } from '../src/vault/autofill';
 import { nativeAutofill } from '../src/vault/native-autofill';
@@ -173,6 +174,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
     <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView ref={scroll} accessibilityLabel="Vault record list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[styles.title, styles.vaultTitle, dark && styles.darkTitle]}>Your vault</Text>
+      <Button title="Account" onPress={() => router.push('/account')} />
       <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} records · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
       <View style={styles.toolbar}>
         <TextInput accessibilityLabel="Search records" placeholder="Search records" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} selectionColor={dark ? '#5EEAD4' : '#0F766E'} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
@@ -350,6 +352,7 @@ function CredentialShell({ title, subtitle, children }: { title: string; subtitl
       <Text style={[styles.eyebrow, dark && styles.darkText]}>PERSONAL PASSWORD</Text>
       <Text accessibilityRole="header" style={[styles.title, dark && styles.darkTitle]}>{title}</Text>
       <Text style={[styles.subtitle, dark && styles.darkText]}>{subtitle}</Text>
+      <Button title="Account" onPress={() => router.push('/account')} />
       <View style={[styles.form, styles.panel, dark && styles.darkRow]}>{children}</View>
       </ScrollView>
       </KeyboardAvoidingView>

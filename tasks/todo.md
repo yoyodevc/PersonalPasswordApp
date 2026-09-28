@@ -245,9 +245,11 @@ Evidence 2026-09-28 (Task 16): five focused client/consent tests, a targeted sta
 
 Dependencies: 0, 16. Likely files: account UI, auth adapter, secure session storage.
 
-- [ ] Implement Task 0's chosen authentication solution without transmitting the vault master password; use secure platform storage for session credentials and existing supported auth mechanisms.
-- [ ] Sign-out conceals/locks the local vault and clears session credentials; authentication errors and account recovery never expose or reset vault keys.
-- [ ] Verify: sign-in/out, process restart, expired session, and request payload inspection; account authentication alone cannot unlock the vault.
+- [x] Implement Task 0's chosen authentication solution without transmitting the vault master password; use secure platform storage for session credentials and existing supported auth mechanisms.
+- [x] Sign-out conceals/locks the local vault and clears session credentials; authentication errors and account recovery never expose or reset vault keys.
+- [x] Verify: sign-in/out, process restart, expired session, and request payload inspection; account authentication alone cannot unlock the vault.
+
+Evidence: eight focused account tests cover credentials-only requests through the real Supabase client, secure storage, restart validation, expired sessions, confirmation handling, and locked sign-out. Typecheck, Android bundling, and Android debug assembly passed. The isolated Supabase project accepted the public app key and rejected a nonexistent synthetic account. Native account UI and a successful live sign-in remain unverified because the emulator launch could not locate the saved AVD; successful authentication is covered by controlled client/provider tests.
 
 ### 18. Store only encrypted vault snapshots on the server — M
 

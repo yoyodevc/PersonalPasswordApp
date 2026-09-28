@@ -1,0 +1,50 @@
+import { useState } from 'react';
+import { router } from 'expo-router';
+import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
+import { useAccount } from '../src/vault/account-context';
+
+export default function AccountScreen() {
+  const { status, user, busy, error, message, signIn, signUp, signOut } = useAccount();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const dark = useColorScheme() === 'dark';
+  const textStyle = [styles.text, dark && styles.darkText];
+  const authenticate = (create: boolean) => {
+    const accountPassword = password;
+    setPassword('');
+    void (create ? signUp(email, accountPassword) : signIn(email, accountPassword));
+  };
+  return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}>
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Text accessibilityRole="header" style={[textStyle, styles.heading]}>Account</Text>
+      <Text style={textStyle}>Your account password is separate from your vault master password. Account sign-in cannot unlock or recover your vault.</Text>
+      {status === 'unconfigured' ? <Text style={textStyle}>Account setup is not available yet. You can keep using your local vault.</Text> : status === 'starting' ? <ActivityIndicator accessibilityLabel="Loading account" /> : user ? <View style={styles.section}>
+        <Text style={textStyle}>Signed in as {user.email || 'your account'}</Text>
+        <Pressable disabled={busy} accessibilityRole="button" style={styles.button} onPress={() => { void signOut(); }}><Text style={styles.buttonText}>Sign out and lock vault</Text></Pressable>
+      </View> : <View style={styles.section}>
+        <TextInput accessibilityLabel="Account email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" maxLength={254} placeholder="Account email" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+        <TextInput accessibilityLabel="Account password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} placeholder="Account password (not your master password)" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+        <Pressable disabled={busy || !email || !password} accessibilityRole="button" accessibilityLabel="Sign in to account" style={styles.button} onPress={() => authenticate(false)}><Text style={styles.buttonText}>Sign in</Text></Pressable>
+        <Pressable disabled={busy || !email || !password} accessibilityRole="button" style={styles.button} onPress={() => authenticate(true)}><Text style={styles.buttonText}>Create account</Text></Pressable>
+      </View>}
+      {error ? <Text accessibilityRole="alert" style={textStyle}>{error}</Text> : null}
+      {message ? <Text style={textStyle}>{message}</Text> : null}
+      {busy ? <ActivityIndicator accessibilityLabel="Updating account" /> : null}
+      <Pressable accessibilityRole="button" style={styles.button} onPress={() => router.replace('/')}><Text style={styles.buttonText}>Back to vault</Text></Pressable>
+    </ScrollView>
+  </SafeAreaView>;
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#F2F6F8' },
+  darkScreen: { backgroundColor: '#101820' },
+  content: { padding: 24, gap: 16 },
+  section: { gap: 12 },
+  text: { color: '#203747', fontSize: 16 },
+  darkText: { color: '#E6EEF4' },
+  heading: { fontSize: 28, fontWeight: '700' },
+  input: { minHeight: 52, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#526777', color: '#203747' },
+  darkInput: { color: '#E6EEF4', backgroundColor: '#162B3A' },
+  button: { minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: '#0F766E', borderRadius: 10 },
+  buttonText: { color: '#FFFFFF', fontWeight: '700' },
+});
