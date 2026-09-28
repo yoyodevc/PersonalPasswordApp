@@ -1,6 +1,6 @@
 import { accountClient } from './account-client';
 import { buildV2EnvelopeHeader } from './envelope-v2';
-import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError, vaultIdForEnvelope } from './snapshot-api';
+import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError, SnapshotSessionRevokedError, vaultIdForEnvelope } from './snapshot-api';
 
 jest.mock('./account-client', () => ({ accountClient: { from: jest.fn(), rpc: jest.fn(), auth: { mfa: { getAuthenticatorAssuranceLevel: jest.fn() } } } }));
 
@@ -23,6 +23,12 @@ it('denies sync before MFA even when the account already has a session', async (
   await expect(writeRemoteSnapshot(0, fixture(), signal())).rejects.toBeInstanceOf(SnapshotMfaError);
 });
 
+it('denies a revoked server session before reading or uploading ciphertext', async () => {
+  (accountClient!.rpc as jest.Mock).mockImplementation(() => ({ abortSignal: async () => ({ data: null, error: { code: 'PT401' } }) }));
+  await expect(readRemoteSnapshot(signal())).rejects.toBeInstanceOf(SnapshotSessionRevokedError);
+  await expect(writeRemoteSnapshot(0, fixture(), signal())).rejects.toBeInstanceOf(SnapshotSessionRevokedError);
+});
+
 it('round trips only opaque bytes and revision metadata through two synthetic clients', async () => {
   let stored: any = null;
   let revision = 0;
@@ -32,6 +38,7 @@ it('round trips only opaque bytes and revision metadata through two synthetic cl
     return query;
   });
   (client.rpc as jest.Mock).mockImplementation((_name, input) => ({ abortSignal: async () => {
+    if (_name === 'assert_sync_session') return { data: null, error: null };
     if (input.p_expected_revision !== revision) return { data: null, error: { code: 'PT409' } };
     revision += 1;
     stored = { envelope: input.p_envelope, vault_id: input.p_vault_id, revision, updated_at: '2026-09-28T00:00:00Z' };
@@ -48,12 +55,13 @@ it('round trips only opaque bytes and revision metadata through two synthetic cl
   expect(await writeRemoteSnapshot(1, changed, signal())).toBe(2);
   await expect(writeRemoteSnapshot(1, first, signal())).rejects.toBeInstanceOf(SnapshotConflictError);
   expect((await readRemoteSnapshot(signal()))!.envelope).toEqual(changed);
-  const input = (client.rpc as jest.Mock).mock.calls[0][1];
+  const input = (client.rpc as jest.Mock).mock.calls.find((call) => call[0] === 'commit_vault_snapshot')![1];
   expect(Object.keys(input).sort()).toEqual(['p_envelope', 'p_expected_revision', 'p_vault_id']);
   expect(input.p_envelope).toMatch(/^\\x[0-9a-f]+$/);
 });
 
 it('rejects malformed framing and metadata before returning a downloadable snapshot', async () => {
+  (accountClient!.rpc as jest.Mock).mockImplementation(() => ({ abortSignal: async () => ({ data: null, error: null }) }));
   const bytes = fixture();
   const row = { envelope: '\\x' + Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(''), vault_id: vaultIdForEnvelope(bytes), revision: 1, updated_at: '2026-09-28T00:00:00Z' };
   for (const corrupt of [{ ...row, envelope: '\\x00' }, { ...row, revision: 0 }, { ...row, vault_id: '10000000-0000-0000-0000-000000000000' }, { ...row, updated_at: 'invalid' }]) {

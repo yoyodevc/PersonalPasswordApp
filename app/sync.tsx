@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
 import { type BackupPreview } from '../src/vault/session';
-import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError, type RemoteSnapshot } from '../src/vault/snapshot-api';
+import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError, SnapshotSessionRevokedError, type RemoteSnapshot } from '../src/vault/snapshot-api';
 
 type Comparison = { local: Uint8Array; remote: RemoteSnapshot | null; preview: BackupPreview | null };
 
@@ -56,7 +56,10 @@ export default function SyncScreen() {
       await operation(controller.signal, ensure);
     } catch (error) {
       if (current === generation.current) {
-        if (error instanceof SnapshotMfaError) {
+        if (error instanceof SnapshotSessionRevokedError) {
+          vault.lock();
+          void account.signOut();
+        } else if (error instanceof SnapshotMfaError) {
           setComparison(null);
           setMessage('Complete account MFA before syncing. Open Account authenticator to set up or verify your current code.');
         } else if (error instanceof SnapshotConflictError) {

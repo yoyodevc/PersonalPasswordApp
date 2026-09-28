@@ -4,12 +4,12 @@ import { Alert } from 'react-native';
 import SyncScreen from '../../app/sync';
 import { useAccount } from './account-context';
 import { useVaultSession } from './session-context';
-import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError } from './snapshot-api';
+import { readRemoteSnapshot, writeRemoteSnapshot, SnapshotConflictError, SnapshotMfaError, SnapshotSessionRevokedError } from './snapshot-api';
 
 jest.mock('./account-context', () => ({ useAccount: jest.fn() }));
 jest.mock('./session-context', () => ({ useVaultSession: jest.fn() }));
 jest.mock('./snapshot-api', () => ({
-  readRemoteSnapshot: jest.fn(), writeRemoteSnapshot: jest.fn(), SnapshotConflictError: class extends Error {}, SnapshotMfaError: class extends Error {},
+  readRemoteSnapshot: jest.fn(), writeRemoteSnapshot: jest.fn(), SnapshotConflictError: class extends Error {}, SnapshotMfaError: class extends Error {}, SnapshotSessionRevokedError: class extends Error {},
 }));
 jest.mock('expo-router', () => ({ router: { replace: jest.fn(), push: jest.fn() } }));
 
@@ -20,12 +20,13 @@ let alert;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  useAccount.mockReturnValue({ user: { id: 'synthetic-owner' }, busy: false });
+  useAccount.mockReturnValue({ user: { id: 'synthetic-owner' }, busy: false, signOut: jest.fn().mockResolvedValue(undefined) });
   vault = {
     snapshot: { status: 'unlocked', dirty: false, payload: { entries: [{ title: 'Synthetic local record' }], updatedUtc: remote.updatedUtc } },
     busy: false, error: null, exportBackup: jest.fn().mockResolvedValue(local),
     previewBackup: jest.fn().mockResolvedValue({ recordCount: 2, updatedUtc: remote.updatedUtc }),
     restoreSyncedSnapshot: jest.fn().mockResolvedValue(true),
+    lock: jest.fn(),
   };
   useVaultSession.mockImplementation(() => vault);
   readRemoteSnapshot.mockResolvedValue(null);
@@ -61,6 +62,17 @@ it('shows how to complete account MFA when sync is denied', async () => {
   await press(root, 'Check sync');
   expect(JSON.stringify(root.toJSON())).toContain('Complete account MFA before syncing');
   expect(root.root.findByProps({ title: 'Account authenticator' })).toBeDefined();
+  expect(writeRemoteSnapshot).not.toHaveBeenCalled();
+  await act(async () => root.unmount());
+});
+
+it('locks the vault and signs out when the server reports session revocation', async () => {
+  readRemoteSnapshot.mockRejectedValue(new SnapshotSessionRevokedError());
+  const root = await mount();
+  await press(root, 'Check sync');
+  expect(vault.lock).toHaveBeenCalled();
+  expect(useAccount().signOut).toHaveBeenCalled();
+  expect(vault.restoreSyncedSnapshot).not.toHaveBeenCalled();
   expect(writeRemoteSnapshot).not.toHaveBeenCalled();
   await act(async () => root.unmount());
 });

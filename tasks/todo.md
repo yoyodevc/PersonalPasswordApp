@@ -301,6 +301,8 @@ Implementation evidence: five focused management checks passed for AAL1/failed-p
 
 Dependencies: 19, 21. Likely files: session API/adapter, devices screen, session authorization test.
 
+Progress (2026-09-28): active-session validation is deployed for every encrypted snapshot read/write. A live rollback-only SQL check passed owner isolation, denial after fixture session removal, and ciphertext preservation; focused client revocation checks and type checking passed. Device listing/revocation controls and real provider refresh-credential invalidation are still pending.
+
 - [ ] List user-owned sessions with device label, last activity, and current-device marker; allow revoke-one and revoke-other-sessions with recent authentication.
 - [ ] Enforce revocation on each sync request through supported server-side session validation; invalidate refresh credentials and clear local session/unlocked state when revocation is detected.
 - [ ] Verify: revoked access and refresh credentials fail on the next attempt, another account cannot list/revoke sessions, and offline vault copies are not represented as remotely erased.
