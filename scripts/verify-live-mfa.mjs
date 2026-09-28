@@ -6,7 +6,7 @@ let fixture;
 try { fixture = JSON.parse(readFileSync(process.argv[2], 'utf8')); }
 catch { throw new Error('Unable to load MFA fixture configuration.'); }
 const project = 'https://xszvmjziukcjsjatasst.supabase.co';
-const fixtureKey = 'task20-live-mfa-20260928';
+const fixtureKey = process.argv[3] === '--management' ? 'task21-live-mfa-20260928' : 'task20-live-mfa-20260928';
 if (fixture.url !== project || fixture.fixture !== fixtureKey || !fixture.user?.id || !fixture.user?.email || !fixture.user?.password) throw new Error('Unexpected MFA fixture configuration.');
 const client = createClient(project, fixture.publishableKey, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -54,8 +54,77 @@ async function verifyExistingSnapshotAal1() {
   check(write.error?.code === 'PT403', 'Real AAL1 credentials cannot modify the known existing owner snapshot', write.error);
 }
 
+async function verifyManagement() {
+  const passwordSignIn = async () => {
+    const result = await client.auth.signInWithPassword({ email: fixture.user.email, password: fixture.user.password });
+    check(!result.error && result.data.user?.id === fixture.user.id && result.data.user?.app_metadata?.fixture === fixtureKey, 'Password authentication confirms the isolated management owner', result.error);
+    ownsFixture = true;
+  };
+  const lastCodes = new Map();
+  const verifyFactor = async (factor) => {
+    let code = totp(factor.totp.secret);
+    if (lastCodes.get(factor.id) === code) {
+      await new Promise((resolve) => setTimeout(resolve, 30000 - Date.now() % 30000 + 100));
+      code = totp(factor.totp.secret);
+    }
+    lastCodes.set(factor.id, code);
+    const result = await client.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+    check(!result.error, 'Current factor verifies with a fresh authenticator code', result.error);
+  };
+  const enroll = async (name) => {
+    const result = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: name });
+    check(!result.error && result.data?.type === 'totp', 'Supported API creates the management enrollment', result.error);
+    factors.push(result.data.id);
+    return result.data;
+  };
+  await passwordSignIn();
+  const original = await enroll('Task21 original fixture');
+  await verifyFactor(original);
+  await passwordSignIn();
+  const denied = await client.auth.mfa.unenroll({ factorId: original.id });
+  check(!!denied.error, 'AAL1 cannot remove the existing verified factor', denied.error);
+  const retained = await client.auth.mfa.listFactors();
+  check(!retained.error && retained.data.totp.some((factor) => factor.id === original.id), 'Denied removal preserves the original factor', retained.error);
+  await verifyFactor(original);
+  const interrupted = await enroll('Task21 interrupted fixture');
+  const pending = await client.auth.mfa.listFactors();
+  check(!pending.error && pending.data.totp.some((factor) => factor.id === original.id) && pending.data.all.some((factor) => factor.id === interrupted.id && factor.status === 'unverified'), 'Interrupted replacement keeps the original verified and the candidate unverified', pending.error);
+  const discard = await client.auth.mfa.unenroll({ factorId: interrupted.id });
+  check(!discard.error, 'Interrupted replacement is discarded through the supported API', discard.error);
+  const replacement = await enroll('Task21 replacement fixture');
+  const wrongCode = String((Number(totp(replacement.totp.secret)) + 1) % 1000000).padStart(6, '0');
+  const wrong = await client.auth.mfa.challengeAndVerify({ factorId: replacement.id, code: wrongCode });
+  check(wrong.error?.code === 'mfa_verification_failed', 'Incorrect replacement code is denied', wrong.error);
+  const stillOriginal = await client.auth.mfa.listFactors();
+  check(!stillOriginal.error && stillOriginal.data.totp.some((factor) => factor.id === original.id) && !stillOriginal.data.totp.some((factor) => factor.id === replacement.id), 'Failed candidate verification does not displace the original', stillOriginal.error);
+  await verifyFactor(replacement);
+  const both = await client.auth.mfa.listFactors();
+  check(!both.error && [original.id, replacement.id].every((id) => both.data.totp.some((factor) => factor.id === id)), 'Both factors remain verified until explicit original removal', both.error);
+  const removeOriginal = await client.auth.mfa.unenroll({ factorId: original.id });
+  check(!removeOriginal.error, 'Verified replacement allows supported original-factor removal', removeOriginal.error);
+  const refresh = await client.auth.refreshSession();
+  check(!refresh.error, 'Account session refresh succeeds after replacement', refresh.error);
+  const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+  check(!assurance.error && assurance.data.currentLevel === 'aal2', 'Replacement retains confirmed AAL2 after refresh', assurance.error);
+  const obsolete = await client.auth.mfa.challengeAndVerify({ factorId: original.id, code: totp(original.totp.secret) });
+  check(!!obsolete.error, 'The removed original factor cannot authenticate even with its current code', obsolete.error);
+  await passwordSignIn();
+  await verifyFactor(replacement);
+  const removeReplacement = await client.auth.mfa.unenroll({ factorId: replacement.id });
+  check(!removeReplacement.error, 'Fresh password and current replacement code allow final removal', removeReplacement.error);
+  const empty = await client.auth.mfa.listFactors();
+  check(!empty.error && empty.data.all.length === 0, 'Supported removal leaves no enrolled factors', empty.error);
+  await passwordSignIn();
+  const afterRemoval = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+  check(!afterRemoval.error && afterRemoval.data.currentLevel === 'aal1', 'Password sign-in after factor removal has only AAL1', afterRemoval.error);
+  const write = await client.rpc('commit_vault_snapshot', { p_vault_id: fixture.vaultId, p_expected_revision: 0, p_envelope: '\\x5050564c54303032' + 'a5'.repeat(144) });
+  check(write.error?.code === 'PT403', 'Removing MFA does not bypass the server vault-sync gate', write.error);
+}
+
 try {
-  if (process.argv[3] === '--existing-snapshot-aal1') {
+  if (process.argv[3] === '--management') {
+    await verifyManagement();
+  } else if (process.argv[3] === '--existing-snapshot-aal1') {
     await verifyExistingSnapshotAal1();
   } else {
   const primary = await client.auth.signInWithPassword({ email: fixture.user.email, password: fixture.user.password });
