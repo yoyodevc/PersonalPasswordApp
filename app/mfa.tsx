@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Button, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
+import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
-import { enrollTotp, readTotpState, verifyTotp } from '../src/vault/account-mfa';
+import { confirmTotpReplacement, enrollTotp, readTotpState, removeTotp, replaceTotp, verifyTotp } from '../src/vault/account-mfa';
 
 export default function MfaScreen() {
-  const { user } = useAccount();
-  const { snapshot } = useVaultSession();
+  const { user, signOut } = useAccount();
+  const { snapshot, lock } = useVaultSession();
   const [factorId, setFactorId] = useState<string | null>(null);
-  const [setup, setSetup] = useState<{ id: string; secret: string; expiresAt: number } | null>(null);
+  const [factors, setFactors] = useState<{ id: string; name: string }[]>([]);
+  const [setup, setSetup] = useState<{ id: string; secret: string; expiresAt: number; replaces?: string } | null>(null);
   const [verified, setVerified] = useState(false);
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -42,10 +43,10 @@ export default function MfaScreen() {
   useEffect(() => {
     generation.current += 1;
     pending.current = false;
-    setPassword(''); setCode(''); setSetup(null); setFactorId(null); setVerified(false);
+    setPassword(''); setCode(''); setSetup(null); setFactorId(null); setFactors([]); setVerified(false);
     if (user) void run(async (ensure) => {
       const state = await readTotpState(user.id, ensure);
-      ensure(); setFactorId(state.factorId); setVerified(state.verified);
+      ensure(); setFactorId(state.factorId); setFactors(state.factors ?? []); setVerified(state.verified);
     });
     return () => { generation.current += 1; };
   }, [user?.id, snapshot.status]);
@@ -70,10 +71,39 @@ export default function MfaScreen() {
       }
       const id = setup?.id ?? factorId;
       if (!id || !user) return;
-      await verifyTotp(user.id, id, entered, ensure);
-      ensure(); setFactorId(id); setSetup(null); setVerified(true);
+      if (setup?.replaces) await confirmTotpReplacement(user.id, { ...setup, replaces: setup.replaces }, entered, ensure);
+      else await verifyTotp(user.id, id, entered, ensure);
+      ensure(); setFactorId(id);
+      if (setup) setFactors((existing) => [...existing.filter((factor) => factor.id !== setup.replaces && factor.id !== id), { id, name: `Authenticator ${id.slice(-6)}` }]);
+      setSetup(null); setVerified(true);
       setMessage('Account MFA verified. Encrypted sync is available; your local vault stays separate.');
     });
+  };
+
+  const manage = (action: 'remove' | 'replace') => {
+    if (!user?.email || !factorId || !verified || busy) return;
+    const secret = password;
+    const entered = code;
+    const current = generation.current;
+    setPassword(''); setCode('');
+    Alert.alert(action === 'remove' ? 'Remove this authenticator?' : 'Replace this authenticator?',
+      action === 'remove' ? 'Confirm your account password and current authenticator code. Removal signs out and locks the local vault. Sync requires an authenticator again.' : 'Confirm your account password and current code. The old authenticator stays active until the new one is verified.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: action === 'remove' ? 'Remove authenticator' : 'Start replacement', onPress: () => {
+          if (current !== generation.current || owner.current !== user.id) return;
+          void run(async (ensure) => {
+            if (action === 'remove') {
+              await removeTotp(user.id, user.email!, secret, entered, factorId, ensure, lock);
+              ensure(); setFactorId(null); setVerified(false); setSetup(null);
+              await signOut();
+            } else {
+              const replacement = await replaceTotp(user.id, user.email!, secret, entered, factorId, ensure);
+              ensure(); setSetup(replacement); setVerified(false);
+              setMessage('Add the new key and verify its code. The old authenticator remains active until replacement succeeds.');
+            }
+          });
+        } },
+      ]);
   };
 
   const text = [styles.text, dark && styles.darkText];
@@ -81,7 +111,10 @@ export default function MfaScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[...text, styles.heading]}>Account authenticator</Text>
       <Text style={text}>Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.</Text>
+      <Text style={text}>Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app.</Text>
       {!user ? <Button title="Sign in to account" onPress={() => router.replace('/account')} /> : <>
+        {!setup && factors.length ? <Text style={text}>Selected: {factors.find((factor) => factor.id === factorId)?.name}</Text> : null}
+        {!setup && factors.length > 1 ? factors.map((factor) => <Button key={factor.id} title={`Use ${factor.name}`} disabled={busy || factor.id === factorId} onPress={() => { setFactorId(factor.id); setPassword(''); setCode(''); }} />) : null}
         {verified ? <Text style={text}>MFA is verified for this account session.</Text> : null}
         {!factorId && !setup ? <>
           <Text style={text}>Confirm your account password to start setup. This replaces any incomplete, unverified setup.</Text>
@@ -93,7 +126,14 @@ export default function MfaScreen() {
           <TextInput accessibilityLabel="Authenticator code" placeholder="Six-digit code" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Verify authenticator code" disabled={busy || code.length !== 6} onPress={verify} />
         </> : null}
-        {verified ? <Button title="Open encrypted sync" onPress={() => router.replace('/sync')} /> : null}
+        {verified ? <>
+          <Button title="Open encrypted sync" onPress={() => router.replace('/sync')} />
+          <Text style={text}>To remove or replace your authenticator, confirm your account password and current code again.</Text>
+          <TextInput accessibilityLabel="Account password for authenticator changes" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput accessibilityLabel="Current authenticator code for changes" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
+          <Button title="Remove authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('remove')} />
+          <Button title="Replace authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('replace')} />
+        </> : null}
       </>}
       {busy ? <ActivityIndicator accessibilityLabel="Updating account MFA" /> : null}
       {message ? <Text accessibilityRole="alert" style={text}>{message}</Text> : null}

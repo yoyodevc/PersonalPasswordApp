@@ -291,9 +291,11 @@ Implementation evidence: sixteen focused checks passed for the supported SDK ada
 
 Dependencies: 20. Likely files: account security UI, recovery adapter, auth tests.
 
-- [ ] Require an AAL2 session and recent primary authentication before removing a TOTP factor; use Supabase's supported unenroll flow.
-- [ ] Re-enrollment creates and verifies a new factor. Explain that account/MFA recovery cannot recover the vault master password; recovery codes are outside this roadmap.
+- [x] Require an AAL2 session and recent primary authentication before removing a TOTP factor; use Supabase's supported unenroll flow.
+- [x] Re-enrollment creates and verifies a new factor. Explain that account/MFA recovery cannot recover the vault master password; recovery codes are outside this roadmap.
 - [ ] Verify: AAL1 removal denial, interrupted re-enrollment, old-factor denial after replacement, and account recovery never unlocks the vault.
+
+Implementation evidence: five focused management checks passed for AAL1/failed-primary denial, explicit confirmation and sign-out, replacement retaining the old factor until the new factor verifies, controlled old-factor challenge denial after deletion, and reauthentication expiry before removal. Verified removal locks the vault and clears local account credentials inside the serialized account operation even if the screen becomes stale. Replacement refreshes and checks account assurance after deleting the selected old factor; other verified factors are preserved and selectable. Typecheck and Android export passed. SDK responses are controlled in these tests; actual live removal/re-enrollment and old-code denial remain unverified, so the final verification item stays open.
 
 ### 22. List and revoke device sessions — M
 
