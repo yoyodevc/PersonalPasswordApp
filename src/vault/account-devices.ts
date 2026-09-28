@@ -1,7 +1,33 @@
-import { accountClient } from './account-client';
+import { accountClient, clearAccountCredentials, withAccountOperation } from './account-client';
+import { recentMfa } from './account-mfa';
 import { SnapshotMfaError, SnapshotSessionRevokedError } from './snapshot-api';
 
 export type DeviceSession = { id: string; label: string; lastActivity: string | null; current: boolean };
+
+export function revokeDeviceSessions(ownerId: string, email: string, password: string, code: string, factorId: string, target: DeviceSession | null, signal: AbortSignal, ensure: () => void, onCurrentRevoked: () => void) {
+  return withAccountOperation(async () => {
+    const { client, expiresAt } = await recentMfa(ownerId, email, password, code, factorId, ensure);
+    ensure();
+    if (signal.aborted || Date.now() >= expiresAt) throw new Error('Account reauthentication expired.');
+    const { data, error } = await client.rpc('revoke_device_sessions', {
+      p_session_id: target?.id ?? null, p_others: target === null, p_include_current: target?.current ?? false,
+    }).abortSignal(signal);
+    if (error?.code === 'PT401') throw new SnapshotSessionRevokedError();
+    if (error?.code === 'PT403') throw new Error('Account reauthentication expired.');
+    if (error) throw new Error('Device sign-out could not be confirmed. Reload the device list before retrying.');
+    const result = Array.isArray(data) && data.length === 1 ? data[0] : null;
+    if (target?.current || result?.revoked_current === true) {
+      onCurrentRevoked();
+      try { await client.auth.signOut({ scope: 'local' }); }
+      finally { await clearAccountCredentials(); }
+    }
+    ensure();
+    if (!result || !Number.isSafeInteger(result.revoked_count) || result.revoked_count < 0 || typeof result.revoked_current !== 'boolean') {
+      throw new Error('Device sign-out could not be confirmed. Reload the device list before retrying.');
+    }
+    return { count: result.revoked_count as number, current: result.revoked_current as boolean };
+  });
+}
 
 export async function listDeviceSessions(ownerId: string, signal: AbortSignal, ensure: () => void): Promise<DeviceSession[]> {
   if (!accountClient) throw new Error('Account setup is not available yet.');

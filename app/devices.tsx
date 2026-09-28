@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
-import { listDeviceSessions, type DeviceSession } from '../src/vault/account-devices';
+import { listDeviceSessions, revokeDeviceSessions, type DeviceSession } from '../src/vault/account-devices';
+import { readTotpState } from '../src/vault/account-mfa';
 import { SnapshotMfaError, SnapshotSessionRevokedError } from '../src/vault/snapshot-api';
 
 export default function DevicesScreen() {
@@ -14,6 +15,10 @@ export default function DevicesScreen() {
   const devices = listing?.owner === account.user?.id ? listing?.devices ?? null : null;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [factors, setFactors] = useState<{ id: string; name: string }[]>([]);
+  const [factorId, setFactorId] = useState<string | null>(null);
   const generation = useRef(0);
   const request = useRef<AbortController | null>(null);
   const live = useRef({ owner: account.user?.id, status: vault.snapshot.status });
@@ -22,6 +27,10 @@ export default function DevicesScreen() {
     setListing(null);
     setMessage(null);
     setBusy(false);
+    setPassword('');
+    setCode('');
+    setFactors([]);
+    setFactorId(null);
     return () => { generation.current += 1; request.current?.abort(); };
   }, [account.user?.id, vault.snapshot.status]);
 
@@ -41,8 +50,11 @@ export default function DevicesScreen() {
     setMessage(null);
     try {
       const result = await listDeviceSessions(owner, controller.signal, ensure);
+      const mfa = await readTotpState(owner, ensure);
       ensure();
       setListing({ owner, devices: result });
+      setFactors(mfa.factors);
+      setFactorId(mfa.factorId);
     } catch (error) {
       if (current !== generation.current || live.current.owner !== owner || live.current.status !== 'unlocked') return;
       if (error instanceof SnapshotSessionRevokedError) {
@@ -59,6 +71,47 @@ export default function DevicesScreen() {
     }
   };
 
+  const confirmRevoke = (target: DeviceSession | null) => {
+    const owner = account.user?.id;
+    const email = account.user?.email;
+    if (!owner || !email || !factorId || !password || !/^\d{6}$/.test(code) || busy || !devices) return;
+    const current = generation.current;
+    const credentials = { password, code, factorId };
+    setPassword('');
+    setCode('');
+    Alert.alert(target ? `Sign out ${target.label}?` : 'Sign out other sessions?',
+      target?.current ? 'This signs out this device and locks its vault. Encrypted vault copies remain on each device.' : 'Selected account sessions will lose sync access. Encrypted vault copies remain on each device.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Sign out', style: 'destructive', onPress: () => {
+          if (current !== generation.current || live.current.owner !== owner || live.current.status !== 'unlocked') return;
+          request.current?.abort();
+          const controller = new AbortController();
+          request.current = controller;
+          const active = ++generation.current;
+          const ensure = () => {
+            if (controller.signal.aborted || active !== generation.current || live.current.owner !== owner || live.current.status !== 'unlocked') throw new Error('Device request cancelled.');
+          };
+          const timeout = setTimeout(() => controller.abort(), 15000);
+          setBusy(true);
+          setMessage(null);
+          void revokeDeviceSessions(owner, email, credentials.password, credentials.code, credentials.factorId, target, controller.signal, ensure, () => { vault.lock(); void account.signOut(); })
+            .then(() => {
+              ensure();
+              setMessage(target ? 'Selected session signed out. Load devices to check the current list.' : 'Other sessions signed out. Load devices to check the current list.');
+            })
+            .catch((error) => {
+              if (active !== generation.current || live.current.owner !== owner || live.current.status !== 'unlocked') return;
+              if (error instanceof SnapshotSessionRevokedError) { vault.lock(); void account.signOut(); }
+              else setMessage('Device sign-out could not be confirmed. Check your account password and current authenticator code, then reload devices before retrying.');
+            })
+            .finally(() => {
+              clearTimeout(timeout);
+              if (active === generation.current) { setListing(null); setBusy(false); }
+            });
+        } },
+      ]);
+  };
+
   const textStyle = [styles.text, dark && styles.darkText];
   return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}>
     <ScrollView contentContainerStyle={styles.content}>
@@ -72,7 +125,15 @@ export default function DevicesScreen() {
         {devices?.map((device) => <View key={device.id} style={styles.section}>
           <Text style={textStyle}>{device.label}{device.current ? ' · Current session' : ''}</Text>
           <Text style={textStyle}>Last activity: {device.lastActivity ? new Date(device.lastActivity).toLocaleString() : 'Unavailable'}</Text>
+          <Pressable disabled={busy || account.busy || !password || !/^\d{6}$/.test(code) || !factorId} accessibilityRole="button" accessibilityLabel={device.current ? 'Sign out this device' : `Sign out ${device.label} session`} testID={`revoke-session-${device.id}`} style={styles.button} onPress={() => confirmRevoke(device)}><Text style={styles.buttonText}>{device.current ? 'Sign out this device' : 'Sign out session'}</Text></Pressable>
         </View>)}
+        {devices ? <View style={styles.section}>
+          <Text style={textStyle}>To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.</Text>
+          {factors.length > 1 ? factors.map((factor) => <Pressable key={factor.id} disabled={busy} accessibilityRole="button" accessibilityState={{ selected: factor.id === factorId }} style={styles.button} onPress={() => { setFactorId(factor.id); setPassword(''); setCode(''); }}><Text style={styles.buttonText}>{factor.name || 'Account authenticator'}{factor.id === factorId ? ' · Selected' : ''}</Text></Pressable>) : null}
+          <TextInput accessibilityLabel="Device action account password" value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} placeholder="Account password" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput accessibilityLabel="Device action authenticator code" value={code} onChangeText={setCode} editable={!busy} secureTextEntry keyboardType="number-pad" autoCorrect={false} maxLength={6} placeholder="Current authenticator code" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+          <Pressable disabled={busy || account.busy || !password || !/^\d{6}$/.test(code) || !factorId} accessibilityRole="button" accessibilityLabel="Sign out other account sessions" style={styles.button} onPress={() => confirmRevoke(null)}><Text style={styles.buttonText}>Sign out other sessions</Text></Pressable>
+        </View> : null}
         <Pressable disabled={busy || account.busy} accessibilityRole="button" style={styles.button} onPress={() => router.push('/mfa')}><Text style={styles.buttonText}>Account authenticator</Text></Pressable>
       </>}
       {message ? <Text accessibilityRole="alert" style={textStyle}>{message}</Text> : null}
@@ -89,6 +150,8 @@ const styles = StyleSheet.create({
   text: { color: '#203747', fontSize: 16 },
   darkText: { color: '#E6EEF4' },
   heading: { fontSize: 28, fontWeight: '700' },
+  input: { minHeight: 52, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#526777', color: '#203747' },
+  darkInput: { color: '#E6EEF4', backgroundColor: '#162B3A' },
   button: { minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: '#0F766E', borderRadius: 10 },
   buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
 });

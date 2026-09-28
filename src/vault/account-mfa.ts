@@ -62,7 +62,7 @@ async function verifyCode(client: NonNullable<typeof accountClient>, factorId: s
   if (assurance.error || assurance.data.currentLevel !== 'aal2') throw new Error('MFA verification could not be confirmed.');
 }
 
-async function recentMfa(ownerId: string, email: string, password: string, code: string, factorId: string, ensure: () => void) {
+export async function recentMfa(ownerId: string, email: string, password: string, code: string, factorId: string, ensure: () => void) {
   const client = await ownerClient(ownerId, ensure);
   const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
   ensure();

@@ -301,12 +301,14 @@ Implementation evidence: five focused management checks passed for AAL1/failed-p
 
 Dependencies: 19, 21. Likely files: session API/adapter, devices screen, session authorization test.
 
-Progress (2026-09-28): active-session validation is deployed for every encrypted snapshot read/write. A live rollback-only SQL check passed owner isolation, denial after fixture session removal, and ciphertext preservation; focused client revocation checks and type checking passed. Device revocation controls and real provider refresh-credential invalidation are still pending.
+Progress (2026-09-28): active-session validation is deployed for every encrypted snapshot read/write. A live rollback-only SQL check passed owner isolation, denial after fixture session removal, and ciphertext preservation; focused client revocation checks and type checking passed.
 
-Owner-only device listing is now deployed and available from Account. The server returns platform labels, sign-in/refresh activity, and the current-session marker behind active-session/AAL2 checks. Live rollback SQL passed owner isolation, metadata, expired-session exclusion, and anonymous/AAL1 denial. Four adapter checks and two screen checks passed, including discarding late results after account changes. Revocation controls and provider refresh-credential verification remain pending.
+Owner-only device listing is now deployed and available from Account. The server returns platform labels, sign-in/refresh activity, and the current-session marker behind active-session/AAL2 checks. Live rollback SQL passed owner isolation, metadata, expired-session exclusion, and anonymous/AAL1 denial. Four adapter checks and two screen checks passed, including discarding late results after account changes.
 
-- [ ] List user-owned sessions with device label, last activity, and current-device marker; allow revoke-one and revoke-other-sessions with recent authentication.
-- [ ] Enforce revocation on each sync request through supported server-side session validation; invalidate refresh credentials and clear local session/unlocked state when revocation is detected.
+Selected/other/current-device revocation is implemented and deployed. The custom server RPC requires signed password and TOTP AMR timestamps within five minutes, AAL2, and an active owner session. Live rollback SQL proved stale/malformed/future AMR and cross-account denial, scope isolation, next-sync rejection of removed session claims, cascading refresh-row deletion, and preservation of ciphertext and foreign credentials. Six adapter checks and three confirmation-screen checks passed; type checking and Android export passed. The RPC depends on the managed Auth session/refresh schema and verifies its cascading foreign key at deployment. Real issued access/refresh-token behavior and an authenticated native device walkthrough remain unverified, so the final verification item stays open.
+
+- [x] List user-owned sessions with device label, last activity, and current-device marker; allow revoke-one and revoke-other-sessions with recent authentication.
+- [x] Enforce revocation on each sync request through supported server-side session validation; invalidate refresh credentials and clear local session/unlocked state when revocation is detected.
 - [ ] Verify: revoked access and refresh credentials fail on the next attempt, another account cannot list/revoke sessions, and offline vault copies are not represented as remotely erased.
 
 ## Phase 8 — evidence and portfolio finish
