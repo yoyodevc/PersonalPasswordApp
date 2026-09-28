@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme } from 'react-native';
 
@@ -7,6 +7,7 @@ import { ClipboardController } from '../src/vault/clipboard';
 import { nativeClipboard } from '../src/vault/native-clipboard';
 import { nativeBackupDocuments } from '../src/vault/native-backup-documents';
 import { generatePassword } from '../src/vault/password-generator';
+import { estimatePasswordStrength } from '../src/vault/password-strength';
 import type { BackupPreview } from '../src/vault/session';
 import { toAutofillEntries } from '../src/vault/autofill';
 import { nativeAutofill } from '../src/vault/native-autofill';
@@ -110,6 +111,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   const [labelName, setLabelName] = useState('');
   const [tagsText, setTagsText] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const strength = useMemo(() => form.kind === 'note' ? null : estimatePasswordStrength(form.password), [form.kind, form.password]);
   const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly, labelFilter);
   const folders = [...new Set(snapshot.payload.entries.flatMap((entry) => entry.folder ? [entry.folder] : []))].sort();
   const tags = [...new Set(snapshot.payload.entries.flatMap((entry) => entry.tags ?? []))].sort();
@@ -221,6 +223,12 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
             onChangeText={(value) => setForm((current) => ({ ...current, [field]: value }))}
           />
           {field === 'password' ? <Button title="Generate password" onPress={() => { void makePassword(); }} /> : null}
+          {field === 'password' && strength ? <View>
+            <Text style={[styles.body, dark && styles.darkText]}>Strength: {strength.label}</Text>
+            {strength.warning ? <Text style={[styles.small, dark && styles.darkText]}>{strength.warning}</Text> : null}
+            {strength.suggestions.map((suggestion) => <Text key={suggestion} style={[styles.small, dark && styles.darkText]}>{suggestion}</Text>)}
+            <Text style={[styles.small, dark && styles.darkText]}>Local estimate, not a guarantee.{strength.limited ? ' Uses the first 256 characters.' : ''}</Text>
+          </View> : null}
         </View>
       ))}
       <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch accessibilityLabel="Favorite record" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>

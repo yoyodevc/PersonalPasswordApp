@@ -195,9 +195,11 @@ Evidence 2026-09-28 (Task 12): five focused record/autofill/real AES-GCM/session
 
 Dependencies: 6. Likely files: analysis module, editor feedback, focused test.
 
-- [ ] Use a maintained local estimator compatible with the app, seeking approval before installation; define score labels and actionable feedback without claiming a guaranteed crack time.
-- [ ] Analyze only nonempty credential passwords in unlocked memory; never transmit or persist plaintext/analysis caches.
-- [ ] Verify: weak/common/passphrase fixtures and lock invalidation; results exclude secure notes and empty passwords.
+- [x] Use a maintained local estimator compatible with the app, seeking approval before installation; define score labels and actionable feedback without claiming a guaranteed crack time.
+- [x] Analyze only nonempty credential passwords in unlocked memory; never transmit or persist plaintext/analysis caches.
+- [x] Verify: weak/common/passphrase fixtures and lock invalidation; results exclude secure notes and empty passwords.
+
+Evidence 2026-09-28 (Task 13): installation approved in chat. Pinned zxcvbn-ts core 4.2.0/common 4.1.3/English 4.1.1 following https://zxcvbn-ts.github.io/zxcvbn/guide/getting-started/. Two focused tests, type checking, and Android production bundling passed. Scores 0–4 are Very weak/Weak/Fair/Good/Strong with local suggestions and no crack-time display. Only nonempty credential passwords are analyzed; locked/starting/no-vault snapshots return no analysis. No results are persisted or transmitted. Editor feedback unmounts on lock. The estimator's 256-character bound is disclosed for longer inputs.
 
 ### 14. Detect reused passwords locally — S
 
