@@ -115,3 +115,39 @@ describe('v2 vault crypto with real AES-GCM and a KDF stand-in', () => {
     opened.key.fill(0);
   });
 });
+
+it('opens an independently encrypted vault using real Argon2id and AES-GCM', async () => {
+  const { argon2Sync, randomBytes } = require('node:crypto');
+  const { getRandomBytesAsync } = require('expo-crypto');
+  const derive = PasswordCryptoModule.deriveArgon2id as jest.Mock;
+  const previousDerive = derive.getMockImplementation();
+  const previousRandom = getRandomBytesAsync.getMockImplementation();
+  derive.mockImplementation(async (password: Uint8Array, salt: Uint8Array, iterations: number, memoryKiB: number, parallelism: number) => new Uint8Array(argon2Sync('argon2id', {
+    message: password, nonce: salt, passes: iterations, memory: memoryKiB, parallelism, tagLength: 32,
+  })));
+  getRandomBytesAsync.mockImplementation(async (length: number) => new Uint8Array(randomBytes(length)));
+  const password = randomBytes(32).toString('hex');
+  try {
+    const first = await createVaultV2(payload, password, params);
+    const second = await createVaultV2(payload, password, params);
+    try {
+      expect(first.encrypted).not.toEqual(second.encrypted);
+      expect(first.key).not.toEqual(second.key);
+      const reopened = await openVaultV2(first.encrypted, password);
+      try {
+        expect(reopened.payload).toEqual(payload);
+        expect(reopened.key).toEqual(first.key);
+      } finally { reopened.key.fill(0); }
+      await expect(openVaultV2(first.encrypted, randomBytes(32).toString('hex'))).rejects.toThrow();
+      const tampered = first.encrypted.slice();
+      tampered[tampered.length - 1] ^= 1;
+      await expect(openVaultV2(tampered, password)).rejects.toThrow();
+    } finally {
+      first.key.fill(0);
+      second.key.fill(0);
+    }
+  } finally {
+    derive.mockImplementation(previousDerive!);
+    getRandomBytesAsync.mockImplementation(previousRandom);
+  }
+});

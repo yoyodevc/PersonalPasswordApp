@@ -329,6 +329,8 @@ Dependencies: 16, 19, 22. Likely files: threat model, architecture diagram, synt
 
 Progress: `docs/security-boundary.md` diagrams the implemented v2 cryptographic chain and separates account/MFA authorization, local unlock, public metadata and ciphertext storage. It links implementation and existing evidence, documents the required limitations without an audit claim, and leaves real-vault capture, native two-client and broader execution-evidence gates open.
 
+Additional crypto evidence: one focused production-envelope test passed with real Node Argon2id, real AES-GCM, and secure random bytes. Independent encryption produced different keys/envelopes; correct-password reopening reproduced the payload/key; wrong passwords and payload-tag mutation were rejected. See `docs/task23-real-crypto-evidence.md`. Native bridge interoperability and live encrypted-vault capture remain unverified.
+
 ### 24. Polish React Native UI and accessibility — M
 
 Dependencies: 7, 8, 10, 23. Files: shared theme, screen refinements, accessibility evidence.
