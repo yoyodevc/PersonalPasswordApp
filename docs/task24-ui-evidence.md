@@ -376,6 +376,21 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native landscape record-control reachability
+
+With the synthetic vault open at text scale 1.0, successive native swipes through
+the landscape viewport `[0,63][2400,1017]` reached the saved secure note, its
+masked body and Reveal, Edit and Delete controls. The three button bounds were
+`[468,569][682,696]`, `[704,569][868,696]` and `[888,569][1097,696]` respectively.
+At 420dpi each was 48.38dp high; the narrowest was 62.48dp wide. All three were
+fully within the viewport. No record was edited or deleted.
+
+The app remained PID 15562. As in the preceding rotation check, automatic rotation
+initially read back 0 after cleanup; one targeted restoration read back the
+original `accelerometer_rotation=1`, `user_rotation=0`. This closes the prior
+snapshot's note/control reachability gap at normal text size. It does not prove
+200% record controls, visual clipping, keyboard use or TalkBack speech.
+
 ## Native unlocked-vault rotation check
 
 User 10 opened the synthetic saved vault in portrait on the release APK identified
