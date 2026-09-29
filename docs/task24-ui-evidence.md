@@ -376,6 +376,22 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native account action label correction
+
+The previous installed release exposed Create account as `busy` without its action
+name during a synthetic invalid sign-in, and retained that description after the
+error. An explicit `Create account` accessibility label was added. Both focused
+account-screen tests passed, and the offline release build and user-10 update
+succeeded. The updated APK SHA-256 is
+`C6BFA66A84055E539F2C2952E810E61B74020C7E8729E0DD0DBCB5E01C1B3772`.
+
+In the updated native app, Create account was named correctly while idle and
+after one reserved invalid-domain sign-in returned `Unable to sign in. Check your
+account email and password.` The password cleared to its placeholder, retained
+`password=true`, and both authentication actions were disabled. This response
+completed before the hierarchy snapshot, so the updated transient busy label was
+not captured. TalkBack speech and signed-in account screens remain unverified.
+
 ## Native account form at 200% text
 
 At user-10 text scale 2.0, the account form reported the complete separate-password

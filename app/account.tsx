@@ -40,7 +40,7 @@ export default function AccountScreen() {
         <Text style={textStyle}>Account password (not your master password)</Text>
         <TextInput accessibilityLabel="Account password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} placeholder="Account password (not your master password)" placeholderTextColor={dark ? theme.dark.border : theme.light.border} style={[styles.input, dark && styles.darkInput]} />
         <Pressable disabled={authenticationDisabled} accessibilityRole="button" accessibilityState={{ disabled: authenticationDisabled, busy }} accessibilityLabel="Sign in to account" {...focusProps('sign-in', authenticationDisabled)} onPress={() => authenticate(false)}><Text style={styles.buttonText}>Sign in</Text></Pressable>
-        <Pressable disabled={authenticationDisabled} accessibilityRole="button" accessibilityState={{ disabled: authenticationDisabled, busy }} {...focusProps('sign-up', authenticationDisabled)} onPress={() => authenticate(true)}><Text style={styles.buttonText}>Create account</Text></Pressable>
+        <Pressable disabled={authenticationDisabled} accessibilityRole="button" accessibilityState={{ disabled: authenticationDisabled, busy }} accessibilityLabel="Create account" {...focusProps('sign-up', authenticationDisabled)} onPress={() => authenticate(true)}><Text style={styles.buttonText}>Create account</Text></Pressable>
       </View>}
       {error ? <Text accessibilityRole="alert" style={textStyle}>{error}</Text> : null}
       {message ? <Text style={textStyle}>{message}</Text> : null}
