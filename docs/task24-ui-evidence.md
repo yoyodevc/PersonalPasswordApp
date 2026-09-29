@@ -51,3 +51,18 @@ development server; no installed runtime or bundled release UI was verified.
 Prebuild also reported that `expo-system-ui` is absent. Android system-theme
 and system-bar behavior must therefore be checked before claiming complete
 light/dark support. No dependency was installed to address that warning.
+
+## Current JavaScript bundle
+
+At source commit `c31b982`, the installed Expo CLI successfully exported the
+Android production JavaScript bundle offline. The command used
+`expo export --platform android --output-dir android/app/build/task24-bundle-c31b982`
+with package installation disabled through `npx --no-install`.
+The export produced one Hermes bytecode bundle (about 5.7 MB), and nonempty
+artifact metadata was checked without inspecting the binary.
+
+This verifies bundle generation and module resolution for the shared theme,
+safe-area, keyboard, button and label changes. It does not prove that a native
+app has installed or executed them. The earlier debug APK predates several of
+these JavaScript changes and requires the current development server; the
+exported bundle has not been packaged into a verified release APK.
