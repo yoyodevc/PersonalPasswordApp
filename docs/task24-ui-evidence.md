@@ -376,6 +376,26 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native vault keyboard navigation
+
+On the protected production APK identified below, native Tab events reached
+Account, Sync encrypted vault, Search records, Favorites, Reveal and Edit. Edit
+had native keyboard focus before Enter opened the existing note's editor. Further
+Tabs reached Delete, Update secure note, Cancel edit, Title, Note body, Folder,
+Tags, Favorite record, Saved, Enable password autofill, Change master password
+and Current master password. No delete, update, autofill or password-change
+action was activated, and no text was changed. This is the observed focus order;
+it does not establish a satisfactory logical order or a visible focus ring.
+
+Nine supported Shift+Tab chords were then sent to reverse the sequence. The
+result was a locked vault with Account focused, so Cancel edit was not activated.
+Artifact timestamps show 71 seconds between the final forward-focus snapshot and
+the reverse snapshot, and 289 seconds from the initial walkthrough snapshot.
+The source default idle setting is five minutes, but the timer's actual deadline
+and lock cause were not captured. A targeted check of keyboard activity and idle
+locking is still needed. Keyboard cancellation and the broader keyboard gate are
+not complete. The app remains locked; no saved record was modified.
+
 ## Native background process-death check
 
 On the protected production APK SHA-256
