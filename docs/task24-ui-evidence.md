@@ -376,6 +376,32 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native recent-apps preview protection
+
+On 2026-09-29, the same production APK was checked in synthetic Android user 10.
+Its original `user_setup_complete` value was `0`; it was temporarily set to `1`
+to enable the installed launcher navigation. The native hierarchy confirmed the
+synthetic note body was revealed immediately before entering recent apps with
+the standard Android app-switch key.
+
+The captured overview showed a black vault card and visible system overview
+controls, without the note body or vault interface. A fresh hierarchy identified
+the native launcher `overview_panel`. Android's snapshot metadata for production
+task 1000015 named `com.yoyodev.personalpasswordapp/.MainActivity` and reported
+`mIsRealSnapshot=false`. The local image is
+`.codex/task24-ui/production-recents.png`, SHA-256
+`FB39DF252EB59C594E2750FF898C2D7869B9209F9D6F696113E99BA87E23452F`.
+
+The first Back action left the launcher overview visible, so that observation
+was not treated as an app return. After explicitly foregrounding the existing
+app task, the hierarchy showed `Vault locked`, no `Your vault`, and no synthetic
+body text. The process remained PID 20782. Native readback confirmed that
+`user_setup_complete` was restored to `0`; user 0 was not changed.
+
+This verifies the observed preview and return behavior on the API-35 emulator.
+It does not establish every overview gesture, device implementation, startup
+transition or recording mode. The broader Task 24 and release gates remain open.
+
 ## Confirmed revealed-note screenshot blocking
 
 The revealed-note case was verified on 2026-09-29 with the same production APK
@@ -393,8 +419,9 @@ remained PID 20782. The local artifact is
 `.codex/task24-ui/production-revealed-confirmed.png`.
 
 This adds confirmed plaintext-reveal coverage to the earlier locked and masked
-capture checks. It does not close the remaining startup-transition, recording,
-recents-preview, physical-phone or complete Task 24 requirements.
+capture checks. Recent-apps preview coverage is recorded above. The remaining
+startup-transition, recording, physical-phone and complete Task 24 requirements
+are still open.
 
 ## Production screenshot blocking with a rendering control
 
