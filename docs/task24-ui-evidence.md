@@ -376,6 +376,27 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native saved-note controls at 200% text
+
+Changing user-10 text scale from 1.0 to 2.0 left the vault locked. A normal unlock
+opened the existing synthetic vault. A native swipe reached its saved secure note
+and masked body in the portrait viewport `[0,63][1080,2274]`. Reveal, Edit and
+Delete bounds were `[108,767][415,935]`, `[437,767][654,935]` and
+`[674,767][972,935]`; each button was 64dp high at 420dpi, with its label bounds
+inside the button. All three were fully within the viewport.
+
+Rotating that scrolled view to landscape retained the note and masked body in
+`[0,63][2400,1017]`. The corresponding action bounds were
+`[468,498][775,666]`, `[797,498][1014,666]` and `[1034,498][1332,666]`, again fully
+within the viewport with contained labels. No reveal/edit/delete was triggered.
+This establishes native geometry and scroll reachability at 200%, not pixel-level
+visual clipping or spoken labels.
+
+Text scale returned to 1.0 and user rotation to 0. Automatic rotation initially
+read back 0 after cleanup; one targeted restoration read back its original 1.
+The app process remained PID 15562. Keyboard, TalkBack and other screen-specific
+walkthroughs remain open.
+
 ## Native landscape record-control reachability
 
 With the synthetic vault open at text scale 1.0, successive native swipes through
