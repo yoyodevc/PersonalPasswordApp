@@ -376,6 +376,20 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native screen-off lifecycle check
+
+In user 10 on the release APK identified below, the existing synthetic vault was
+open and its saved note was visible before Android KEYCODE_SLEEP. Power state
+changed from Dozing to Asleep while the password app remained PID 15562. Waking
+showed the Android System UI lock screen, reporting `Unlocked`. A swipe did not
+dismiss it; Android's `wm dismiss-keyguard` testing command then dismissed that
+already-unlocked keyguard. Returning to the same app process showed `Vault
+locked`, no saved note in the hierarchy, and a cleared master-password input.
+
+This proves the observed screen-off/wake lock in the emulator's current
+swipe-only lock configuration. It does not verify PIN/biometric authentication,
+concealment pixels, or the remaining Task 5 lifecycle matrix.
+
 ## Native Home lifecycle check
 
 On the release APK identified below, user 10 opened the existing synthetic vault
