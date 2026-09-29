@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
 import Button from '../src/ui/action-button';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -137,6 +137,7 @@ export default function SyncScreen() {
 
   const text = [styles.text, dark && styles.darkText];
   return <SafeAreaView style={[styles.safe, dark && styles.dark]}>
+    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[...text, styles.heading]}>Encrypted vault sync</Text>
       <Text style={text}>Your master password stays on this device. Sync sends only your saved encrypted vault.</Text>
@@ -159,6 +160,7 @@ export default function SyncScreen() {
       {message || vault.error ? <Text accessibilityRole="alert" style={text}>{message ?? vault.error}</Text> : null}
       <Button title="Back to vault" onPress={() => router.replace('/')} />
     </ScrollView>
+    </KeyboardAvoidingView>
   </SafeAreaView>;
 }
 
@@ -167,6 +169,7 @@ function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
 }
 
 const styles = StyleSheet.create({
+  keyboard: { flex: 1 },
   safe: { flex: 1, backgroundColor: '#F2F7F8' },
   dark: { backgroundColor: '#101C26' },
   content: { padding: 24, gap: 18 },

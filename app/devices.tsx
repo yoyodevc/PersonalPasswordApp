@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
@@ -117,7 +117,8 @@ export default function DevicesScreen() {
   const working = busy || account.busy;
   const revocationDisabled = working || !password || !/^\d{6}$/.test(code) || !factorId;
   return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}>
-    <ScrollView contentContainerStyle={styles.content}>
+    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[textStyle, styles.heading]}>Account devices</Text>
       {!account.user ? <Text style={textStyle}>Sign in to your account to view its devices.</Text> : vault.snapshot.status !== 'unlocked' ? <Text style={textStyle}>Unlock your vault to view account devices.</Text> : <>
         <Text style={textStyle}>These are your active account sessions. Last activity reflects sign-in or token refresh, and may not show the last time a device was used.</Text>
@@ -144,10 +145,12 @@ export default function DevicesScreen() {
       {message ? <Text accessibilityRole="alert" style={textStyle}>{message}</Text> : null}
       <Pressable accessibilityRole="button" style={styles.button} onPress={() => router.replace('/account')}><Text style={styles.buttonText}>Back to account</Text></Pressable>
     </ScrollView>
+    </KeyboardAvoidingView>
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
+  keyboard: { flex: 1 },
   screen: { flex: 1, backgroundColor: '#F2F6F8' },
   darkScreen: { backgroundColor: '#101820' },
   content: { padding: 24, gap: 16 },

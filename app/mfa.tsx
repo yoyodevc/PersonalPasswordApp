@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
 import Button from '../src/ui/action-button';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -109,6 +109,7 @@ export default function MfaScreen() {
 
   const text = [styles.text, dark && styles.darkText];
   return <SafeAreaView style={[styles.safe, dark && styles.dark]}>
+    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[...text, styles.heading]}>Account authenticator</Text>
       <Text style={text}>Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.</Text>
@@ -144,10 +145,12 @@ export default function MfaScreen() {
       {message ? <Text accessibilityRole="alert" style={text}>{message}</Text> : null}
       <Button title="Back to account" onPress={() => router.replace('/account')} />
     </ScrollView>
+    </KeyboardAvoidingView>
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
+  keyboard: { flex: 1 },
   safe: { flex: 1, backgroundColor: '#F2F7F8' }, dark: { backgroundColor: '#101C26' },
   content: { padding: 24, gap: 18 }, text: { color: '#173342', fontSize: 16 }, darkText: { color: '#E4EDF2' },
   heading: { fontSize: 26, fontWeight: '700' },
