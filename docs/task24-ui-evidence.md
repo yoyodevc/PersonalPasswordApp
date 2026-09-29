@@ -247,6 +247,27 @@ This verifies native labels and first-run target geometry at the tested setting.
 It does not establish TalkBack speech/focus order, absence of visual clipping,
 landscape behavior, keyboard visibility or other screens' 200% layouts.
 
+## First-run landscape scrolling and keyboard activation
+
+With user 10 at 200% text and landscape rotation, the app's scroll viewport was
+`[63,126][2337,954]` on the 2400x1080 display. Native scrolling brought the master
+password field into view, then the confirmation field and Create vault button.
+At the bottom position, confirmation bounds were `[625,436][1775,605]` and
+Create vault bounds were `[625,647][1775,815]`; both were within the viewport.
+Their heights remain 169px and 168px, respectively, at 420dpi.
+
+Tapping the observed confirmation field produced `focused=true`.
+Android reported `mInputShown=true` and `mIsInputViewShown=true`, with
+`mFullscreenMode=true` and `mExtractViewHidden=false`. This keyboard uses the
+platform's full-screen landscape editor. The app hierarchy alone therefore does
+not prove visibility or masking inside that editor, nor does it prove that the
+whole form remains visible while the keyboard is open. No credentials were typed.
+
+The keyboard was dismissed and original user-10 settings restored: text scale
+1.0, accelerometer rotation 1 and user rotation 0. This verifies first-run
+landscape reachability and keyboard activation, not a complete keyboard or
+landscape walkthrough across all screens.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
