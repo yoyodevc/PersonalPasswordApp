@@ -288,6 +288,25 @@ separate verification profile for subsequent walkthroughs.
 This is not yet persistence/unlock, screenshot-blocking, TalkBack speech,
 full keyboard navigation or a complete walkthrough of other screens.
 
+## Cold restart, wrong-password error and successful retry
+
+The user-10 app was force-stopped and cold-launched. After startup settled,
+the native screen reported `Vault locked`, the persistent Master password label
+and an Unlock button, demonstrating that the created vault survived the process
+restart rather than returning to first-run creation.
+
+An intentionally wrong synthetic password was submitted with native Tab focus
+on Unlock and Enter activation. The app remained locked, showed
+`Unable to unlock vault` and cleared the input back to its placeholder.
+Retrying with the correct synthetic password reopened `Your vault` with
+`0 records · All changes saved`. Unlock's observed bounds were
+`[118,1429][962,1557]` in the error state: 128px / 48.76dp high at 420dpi.
+
+This verifies one persisted-vault restart/unlock path, recoverable error feedback
+and native keyboard button activation. The vault contains no records, so it does
+not prove record-payload persistence, the full Android lifecycle matrix,
+TalkBack announcements or visible keyboard focus styling.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
