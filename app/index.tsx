@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
   darkButtonText: { color: '#99F6E4' },
   primaryButton: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
   primaryButtonText: { color: '#FFFFFF' },
-  pressedButton: { borderColor: '#0F766E', transform: [{ scale: 0.98 }] },
+  pressedButton: { borderColor: '#0F766E' },
   working: { minHeight: 48 },
   error: { color: '#BA2525', textAlign: 'center' },
   darkScreen: { backgroundColor: theme.dark.background },

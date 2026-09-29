@@ -186,3 +186,11 @@ It is 101,970,297 bytes, last written 2026-09-29 02:55:53 UTC, with SHA-256
 `apksigner verify --print-certs` succeeded with the same Android Debug certificate.
 This replaces the earlier APK at that path; no installation or device walkthrough
 was performed. Task 24's native acceptance checks remain open.
+
+## Reduced-motion button feedback
+
+The main vault's press feedback no longer scales buttons. Press feedback retains
+the border-color change without movement, including when reduced motion is
+enabled. TSX syntax parsing passed. This source check does not verify device
+accessibility settings or other motion in the app; the APK above predates this
+change.
