@@ -79,3 +79,8 @@ process exited with status 1. The temporary drive alias was removed afterward.
 No dependency was installed, no source fix was applied, and no successful
 current release APK was verified. The earlier JavaScript export result remains
 valid; native release packaging is an outstanding gate.
+
+A subsequent configuration-only check used `help --no-daemon --offline --quiet`
+through the same temporary drive path. It failed with the same settings `cmd`
+exit status 1. Starting a fresh Gradle process did not resolve the short-path
+configuration failure; the temporary alias was removed again.
