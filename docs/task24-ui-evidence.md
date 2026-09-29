@@ -166,3 +166,12 @@ keyboard-focusable. The focused revocation regression passed, including visible
 focus/blur feedback, explicit confirmation, credential clearing and removal from
 keyboard focus after the credentials are cleared. Native keyboard navigation is
 still unverified, and the inspected release APK predates this change.
+
+## Main vault keyboard-focus feedback
+
+The main vault's shared button now exposes keyboard focus and shows a reserved
+two-pixel outline for primary, secondary and danger actions. Focus colors adapt
+to the light/dark button background. Calculated outline contrast is 10.70:1 for
+light secondary buttons, 9.85:1 for dark secondary buttons and 5.47:1 for primary
+buttons. TSX syntax parsing passed. These checks do not prove Android focus event
+delivery or keyboard navigation; the inspected APK also predates this change.

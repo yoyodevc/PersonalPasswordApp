@@ -387,8 +387,9 @@ function PasswordInput({ label, value, onChangeText }: { label: string; value: s
 
 function Button({ title, onPress, tone = 'secondary' }: { title: string; onPress(): void; tone?: 'primary' | 'secondary' | 'danger' }) {
   const dark = useColorScheme() === 'dark';
+  const [focused, setFocused] = useState(false);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [styles.button, dark && styles.darkButton, tone === 'primary' && styles.primaryButton, pressed && styles.pressedButton]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={title} focusable onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={({ pressed }) => [styles.button, dark && styles.darkButton, tone === 'primary' && styles.primaryButton, pressed && styles.pressedButton, focused && (tone === 'primary' ? styles.focusedPrimaryButton : dark ? styles.darkFocusedButton : styles.focusedButton)]}>
       <Text style={[styles.buttonText, dark && styles.darkButtonText, tone === 'danger' && (dark ? styles.darkError : styles.error), tone === 'primary' && styles.primaryButtonText]}>{title}</Text>
     </Pressable>
   );
@@ -429,7 +430,10 @@ const styles = StyleSheet.create({
   rowButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   section: { color: '#102A43', fontSize: 20, fontWeight: '700' },
   small: { color: '#486581', fontSize: 14, lineHeight: 21 },
-  button: { minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#E8F0F2', borderWidth: 1, borderColor: '#71869A' },
+  button: { minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#E8F0F2', borderWidth: 2, borderColor: '#71869A' },
+  focusedButton: { borderColor: theme.light.text },
+  darkFocusedButton: { borderColor: theme.dark.text },
+  focusedPrimaryButton: { borderColor: theme.onPrimary },
   buttonText: { color: '#115E59', fontSize: 15, fontWeight: '600', textAlign: 'center' },
   darkButton: { backgroundColor: '#263C46', borderColor: '#71869A' },
   darkButtonText: { color: '#99F6E4' },
