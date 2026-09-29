@@ -14,6 +14,7 @@ Recorded 2026-09-29. Task 24 remains incomplete.
 | Vault, account and device screens use the same Android-aware safe-area component as authenticator and sync screens. | Imports now use the existing `react-native-safe-area-context` component. The focused account password-masking/clearing test passed after the change. | Device system-bar insets, rotations and keyboard interactions remain unverified. |
 | Authenticator, device and sync forms use keyboard avoidance and retain taps while the keyboard is open. | Three focused tests passed: delayed enrollment secrets are discarded after locking, device responses are discarded after an account change, and in-flight sync downloads/stale consent are ignored after locking. | Component regressions, not native keyboard positioning or scroll measurements. |
 | Shared theme colors align screen backgrounds, account form text/borders, action buttons, placeholders and progress indicators. | [theme.ts](../src/ui/theme.ts); focused account disabled-state, authenticator setup-expiry and sync MFA-guidance tests passed. Calculated light/dark text contrast meets 4.5:1, and input-border/progress contrast meets 3:1. | Palette calculations and component behavior, not complete native theme or system-bar verification. Earlier contrast figures above describe their listed commits before this shared palette. |
+| Shared authenticator and sync buttons expose a visible border on keyboard focus and clear it on blur, without changing border width. | Focus/blur state handlers in [action-button.tsx](../src/ui/action-button.tsx); the authenticator replacement regression test passed. Calculated focus-border contrast against the normal button background is 5.47:1. | Native keyboard focus movement and visible rendering remain unverified. |
 
 The focused account tests ran before the subsequent indicator, keyboard and
 orientation changes. Their passing result does not verify those later changes.
@@ -24,6 +25,7 @@ orientation changes. Their passing result does not verify those later changes.
 - Walk through light/dark loading, empty and error states across vault, account, authenticator, device and sync screens.
 - Exercise TalkBack without exposing masked secrets in announcements.
 - Verify 48dp targets, 200% system font scaling, narrow screens, landscape, system bar insets and keyboard scrolling.
+- Verify external keyboard navigation and visible focus across all screens.
 - Check form labels and readable input typography on the account, authenticator, device and sync screens.
 - Capture portfolio images only from a separately installed synthetic demo build. Keep release screen protection enabled and verify the actual release artifact.
 
