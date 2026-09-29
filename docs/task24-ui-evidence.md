@@ -376,6 +376,34 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native TalkBack speech diagnostics on the locked vault
+
+On 2026-09-29, the installed production APK with SHA-256
+`99055B386218FA624CF3A70738A76AD89CC3A901B66C5E37114EA8E0022F34CD`
+was checked with the installed TalkBack service in synthetic Android user 10.
+The native accessibility service was bound, and diagnostics were restricted to
+its process, PID 19562. No password or account credential was entered while
+verbose logging was enabled.
+
+Startup initially reported that TTS was not ready. Subsequent runtime messages
+recorded speech requests and successful completion callbacks for
+`Vault locked. Heading`, `Account. Button`, and
+`Editing. Master password. Master password. Edit box`. Native keyboard focus
+movement produced the control requests. The master-password announcement
+contains a repeated label; this is the exact observed output.
+
+`Unlock. Button` was also submitted successfully to the speech engine, but its
+completion callback returned false. The reason was not established. This does
+not prove successful completion of that announcement. The emulator has audio
+disabled, so these diagnostics establish speech-engine requests and reported
+callbacks, not a human listening check, complete gesture navigation, or coverage
+of unlocked records, error states and every account screen.
+
+TalkBack was disabled after the check. Native readback confirmed the original
+user-10 settings: accessibility enabled `0`, enabled services `null`, touch
+exploration `0`, and TalkBack log level `ERROR`. User 0 was not changed. The
+Task 24 accessibility gate remains open.
+
 ## Native typing activity and inactivity verification
 
 On 2026-09-29, production APK SHA-256
