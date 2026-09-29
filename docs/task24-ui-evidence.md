@@ -376,6 +376,26 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native background process-death check
+
+On the protected production APK SHA-256
+`FFAC9BF1BCE8AAF0DC75068B726F5110D7C1CD2FA6B3489341ABD2548A7A588B`, user 10
+opened the existing synthetic saved note. The first keyboard activation/snapshot
+did not establish an open vault before Home. One targeted interaction retry used
+fresh native Unlock bounds and confirmed `Your vault`, the saved status and note.
+
+With the profile setup flag temporarily 1, the launcher hierarchy was confirmed
+before `am kill --user 10 com.yoyodev.personalpasswordapp`. Process 17347 then
+disappeared from Android's process listing. Relaunch created PID 17814 and showed
+`Vault locked`, no note and a cleared master-password input. A normal unlock in
+that new process recovered the existing note, `All changes saved` and its masked
+body. No record was modified. The original profile setup flag was restored to 0
+and read back.
+
+This verifies background process death, locked startup and committed-note
+persistence for this run. It does not verify interruption during a commit, stale
+callbacks across process death, previous-file recovery or the full Task 5 gate.
+
 ## Native saved-note controls at 200% text
 
 Changing user-10 text scale from 1.0 to 2.0 left the vault locked. A normal unlock
