@@ -376,6 +376,27 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native account form at 200% text
+
+At user-10 text scale 2.0, the account form reported the complete separate-password
+and no-vault-recovery notice, persistent email/password labels and a native
+password field with `password=true`. Its controls were within the scroll
+viewport `[0,63][1080,2274]`. Email and password inputs were 169px / 64.38dp high;
+Sign in and Create account were 173px / 65.90dp high, and Back to vault was
+174px / 66.29dp high at 420dpi.
+
+Both authentication actions reported `enabled=false` with empty fields. A native
+Tab event from the password field focused Back to vault, skipping both disabled
+actions. No credential values were entered and no sign-in or signup operation
+was triggered. Original text scale 1.0 was restored in a cleanup block and read
+back successfully.
+
+The first Account tap followed immediately by the font-setting change left the
+app on Vault locked. One retry after the setting settled opened Account. The
+cause of that transition was not established. This verifies the observed form
+geometry, labels, disabled state and keyboard skip; visual clipping, TalkBack
+speech, busy/error states and signed-in account screens remain open.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
