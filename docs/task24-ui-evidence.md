@@ -229,6 +229,24 @@ blocking, protected recents, later lifecycle states or the native accessibility
 walkthrough. Task 24's acceptance boxes remain open. Installation approval is
 now satisfied for this release APK and separate verification profile.
 
+## Native first-run labels and 200% text geometry
+
+On the installed release in Android user 10, UI Automator reported the
+`Create your vault` heading, the no-recovery warning, persistent master/confirm
+password labels and editable password fields with matching accessibility labels.
+Account and Create vault expose `android.widget.Button` with their action labels.
+
+With this profile's `font_scale` changed from 1.0 to 2.0, the app scroll viewport
+was `[63,126][1017,2211]`. Both password fields and the Create vault button
+remained within it. At the reported 420dpi density (2.625px/dp), Account and
+Create vault were 168px / 64dp high; each password input was 169px / 64.38dp high.
+The hierarchy reported the full warning and field labels. Original text scale
+1.0 was restored afterward. No vault or account credentials were entered.
+
+This verifies native labels and first-run target geometry at the tested setting.
+It does not establish TalkBack speech/focus order, absence of visual clipping,
+landscape behavior, keyboard visibility or other screens' 200% layouts.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
