@@ -331,6 +331,31 @@ secure-note mode for measurement; no record was saved. TalkBack is already
 installed in the verification profile, but its walkthrough has not yet run.
 These measured controls do not close the all-screen target/accessibility gate.
 
+## Native secure-note save and record-payload persistence
+
+The secure-note editor exposed persistent Title, Notes, Folder and Tags labels,
+with native input labels `title`, `Note body`, `Folder` and `Tags`. Native Tab
+moved focus from title to note body. Synthetic title `Task24SyntheticNote` and
+body `SyntheticNoteBodyForTask24` were entered and verified in the native form.
+Add secure note created a masked record preview; Save changes was then activated
+and the native Saved state confirmed before force-stopping the app.
+
+After a cold restart and successful unlock, the title remained present and the
+record body initially appeared as `Body: ••••••••`. Reveal produced the exact
+original synthetic body. A later native capture found the preview masked again;
+no manual Hide press was sent because it was already masked. This extends the
+previous empty-vault persistence evidence to a saved record payload and verifies
+the native add/save/reveal flow and subsequent masking. It does not establish
+manual Hide activation, backup recovery,
+multi-screen accessibility or the complete Android lifecycle matrix.
+
+One coordinate-based unlock attempt after dismissing the keyboard did not
+activate Unlock; the input remained focused with the expected 20 masked
+characters. A single retry using observed Tab focus and Enter activation worked.
+The cause of the missed touch was not established; keyboard-time touch behavior
+remains an open walkthrough item. The synthetic note remains in user 10 for
+subsequent tests, with its preview masked. No real account data was used.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
