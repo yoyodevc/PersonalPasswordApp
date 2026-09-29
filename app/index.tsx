@@ -181,7 +181,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} records · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
       <View style={styles.toolbar}>
         <TextInput accessibilityLabel="Search records" placeholder="Search records" placeholderTextColor={dark ? theme.dark.border : theme.light.border} selectionColor={dark ? theme.dark.progress : theme.light.progress} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
-        <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch accessibilityLabel="Show favorite records only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
+        <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch style={styles.switch} accessibilityLabel="Show favorite records only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
       </View>
       <SecurityDashboard snapshot={snapshot} busy={busy} onEdit={(id) => {
         const entry = snapshot.payload.entries.find((candidate) => candidate.id === id);
@@ -222,7 +222,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       ))}
       <View onLayout={(event) => { editorTop.current = event.nativeEvent.layout.y; }} style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>{editingId ? 'Edit' : 'Add'} {form.kind === 'note' ? 'secure note' : 'login'}</Text>
-      {!editingId ? <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Secure note</Text><Switch accessibilityLabel="Create a secure note" value={form.kind === 'note'} onValueChange={(note) => setForm((current) => ({ ...current, kind: note ? 'note' : 'login', username: '', password: '', url: '' }))} /></View> : null}
+      {!editingId ? <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Secure note</Text><Switch style={styles.switch} accessibilityLabel="Create a secure note" value={form.kind === 'note'} onValueChange={(note) => setForm((current) => ({ ...current, kind: note ? 'note' : 'login', username: '', password: '', url: '' }))} /></View> : null}
       {(['title', 'username', 'password', 'url', 'notes'] as const).filter((field) => form.kind !== 'note' || field === 'title' || field === 'notes').map((field) => (
         <View key={field} style={styles.field}>
           <Text style={[styles.label, dark && styles.darkText]}>{field === 'url' ? 'Website' : field[0].toUpperCase() + field.slice(1)}</Text>
@@ -248,7 +248,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           </View> : null}
         </View>
       ))}
-      <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch accessibilityLabel="Favorite record" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
+      <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch style={styles.switch} accessibilityLabel="Favorite record" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
       <Message error={formError} />
       <Text style={[styles.label, dark && styles.darkText]}>Folder (optional)</Text>
       <TextInput accessibilityLabel="Folder" placeholder="Folder (optional)" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={form.folder ?? ''} onChangeText={(folder) => setForm((current) => ({ ...current, folder }))} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
@@ -427,6 +427,7 @@ const styles = StyleSheet.create({
   notes: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top' },
   toolbar: { gap: 8 },
   switchRow: { minHeight: 48, gap: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  switch: { minHeight: 48, minWidth: 48 },
   row: { backgroundColor: '#FFFFFF', borderColor: '#D9E2EC', borderRadius: 12, borderWidth: 1, gap: 16, padding: 20 },
   rowText: { gap: 4 },
   rowTitle: { color: '#102A43', fontSize: 18, fontWeight: '700' },

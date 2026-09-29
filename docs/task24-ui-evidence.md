@@ -307,6 +307,30 @@ and native keyboard button activation. The vault contains no records, so it does
 not prove record-payload persistence, the full Android lifecycle matrix,
 TalkBack announcements or visible keyboard focus styling.
 
+## Corrected native switch target dimensions
+
+The installed main-vault hierarchy exposed favorites-filter and secure-note
+switches at 122x71px (46.48x27.05dp at 420dpi), despite their rows having a 48dp
+minimum height. All three switches now have an explicit 48dp minimum width and
+height on the control itself. TSX parsing and the offline release build passed.
+The same approved user-10 installation was updated without clearing its vault;
+the existing synthetic password successfully reopened that vault.
+
+Native measurements in the updated APK were:
+
+| Control | Bounds | Size at 420dpi |
+| --- | --- | --- |
+| Favorites filter | `[902,895][1028,1021]` | 48x48dp |
+| Create secure note | `[846,2071][972,2197]` | 48x48dp |
+| Favorite record, after scrolling | `[846,1239][972,1365]` | 48x48dp |
+
+The current APK SHA-256 is
+`822ddcd240fb7d2c478c7d43d9a81a67f66329e9ca30ea86db05113dc3a4141a`,
+superseding the earlier release artifact identity. The editor was switched to
+secure-note mode for measurement; no record was saved. TalkBack is already
+installed in the verification profile, but its walkthrough has not yet run.
+These measured controls do not close the all-screen target/accessibility gate.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
