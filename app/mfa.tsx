@@ -119,18 +119,22 @@ export default function MfaScreen() {
         {verified ? <Text style={text}>MFA is verified for this account session.</Text> : null}
         {!factorId && !setup ? <>
           <Text style={text}>Confirm your account password to start setup. This replaces any incomplete, unverified setup.</Text>
+          <Text style={text}>Account password</Text>
           <TextInput accessibilityLabel="Account password for MFA setup" placeholder="Account password" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Set up authenticator" disabled={busy || !password} onPress={enroll} />
         </> : null}
         {setup ? <><Text style={text}>Manually add this setup key to your authenticator app:</Text><Text selectable style={text}>{setup.secret}</Text></> : null}
         {(setup || factorId) && !verified ? <>
+          <Text style={text}>Authenticator code</Text>
           <TextInput accessibilityLabel="Authenticator code" placeholder="Six-digit code" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Verify authenticator code" disabled={busy || code.length !== 6} onPress={verify} />
         </> : null}
         {verified ? <>
           <Button title="Open encrypted sync" onPress={() => router.replace('/sync')} />
           <Text style={text}>To remove or replace your authenticator, confirm your account password and current code again.</Text>
+          <Text style={text}>Account password</Text>
           <TextInput accessibilityLabel="Account password for authenticator changes" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
+          <Text style={text}>Current authenticator code</Text>
           <TextInput accessibilityLabel="Current authenticator code for changes" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Remove authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('remove')} />
           <Button title="Replace authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('replace')} />

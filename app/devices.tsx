@@ -131,7 +131,9 @@ export default function DevicesScreen() {
         {devices ? <View style={styles.section}>
           <Text style={textStyle}>To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.</Text>
           {factors.length > 1 ? factors.map((factor) => <Pressable key={factor.id} disabled={busy} accessibilityRole="button" accessibilityState={{ selected: factor.id === factorId }} style={styles.button} onPress={() => { setFactorId(factor.id); setPassword(''); setCode(''); }}><Text style={styles.buttonText}>{factor.name || 'Account authenticator'}{factor.id === factorId ? ' · Selected' : ''}</Text></Pressable>) : null}
+          <Text style={textStyle}>Account password</Text>
           <TextInput accessibilityLabel="Device action account password" value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} placeholder="Account password" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+          <Text style={textStyle}>Current authenticator code</Text>
           <TextInput accessibilityLabel="Device action authenticator code" value={code} onChangeText={setCode} editable={!busy} secureTextEntry keyboardType="number-pad" autoCorrect={false} maxLength={6} placeholder="Current authenticator code" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
           <Pressable disabled={busy || account.busy || !password || !/^\d{6}$/.test(code) || !factorId} accessibilityRole="button" accessibilityLabel="Sign out other account sessions" style={styles.button} onPress={() => confirmRevoke(null)}><Text style={styles.buttonText}>Sign out other sessions</Text></Pressable>
         </View> : null}

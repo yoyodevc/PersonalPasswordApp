@@ -148,6 +148,7 @@ export default function SyncScreen() {
         {comparison?.remote ? <>
           <Text style={text}>Remote revision {comparison.remote.revision} · {new Date(comparison.remote.updatedUtc).toLocaleString()}</Text>
           {comparison.preview ? <Text style={text}>Inspected remote: {comparison.preview.recordCount} records · {new Date(comparison.preview.updatedUtc).toLocaleString()}</Text> : null}
+          <Text style={text}>Remote vault master password</Text>
           <TextInput accessibilityLabel="Remote vault master password" placeholder="Remote vault master password" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Inspect remote vault locally" disabled={!enabled || busy || !password} onPress={() => { void inspect(); }} />
           <Button title="Use inspected remote vault" disabled={!enabled || busy || !comparison.preview || !password} onPress={() => choose('remote')} />
