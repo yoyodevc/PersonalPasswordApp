@@ -10,6 +10,7 @@ Recorded 2026-09-29. Task 24 remains incomplete.
 | Account progress indicators use the vault's existing light/dark accent colors. | Commit `a1f1353`; calculated contrast against the account screen background is 5.03:1 in light mode and 12.10:1 in dark mode. TypeScript syntax parsing passed. | No device screenshot or native indicator rendering inspected. |
 | The account form uses the vault's keyboard-avoidance pattern. | Commit `c79ff3f`; TypeScript syntax parsing passed. The generated Android activity already specifies `adjustResize`. | Keyboard behavior, screen insets and scrolling have not been exercised on a device. |
 | The source configuration permits device orientation instead of locking portrait. | Commit `502e238`; the installed Expo CLI resolved [app.json](../app.json) with `orientation: default`. Subsequent Android prebuild produced `screenOrientation: unspecified` for `.MainActivity`. | Device rotation and landscape layout remain unverified. |
+| Authenticator and sync actions use a shared button with explicit 48dp minimum height/width, scalable 16sp text, disabled state and pressed feedback. | [action-button.tsx](../src/ui/action-button.tsx); the focused authenticator secret-clearing and sync inspection/explicit-choice tests both passed after adoption. | Source sizing and component behavior, not measured native touch targets or a large-font walkthrough. |
 
 The focused account tests ran before the subsequent indicator, keyboard and
 orientation changes. Their passing result does not verify those later changes.
