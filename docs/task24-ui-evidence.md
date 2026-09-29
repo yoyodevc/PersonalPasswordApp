@@ -204,6 +204,16 @@ enabled. TSX syntax parsing passed. This source check does not verify device
 accessibility settings or other motion in the app; the APK above predates this
 change.
 
+## Current release artifact after label and motion changes
+
+The offline release build at `3b5f720` passed on 2026-09-29, including all source
+changes recorded above. The current `app-release.apk` is 101,970,437 bytes, last
+written 2026-09-29 03:00:02 UTC, with SHA-256
+`1093c93998fd1c4656acae0677c0496bad128aa665dc1cb469add35ace798399`.
+This supersedes the earlier artifact identities at the same output path.
+No installation or native walkthrough was performed. Task 24's device gates
+remain unchecked; installation approval requested under AGENTS.md is pending.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
