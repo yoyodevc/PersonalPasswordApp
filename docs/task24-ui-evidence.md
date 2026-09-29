@@ -9,14 +9,14 @@ Recorded 2026-09-29. Task 24 remains incomplete.
 | Account actions expose disabled and busy states, with a muted disabled color. | Commit `7d0018a`; both tests in [account-screen.test.js](../src/vault/account-screen.test.js) passed. The state test covers empty credentials, populated credentials, a busy sign-in form, and busy signed-in actions. | Component rendering, not TalkBack or device interaction. |
 | Account progress indicators use the vault's existing light/dark accent colors. | Commit `a1f1353`; calculated contrast against the account screen background is 5.03:1 in light mode and 12.10:1 in dark mode. TypeScript syntax parsing passed. | No device screenshot or native indicator rendering inspected. |
 | The account form uses the vault's keyboard-avoidance pattern. | Commit `c79ff3f`; TypeScript syntax parsing passed. The generated Android activity already specifies `adjustResize`. | Keyboard behavior, screen insets and scrolling have not been exercised on a device. |
-| The source configuration permits device orientation instead of locking portrait. | Commit `502e238`; the installed Expo CLI resolved [app.json](../app.json) with `orientation: default`. | The existing generated Android manifest still locks portrait. A regenerated build and landscape walkthrough are required. |
+| The source configuration permits device orientation instead of locking portrait. | Commit `502e238`; the installed Expo CLI resolved [app.json](../app.json) with `orientation: default`. Subsequent Android prebuild produced `screenOrientation: unspecified` for `.MainActivity`. | Device rotation and landscape layout remain unverified. |
 
 The focused account tests ran before the subsequent indicator, keyboard and
 orientation changes. Their passing result does not verify those later changes.
 
 ## Remaining verification
 
-- Rebuild from the current source configuration and inspect the resulting native orientation setting.
+- Install an authorized current build and exercise device rotation and landscape layout.
 - Walk through light/dark loading, empty and error states across vault, account, authenticator, device and sync screens.
 - Exercise TalkBack without exposing masked secrets in announcements.
 - Verify 48dp targets, 200% system font scaling, narrow screens, landscape, system bar insets and keyboard scrolling.
@@ -33,3 +33,17 @@ The design requirements are in [password-app-design.md](password-app-design.md).
 No UI dependency was installed. No screenshot-disable switch was added.
 The current native test APK installation and GitHub push remain pending;
 local commits are not evidence of a published or installed build.
+
+## Android build preparation
+
+Android prebuild completed offline with `--no-install --no-clean` and preserved
+the existing package versions. No tracked source file changed during generation.
+`:app:assembleDebug --offline --quiet` then completed successfully using the
+existing SDK and Gradle cache. A fresh, nonempty artifact was confirmed at
+`android/app/build/outputs/apk/debug/app-debug.apk` by file metadata.
+
+This is a debug build, not release evidence. Debug JavaScript requires the
+development server; no installed runtime or bundled release UI was verified.
+Prebuild also reported that `expo-system-ui` is absent. Android system-theme
+and system-bar behavior must therefore be checked before claiming complete
+light/dark support. No dependency was installed to address that warning.
