@@ -203,6 +203,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           </View>
         )))}
         {renaming ? <View>
+          <Text style={[styles.label, dark && styles.darkText]}>New label name</Text>
           <TextInput accessibilityLabel="New label name" value={labelName} onChangeText={setLabelName} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Apply label rename" onPress={() => editLabel(renaming.kind, renaming.name, labelName)} />
           <Button title="Cancel label rename" onPress={() => setRenaming(null)} />
@@ -249,7 +250,9 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       ))}
       <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch accessibilityLabel="Favorite record" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
       <Message error={formError} />
+      <Text style={[styles.label, dark && styles.darkText]}>Folder (optional)</Text>
       <TextInput accessibilityLabel="Folder" placeholder="Folder (optional)" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={form.folder ?? ''} onChangeText={(folder) => setForm((current) => ({ ...current, folder }))} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
+      <Text style={[styles.label, dark && styles.darkText]}>Tags, separated by commas</Text>
       <TextInput accessibilityLabel="Tags" placeholder="Tags, separated by commas" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={tagsText} onChangeText={setTagsText} style={[styles.input, dark && styles.darkInput]} />
       <Button tone="primary" title={`${editingId ? 'Update' : 'Add'} ${form.kind === 'note' ? 'secure note' : 'login'}`} onPress={submit} />
       {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); setTagsText(''); }} /> : null}

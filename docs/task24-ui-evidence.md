@@ -194,3 +194,11 @@ the border-color change without movement, including when reduced motion is
 enabled. TSX syntax parsing passed. This source check does not verify device
 accessibility settings or other motion in the app; the APK above predates this
 change.
+
+## Persistent vault organization labels
+
+Folder, tags and label-renaming fields now retain visible labels while populated,
+using the existing theme-aware label styles. The existing screen-reader labels
+and field handlers are unchanged. TSX syntax parsing passed; 200% font layout and
+native screen-reader behavior remain open. The inspected APK predates this
+change.
