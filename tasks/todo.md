@@ -319,6 +319,8 @@ Issued-credential verification passed against the real Auth/API endpoints using 
 - [x] Enforce revocation on each sync request through supported server-side session validation; invalidate refresh credentials and clear local session/unlocked state when revocation is detected.
 - [x] Verify: revoked access and refresh credentials fail on the next attempt, another account cannot list/revoke sessions, and offline vault copies are not represented as remotely erased.
 
+Additional real-auth adapter evidence: 35 checks passed through the production device/recent-MFA/snapshot adapters with genuine password/TOTP authentication and no seeded AMR records. Selected/other/current scopes rejected real access and refresh credentials; current selection removed both selected and reauthentication sessions, invoked cleanup boundaries, and cleared the SDK session. Separate-account access and owner ciphertext survived. See `docs/task22-real-auth-adapter-evidence.md`. Native SecureStore, React vault state, confirmation screens and concurrent operation serialization were replaced by test bindings and remain outside this run.
+
 ## Phase 8 — evidence and portfolio finish
 
 ### 23. Prove and document the security boundary — S

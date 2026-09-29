@@ -7,7 +7,7 @@ import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 const project = 'https://xszvmjziukcjsjatasst.supabase.co';
-const fixtureKey = process.argv[3] === '--adapter' ? 'task19-live-adapter-20260929' : 'task23-live-encrypted-sync-20260929';
+const fixtureKey = process.argv[3] === '--devices' ? 'task22-live-adapter-20260929' : process.argv[3] === '--adapter' ? 'task19-live-adapter-20260929' : 'task23-live-encrypted-sync-20260929';
 let fixture;
 try { fixture = JSON.parse(readFileSync(process.argv[2], 'utf8')); }
 catch { throw new Error('Unable to load encrypted-sync fixture configuration.'); }
@@ -33,8 +33,9 @@ const aes = {
 };
 const modules = new Map();
 let adapterClient = null;
+const clearedCredentials = new Set();
 function loadVault(name) {
-  if (!['crypto-v2', 'envelope-v2', 'envelope', 'schema', 'snapshot-api'].includes(name)) throw new Error('Unexpected production module.');
+  if (!['crypto-v2', 'envelope-v2', 'envelope', 'schema', 'snapshot-api', 'account-mfa', 'account-devices'].includes(name)) throw new Error('Unexpected production module.');
   if (modules.has(name)) return modules.get(name);
   const filename = fileURLToPath(new URL(`../src/vault/${name}.ts`, import.meta.url));
   const compiled = ts.transpileModule(readFileSync(filename, 'utf8'), {
@@ -43,7 +44,11 @@ function loadVault(name) {
   const exports = {};
   modules.set(name, exports);
   const dependency = (specifier) => {
-    if (specifier === './account-client') return { get accountClient() { return adapterClient; } };
+    if (specifier === './account-client') return {
+      get accountClient() { return adapterClient; },
+      clearAccountCredentials: async () => { clearedCredentials.add(adapterClient); },
+      withAccountOperation: async (operation) => operation(),
+    };
     if (specifier === 'expo-crypto') return aes;
     if (specifier === '../../modules/password-crypto/src/PasswordCryptoModule') return {
       deriveArgon2id: async (message, nonce, passes, memory, parallelism) => new Uint8Array(argon2Sync('argon2id', { message, nonce, passes, memory, parallelism, tagLength: 32 })),
@@ -189,9 +194,95 @@ async function verifyAppAdapter() {
   const evidence = { result: 'PASS', recordedAt: new Date().toISOString(), fixture: fixtureKey, runtime: process.version, boundary: 'Production snapshot-api and envelope modules; account client supplied by isolated real SDK sessions; Node native-crypto adapters', checks };
   writeFileSync(new URL('../docs/task19-live-adapter-capture.json', import.meta.url), JSON.stringify(evidence, null, 2) + '\n', { flag: 'wx' });
 }
+async function verifyDeviceAdapter() {
+  const devices = loadVault('account-devices');
+  const snapshots = loadVault('snapshot-api');
+  const use = async (actor, operation) => {
+    adapterClient = actor;
+    try { return await operation(); }
+    finally { adapterClient = null; }
+  };
+  const signal = () => AbortSignal.timeout(15000);
+  const list = (actor, owner) => use(actor, () => devices.listDeviceSessions(owner.id, signal(), () => {}));
+  const read = (actor) => use(actor, () => snapshots.readRemoteSnapshot(signal()));
+  const denied = async (operation, errorType, label) => {
+    let caught;
+    try { await operation(); } catch (error) { caught = error; }
+    check(caught instanceof errorType, label);
+  };
+  const freshCode = async (factor) => {
+    let code = totp(factor.totp.secret);
+    if (lastCodes.get(factor.id) === code) {
+      await new Promise((resolve) => setTimeout(resolve, 30000 - Date.now() % 30000 + 100));
+      code = totp(factor.totp.secret);
+    }
+    lastCodes.set(factor.id, code);
+    return code;
+  };
+  const owner = fixture.users[0]; const other = fixture.users[1];
+  await signIn(first, owner);
+  const factor = await enroll(first, 'Task22 real owner');
+  await verify(first, factor);
+  await signIn(second, owner);
+  await verify(second, factor);
+  await signIn(foreign, other);
+  const foreignFactor = await enroll(foreign, 'Task22 real foreign');
+  await verify(foreign, foreignFactor);
+  check(await use(first, () => snapshots.writeRemoteSnapshot(0, created.encrypted, signal())) === 1, 'Production adapter stores genuine owner ciphertext before device revocation');
+  const ownerDevices = await list(first, owner);
+  const secondDevices = await list(second, owner);
+  const target = secondDevices.find((device) => device.current);
+  check(ownerDevices.length === 2 && target && ownerDevices.some((device) => device.id === target.id && !device.current), 'Production device adapter lists both owner sessions with distinct current markers');
+  const otherDevices = await list(foreign, other);
+  check(otherDevices.length === 1 && otherDevices[0].current && !ownerDevices.some((device) => device.id === otherDevices[0].id), 'Separate real AAL2 account lists only its own device');
+  let currentCallback = false;
+  const revoke = async (selection) => use(first, () => devices.revokeDeviceSessions(owner.id, owner.email, owner.password, awaitableCode, factor.id, selection, signal(), () => {}, () => { currentCallback = true; created.key.fill(0); }));
+  let awaitableCode = await freshCode(factor);
+  const selected = await revoke({ ...target, current: false });
+  check(selected.count === 1 && !selected.current && !currentCallback && !clearedCredentials.has(first), 'Real recent password and TOTP authentication permit selected-device revocation without clearing current credentials');
+  await denied(() => read(second), snapshots.SnapshotSessionRevokedError, 'Selected-device revocation denies the next production snapshot download');
+  await denied(() => use(second, () => snapshots.writeRemoteSnapshot(1, created.encrypted, signal())), snapshots.SnapshotSessionRevokedError, 'Selected-device revocation denies the next production snapshot upload');
+  const refreshSelected = await second.auth.refreshSession();
+  check(!!refreshSelected.error && refreshSelected.error.status === 400, 'Selected-device revocation rejects the real refresh credential');
+  const copySession = async () => {
+    const session = await first.auth.getSession();
+    check(!session.error && !!session.data.session, 'Current owner session can be retained for a next-access check');
+    const actor = client();
+    const copied = await actor.auth.setSession({ access_token: session.data.session.access_token, refresh_token: session.data.session.refresh_token });
+    check(!copied.error && copied.data.user?.id === owner.id && copied.data.user.app_metadata?.fixture === fixtureKey, 'Retained access and refresh credentials identify the isolated owner');
+    owned.add(actor);
+    return actor;
+  };
+  const previous = await copySession();
+  awaitableCode = await freshCode(factor);
+  const others = await revoke(null);
+  check(others.count >= 2 && !others.current && !currentCallback, 'Production device adapter revokes other owner sessions after genuine reauthentication');
+  const onlyCurrent = await list(first, owner);
+  check(onlyCurrent.length === 1 && onlyCurrent[0].current, 'Other-device revocation retains only the fresh current owner session');
+  await denied(() => read(previous), snapshots.SnapshotSessionRevokedError, 'Other-device revocation denies retained real access credentials');
+  const refreshOthers = await previous.auth.refreshSession();
+  check(!!refreshOthers.error && refreshOthers.error.status === 400, 'Other-device revocation rejects retained real refresh credentials');
+  const beforeCurrent = await copySession();
+  awaitableCode = await freshCode(factor);
+  const current = await revoke(onlyCurrent[0]);
+  check(current.count === 2 && current.current && currentCallback, 'Current-device selection revokes both its selected session and the fresh reauthentication session');
+  const local = await first.auth.getSession();
+  check(!local.error && local.data.session === null && clearedCredentials.has(first), 'Confirmed current revocation clears SDK session and invokes the credential-clear boundary');
+  await denied(() => read(beforeCurrent), snapshots.SnapshotSessionRevokedError, 'Current-device revocation denies the selected real access credential');
+  const refreshCurrent = await beforeCurrent.auth.refreshSession();
+  check(!!refreshCurrent.error && refreshCurrent.error.status === 400, 'Current-device revocation rejects the selected real refresh credential');
+  check((await list(foreign, other)).length === 1 && await read(foreign) === null, 'All owner revocation scopes preserve the separate-account session and isolation');
+  await signIn(first, owner);
+  await verify(first, factor);
+  const preserved = await read(first);
+  check(preserved?.revision === 1 && Buffer.from(preserved.envelope).equals(Buffer.from(created.encrypted)), 'Reauthentication after all-device revocation recovers unchanged owner ciphertext');
+  writeFileSync(new URL('../docs/task22-real-auth-adapter-capture.json', import.meta.url), JSON.stringify({ result: 'PASS', recordedAt: new Date().toISOString(), fixture: fixtureKey, runtime: process.version, boundary: 'Production device, recent-MFA and snapshot adapters; isolated SDK clients; queue and credential-store boundaries supplied by test bindings', checks }, null, 2) + '\n', { flag: 'wx' });
+}
 try {
   created = await createVaultV2(payload, password, { iterations: 2, memoryKiB: 19456, parallelism: 1 });
-  if (process.argv[3] === '--adapter') {
+  if (process.argv[3] === '--devices') {
+    await verifyDeviceAdapter();
+  } else if (process.argv[3] === '--adapter') {
     await verifyAppAdapter();
   } else {
   await signIn(first, fixture.users[0]);
