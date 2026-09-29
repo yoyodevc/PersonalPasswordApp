@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
 import { useAccount } from '../src/vault/account-context';
 
 export default function AccountScreen() {
@@ -16,6 +16,7 @@ export default function AccountScreen() {
     void (create ? signUp(email, accountPassword) : signIn(email, accountPassword));
   };
   return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}>
+    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[textStyle, styles.heading]}>Account</Text>
       <Text style={textStyle}>Your account password is separate from your vault master password. Account sign-in cannot unlock or recover your vault.</Text>
@@ -35,10 +36,12 @@ export default function AccountScreen() {
       {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Updating account" /> : null}
       <Pressable accessibilityRole="button" style={styles.button} onPress={() => router.replace('/')}><Text style={styles.buttonText}>Back to vault</Text></Pressable>
     </ScrollView>
+    </KeyboardAvoidingView>
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
+  keyboard: { flex: 1 },
   screen: { flex: 1, backgroundColor: '#F2F6F8' },
   darkScreen: { backgroundColor: '#101820' },
   content: { padding: 24, gap: 16 },
