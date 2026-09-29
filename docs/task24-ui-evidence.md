@@ -376,6 +376,19 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native keyboard Edit and Cancel completion
+
+On the installed protected production APK identified below, the synthetic vault
+was unlocked normally. Seven native Tab events reached Edit, whose focus and
+label were confirmed before Enter. Three more Tab events then reached Cancel
+edit, again confirmed before Enter. The resulting native hierarchy showed
+`Add login`, no Cancel edit action and no Vault locked screen.
+
+No record text was changed, and no update, delete or global save action was
+activated. This completes the previously interrupted keyboard Edit/Cancel
+interaction. It does not establish logical focus order, visible focus-ring
+pixels, same-field typing activity or TalkBack behavior; those remain open.
+
 ## Timed native keyboard-focus idle verification
 
 The installed production APK SHA-256
