@@ -376,6 +376,21 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native Home lifecycle check
+
+On the release APK identified below, user 10 opened the existing synthetic vault
+and displayed its saved note. Home initially left the app foregrounded: the
+profile's `user_setup_complete` flag was 0. Temporarily setting that flag to 1
+enabled Home. After a transient null hierarchy, a fresh observation confirmed
+`com.google.android.apps.nexuslauncher` in both the resumed activity and hierarchy.
+The password app process remained PID 15562. Returning to that same process
+showed `Vault locked`, with the synthetic note absent from the hierarchy.
+
+The original user-10 setup flag was restored to 0 and read back. This establishes
+the observed Home/background return lock for this emulator run. Rotation,
+multi-window, screen lock, stale callbacks and lock-during-save remain open; the
+full Task 5 Android lifecycle gate is not complete.
+
 ## Native account action label correction
 
 The previous installed release exposed Create account as `busy` without its action
