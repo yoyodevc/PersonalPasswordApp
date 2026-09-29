@@ -1,0 +1,187 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { argon2Sync, createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+import ts from 'typescript';
+
+const require = createRequire(import.meta.url);
+const project = 'https://xszvmjziukcjsjatasst.supabase.co';
+const fixtureKey = 'task23-live-encrypted-sync-20260929';
+let fixture;
+try { fixture = JSON.parse(readFileSync(process.argv[2], 'utf8')); }
+catch { throw new Error('Unable to load encrypted-sync fixture configuration.'); }
+if (fixture.url !== project || fixture.fixture !== fixtureKey || fixture.users?.length !== 2 || !fixture.vaultId) throw new Error('Unexpected encrypted-sync fixture configuration.');
+
+const aes = {
+  getRandomBytesAsync: async (length) => new Uint8Array(randomBytes(length)),
+  AESEncryptionKey: { import: async (bytes) => Buffer.from(bytes) },
+  AESSealedData: { fromParts: (nonce, ciphertext, tag) => ({ nonce, ciphertext, tag }) },
+  aesEncryptAsync: async (plaintext, key, options) => {
+    const cipher = createCipheriv('aes-256-gcm', key, options.nonce.bytes);
+    cipher.setAAD(options.additionalData);
+    const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return { ciphertext: async () => new Uint8Array(ciphertext), tag: async () => new Uint8Array(tag) };
+  },
+  aesDecryptAsync: async (sealed, key, options) => {
+    const cipher = createDecipheriv('aes-256-gcm', key, sealed.nonce);
+    cipher.setAAD(options.additionalData);
+    cipher.setAuthTag(sealed.tag);
+    return new Uint8Array(Buffer.concat([cipher.update(sealed.ciphertext), cipher.final()]));
+  },
+};
+const modules = new Map();
+function loadVault(name) {
+  if (!['crypto-v2', 'envelope-v2', 'envelope', 'schema'].includes(name)) throw new Error('Unexpected production module.');
+  if (modules.has(name)) return modules.get(name);
+  const filename = fileURLToPath(new URL(`../src/vault/${name}.ts`, import.meta.url));
+  const compiled = ts.transpileModule(readFileSync(filename, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  }).outputText;
+  const exports = {};
+  modules.set(name, exports);
+  const dependency = (specifier) => {
+    if (specifier === 'expo-crypto') return aes;
+    if (specifier === '../../modules/password-crypto/src/PasswordCryptoModule') return {
+      deriveArgon2id: async (message, nonce, passes, memory, parallelism) => new Uint8Array(argon2Sync('argon2id', { message, nonce, passes, memory, parallelism, tagLength: 32 })),
+    };
+    if (specifier.startsWith('./')) return loadVault(specifier.slice(2));
+    return require(specifier);
+  };
+  new Function('require', 'exports', compiled)(dependency, exports);
+  return exports;
+}
+const { createVaultV2, openVaultV2, saveVaultV2 } = loadVault('crypto-v2');
+const checks = [];
+let failedCheck = null;
+function check(condition, label) {
+  if (!condition) { failedCheck = label; throw new Error('Verification failed.'); }
+  checks.push(label);
+}
+function totp(secret) {
+  let value = 0; let bits = 0; const bytes = [];
+  for (const character of secret.toUpperCase().replace(/=+$/, '')) {
+    const digit = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(character);
+    if (digit < 0) throw new Error('Invalid fixture authenticator secret.');
+    value = (value << 5) | digit; bits += 5;
+    if (bits >= 8) { bits -= 8; bytes.push((value >>> bits) & 255); }
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const hash = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+  return String((hash.readUInt32BE(hash[hash.length - 1] & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
+}
+let capturedRequest = null;
+let captureNext = false;
+function client() {
+  return createClient(project, fixture.publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: async (input, init) => {
+      const response = await fetch(input, { ...init, signal: AbortSignal.timeout(15000) });
+      if (captureNext && String(input) === `${project}/rest/v1/rpc/commit_vault_snapshot`) {
+        captureNext = false;
+        capturedRequest = { method: init.method, path: '/rest/v1/rpc/commit_vault_snapshot', body: JSON.parse(init.body), responseStatus: response.status };
+      }
+      return response;
+    } },
+  });
+}
+const first = client(); const second = client(); const foreign = client();
+const owned = new Set();
+const enrolled = [];
+const lastCodes = new Map();
+async function signIn(actor, user) {
+  const result = await actor.auth.signInWithPassword({ email: user.email, password: user.password });
+  check(!result.error && result.data.user?.id === user.id && result.data.user?.app_metadata?.fixture === fixtureKey, 'Real password authentication confirms an isolated fixture owner');
+  owned.add(actor);
+}
+async function enroll(actor, name) {
+  const result = await actor.auth.mfa.enroll({ factorType: 'totp', friendlyName: name });
+  check(!result.error && result.data?.type === 'totp', 'Supported API enrolls the isolated authenticator');
+  enrolled.push({ actor, id: result.data.id });
+  return result.data;
+}
+async function verify(actor, factor) {
+  let code = totp(factor.totp.secret);
+  if (lastCodes.get(factor.id) === code) {
+    await new Promise((resolve) => setTimeout(resolve, 30000 - Date.now() % 30000 + 100));
+    code = totp(factor.totp.secret);
+  }
+  lastCodes.set(factor.id, code);
+  const result = await actor.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+  check(!result.error, 'Real authenticator verification succeeds');
+  const assurance = await actor.auth.mfa.getAuthenticatorAssuranceLevel();
+  check(!assurance.error && assurance.data.currentLevel === 'aal2', 'Provider confirms the client session has AAL2');
+}
+const hex = (bytes) => '\\x' + Buffer.from(bytes).toString('hex');
+function bytes(value) {
+  if (typeof value !== 'string' || !/^\\x(?:[0-9a-f]{2})+$/i.test(value)) throw new Error('Unexpected ciphertext response.');
+  return new Uint8Array(Buffer.from(value.slice(2), 'hex'));
+}
+const commit = (actor, envelope, revision) => actor.rpc('commit_vault_snapshot', { p_vault_id: fixture.vaultId, p_expected_revision: revision, p_envelope: hex(envelope) });
+async function read(actor) {
+  const result = await actor.from('vault_snapshots').select('owner_id,vault_id,revision,envelope,updated_at').eq('vault_id', fixture.vaultId);
+  check(!result.error && result.data?.length === 1, 'Authenticated owner reads exactly one server snapshot');
+  return result.data[0];
+}
+const password = randomBytes(32).toString('hex');
+const now = new Date().toISOString();
+const entry = {
+  id: randomUUID(), kind: 'login', title: 'Task23TitleSentinel', username: 'Task23UsernameSentinel', password: 'Task23CredentialSentinel',
+  url: 'https://task23.example.invalid', notes: 'Task23NotesSentinel', folder: 'Task23FolderSentinel', tags: ['Task23TagSentinel'], favorite: false, createdUtc: now, updatedUtc: now,
+};
+const payload = { schemaVersion: 1, vaultId: fixture.vaultId, createdUtc: now, updatedUtc: now, settings: { idleLockMinutes: 5 }, entries: [entry] };
+let created; let opened;
+try {
+  created = await createVaultV2(payload, password, { iterations: 2, memoryKiB: 19456, parallelism: 1 });
+  await signIn(first, fixture.users[0]);
+  const factor = await enroll(first, 'Task23 owner fixture');
+  await verify(first, factor);
+  await signIn(second, fixture.users[0]);
+  await verify(second, factor);
+  await signIn(foreign, fixture.users[1]);
+  const foreignFactor = await enroll(foreign, 'Task23 foreign fixture');
+  await verify(foreign, foreignFactor);
+  captureNext = true;
+  const upload = await commit(first, created.encrypted, 0);
+  check(!upload.error && upload.data === 1, 'First authenticated client commits a real encrypted credential at revision one');
+  const original = await read(second);
+  check(original.owner_id === fixture.users[0].id && original.revision === 1 && original.envelope === hex(created.encrypted), 'Second client receives exactly the committed owner ciphertext');
+  opened = await openVaultV2(bytes(original.envelope), password);
+  check(JSON.stringify(opened.payload) === JSON.stringify(payload), 'Second client authenticates and decrypts the original synthetic credential');
+  const updated = { ...opened.payload, entries: [{ ...entry, password: 'Task23UpdatedCredentialSentinel' }] };
+  const secondBytes = await saveVaultV2(updated, opened.key, bytes(original.envelope));
+  const update = await commit(second, secondBytes, 1);
+  check(!update.error && update.data === 2, 'Second client commits an authenticated encrypted update at revision two');
+  const stalePayload = { ...payload, entries: [{ ...entry, notes: 'Task23UnsavedLocalSentinel' }] };
+  const staleBytes = await saveVaultV2(stalePayload, created.key, created.encrypted);
+  const staleCopy = staleBytes.slice();
+  const conflict = await commit(first, staleBytes, 1);
+  check(conflict.error?.code === 'PT409', 'Stale first-client revision is rejected with a conflict');
+  check(Buffer.from(staleBytes).equals(Buffer.from(staleCopy)), 'Rejected upload preserves the first client encrypted candidate');
+  const final = await read(first);
+  check(final.revision === 2 && final.envelope === hex(secondBytes), 'Conflict preserves the winning remote ciphertext and revision');
+  const reopened = await openVaultV2(bytes(final.envelope), password);
+  try { check(JSON.stringify(reopened.payload) === JSON.stringify(updated), 'First client authenticates and decrypts the winning remote update'); }
+  finally { reopened.key.fill(0); }
+  const hidden = await foreign.from('vault_snapshots').select('owner_id,envelope').eq('vault_id', fixture.vaultId);
+  check(!hidden.error && hidden.data?.length === 0, 'Another real AAL2 account cannot read the owner ciphertext');
+  const denied = await commit(foreign, staleBytes, 2);
+  check(denied.error?.code === 'PT409', 'Another account cannot use the owner revision to overwrite its snapshot');
+  const preserved = await read(first);
+  check(preserved.revision === 2 && preserved.envelope === final.envelope, 'Cross-account denial preserves the owner ciphertext');
+  check(capturedRequest?.responseStatus === 200 && capturedRequest.body.p_envelope === original.envelope && Object.keys(capturedRequest.body).sort().join(',') === 'p_envelope,p_expected_revision,p_vault_id', 'Observed sync request contains only ciphertext, vault ID and expected revision');
+  const capture = { result: 'PASS', recordedAt: new Date().toISOString(), fixture: fixtureKey, runtime: process.version, cryptoBoundary: 'Production TypeScript envelope functions; Node Argon2id/AES-GCM adapters replace native bridges', request: capturedRequest, initialServerRecord: original, finalServerRecord: final, checks };
+  const serialized = JSON.stringify(capture, null, 2);
+  check(!Object.values(entry).filter((value) => typeof value === 'string' && value.startsWith('Task23')).concat(entry.tags, updated.entries[0].password, stalePayload.entries[0].notes).some((value) => serialized.includes(value)), 'Captured request and server records expose no synthetic credential or label sentinels');
+  writeFileSync(new URL('../docs/task23-ciphertext-capture.json', import.meta.url), JSON.stringify({ ...capture, checks }, null, 2) + '\n', { flag: 'wx' });
+  console.log(JSON.stringify({ result: 'PASS', fixture: fixtureKey, checks }, null, 2));
+} catch {
+  console.log(JSON.stringify({ result: 'FAIL', fixture: fixtureKey, failedCheck: failedCheck ?? 'Request could not be completed', completedChecks: checks.length }));
+  process.exitCode = 1;
+} finally {
+  created?.key.fill(0); opened?.key.fill(0);
+  for (const factor of enrolled) if (owned.has(factor.actor)) await factor.actor.auth.mfa.unenroll({ factorId: factor.id }).catch(() => {});
+  for (const actor of owned) await actor.auth.signOut({ scope: 'global' }).catch(() => {});
+}

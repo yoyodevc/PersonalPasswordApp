@@ -1,0 +1,60 @@
+{
+  "result": "PASS",
+  "recordedAt": "2026-09-29T01:14:03.264Z",
+  "fixture": "task23-live-encrypted-sync-20260929",
+  "runtime": "v24.16.0",
+  "cryptoBoundary": "Production TypeScript envelope functions; Node Argon2id/AES-GCM adapters replace native bridges",
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1/rpc/commit_vault_snapshot",
+    "body": {
+      "p_vault_id": "22090000-0000-4000-8000-000000000021",
+      "p_expected_revision": 0,
+      "p_envelope": "\\x5050564c543030320200020102000000004c000001000000df43a8719044a41688a5d568664d9d9b22090000000040008000000000000021b038c6774c1789770721b41830000000659bc80f98770cf30661cf1f49020000e011aa9d3f26993ac514ce21ea84b7e6b658af2f87bf8fa88ba92611b883fffac2eed9515a3424649e0b06936a975f514ccce663f759dfe0d242f98ceaffc54e7c40fccd857d9b84659a7ef6eceef6c5c0f34a0e685b7d0c555cd90b18750536ea0b0b3678449e33fa5d53e2af9f0c3dbf466047d8bb6062cbf1bb72e2da36e542a822ade7388e42d2dc8d1b18435d2336aa1f330f9638d462ffc57a256955f33124eacdc4ab9a9e3217c86c9e80a0b1bc76b69e623e86279f53ed4d373894e544f317328a80e4a2b67c1ffbf7955359f9451e49c17d0eeac49edc6dfdbe41a852f0ecc49d3076b67230ceff2611aed1faedfad9578d389e62e59589c16f33973cee0490b24f2b5fd2e301c19be3bfc78fd7144d929b1116b5ffcb2278cd437d3d0e76417079519f89823a006cd1dfef8f15bd9fb9e1abe04ad15466c9337bb54b25c40c5a1715aea0d3dd3dad8a9328b6f34c508f06d2c569165df503f471684e84b2e6c8723e5bd4c354ceaaae9e8d3a1daab1d3b55b3d91701b3b2f5c6371e26df41179545d5e9c42f205f27fadf8c06c415e5d23f0b0dfad28e3b431c475eaec55429b9fafa605388585e41aab1a5e3a0556adc193980a308b2595e26399b92927292eaf325cf807046bbdded4442e699a28ec661ed61f44cc3df70a15248d2fbbf1c1701afec7824a2bbcc34213ff4bcee945f11d423363be5cca2959a41197511ee25b2e8bae5c8d2900cb43ba0bad8ff3cde2928710834f734c3e7f8590c4594958295dead082e95badc0c89687bf144d72e60122664189318fb85f8c9c1833025a467df8239c6ee9a35b31e89d44f8bcf73ad8f938c5b9cd886b4d606a231c00090520a1a0f261c03399b79a85a1f720510a42f58a37f1106ed66f28d293ca43c0c67b7ef8"
+    },
+    "responseStatus": 200
+  },
+  "initialServerRecord": {
+    "owner_id": "22090000-0000-4000-8000-000000000001",
+    "vault_id": "22090000-0000-4000-8000-000000000021",
+    "revision": 1,
+    "envelope": "\\x5050564c543030320200020102000000004c000001000000df43a8719044a41688a5d568664d9d9b22090000000040008000000000000021b038c6774c1789770721b41830000000659bc80f98770cf30661cf1f49020000e011aa9d3f26993ac514ce21ea84b7e6b658af2f87bf8fa88ba92611b883fffac2eed9515a3424649e0b06936a975f514ccce663f759dfe0d242f98ceaffc54e7c40fccd857d9b84659a7ef6eceef6c5c0f34a0e685b7d0c555cd90b18750536ea0b0b3678449e33fa5d53e2af9f0c3dbf466047d8bb6062cbf1bb72e2da36e542a822ade7388e42d2dc8d1b18435d2336aa1f330f9638d462ffc57a256955f33124eacdc4ab9a9e3217c86c9e80a0b1bc76b69e623e86279f53ed4d373894e544f317328a80e4a2b67c1ffbf7955359f9451e49c17d0eeac49edc6dfdbe41a852f0ecc49d3076b67230ceff2611aed1faedfad9578d389e62e59589c16f33973cee0490b24f2b5fd2e301c19be3bfc78fd7144d929b1116b5ffcb2278cd437d3d0e76417079519f89823a006cd1dfef8f15bd9fb9e1abe04ad15466c9337bb54b25c40c5a1715aea0d3dd3dad8a9328b6f34c508f06d2c569165df503f471684e84b2e6c8723e5bd4c354ceaaae9e8d3a1daab1d3b55b3d91701b3b2f5c6371e26df41179545d5e9c42f205f27fadf8c06c415e5d23f0b0dfad28e3b431c475eaec55429b9fafa605388585e41aab1a5e3a0556adc193980a308b2595e26399b92927292eaf325cf807046bbdded4442e699a28ec661ed61f44cc3df70a15248d2fbbf1c1701afec7824a2bbcc34213ff4bcee945f11d423363be5cca2959a41197511ee25b2e8bae5c8d2900cb43ba0bad8ff3cde2928710834f734c3e7f8590c4594958295dead082e95badc0c89687bf144d72e60122664189318fb85f8c9c1833025a467df8239c6ee9a35b31e89d44f8bcf73ad8f938c5b9cd886b4d606a231c00090520a1a0f261c03399b79a85a1f720510a42f58a37f1106ed66f28d293ca43c0c67b7ef8",
+    "updated_at": "2026-09-29T01:14:06.285763+00:00"
+  },
+  "finalServerRecord": {
+    "owner_id": "22090000-0000-4000-8000-000000000001",
+    "vault_id": "22090000-0000-4000-8000-000000000021",
+    "revision": 2,
+    "envelope": "\\x5050564c543030320200020102000000004c000001000000df43a8719044a41688a5d568664d9d9b22090000000040008000000000000021b038c6774c1789770721b41830000000aa585c49d74d0b1d7b2d147750020000e011aa9d3f26993ac514ce21ea84b7e6b658af2f87bf8fa88ba92611b883fffac2eed9515a3424649e0b06936a975f518194cd414404d865802fe4884ff67cedcd41bc47c5aaf0a3c11eff84a6ffeb37a816c1d03a0f2eb06c937a32195f4184f38aa90f27b5030436c937ca95b3a1bf3fb45a5e8183633b0e86f49b54188ac4bf0fae120a7a7504df762c6d074029fee45af52c201532bb1abdb0918d135a175bcbf13d75e346cd458f19d9828c6695424b3bc98a59080ceb9d99ce2e1a8fd5a27af4e91051b180272d5f3d07841ad540211c5c687349eb87d3336079f99d43eb8d91c434da672da9816785f0a866992c6b71df0862be9e46882136f6b58ee199f271197a885ddb62188d99ab02abdf5819d64c399ef3c94b0691a7bfacc1a46e1f47b3d4b78291c4f17962eea1c461f1050aef2090026279910853f4f6f1ceae728e3d17132e7d12f84c64fd146832832c72e291aaae0f820cc77d3dc67989cef0596852433fb18bb02fca8026bf5f530a0ae66f57817ca2fac2b8a5de7ed6dc0cba54049207688d7c5954ed7cf81badf0091d59e2e715caea30c4b239dcac0f5e6d345134fa531d5dd8d3d35b8c2647f6d4000c43e479cd140b95f97872c3d1117e502ee3d9ee10443f85fc09c17117ca932b453994c10bdd168775a5efcfda1bf3264604ba6012d4bba81ae2546af6121902fa4f7d1991eb578d3575426483dba87a510eb191bc93ddeb6f4e972aa48c0d2246aac927b8358a0feab7609656a8eca868b957d854373e441d7e869865b3fc2cceda2ed831c8e9402a6f072441fe04e4a7620f281c43ca2816da8ecac3896ef72fca545f110906c034f0ed4372e0b80f9d23de40a212ddd2c09989292524b20c03b5dfd49b0f0366feeded3cee565bb0b0f5b297010e0f85b85da273",
+    "updated_at": "2026-09-29T01:14:06.715455+00:00"
+  },
+  "checks": [
+    "Real password authentication confirms an isolated fixture owner",
+    "Supported API enrolls the isolated authenticator",
+    "Real authenticator verification succeeds",
+    "Provider confirms the client session has AAL2",
+    "Real password authentication confirms an isolated fixture owner",
+    "Real authenticator verification succeeds",
+    "Provider confirms the client session has AAL2",
+    "Real password authentication confirms an isolated fixture owner",
+    "Supported API enrolls the isolated authenticator",
+    "Real authenticator verification succeeds",
+    "Provider confirms the client session has AAL2",
+    "First authenticated client commits a real encrypted credential at revision one",
+    "Authenticated owner reads exactly one server snapshot",
+    "Second client receives exactly the committed owner ciphertext",
+    "Second client authenticates and decrypts the original synthetic credential",
+    "Second client commits an authenticated encrypted update at revision two",
+    "Stale first-client revision is rejected with a conflict",
+    "Rejected upload preserves the first client encrypted candidate",
+    "Authenticated owner reads exactly one server snapshot",
+    "Conflict preserves the winning remote ciphertext and revision",
+    "First client authenticates and decrypts the winning remote update",
+    "Another real AAL2 account cannot read the owner ciphertext",
+    "Another account cannot use the owner revision to overwrite its snapshot",
+    "Authenticated owner reads exactly one server snapshot",
+    "Cross-account denial preserves the owner ciphertext",
+    "Observed sync request contains only ciphertext, vault ID and expected revision",
+    "Captured request and server records expose no synthetic credential or label sentinels"
+  ]
+}

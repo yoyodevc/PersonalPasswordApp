@@ -324,12 +324,14 @@ Issued-credential verification passed against the real Auth/API endpoints using 
 Dependencies: 16, 19, 22. Likely files: threat model, architecture diagram, synthetic evidence artifact.
 
 - [x] Diagram master password → Argon2id → wrapping key → vault key → encrypted snapshot; distinguish client trust, server metadata, MFA, and vault unlock.
-- [ ] Capture a synthetic sync request and server record; reference passing crypto, isolation, lifecycle, conflict, and revocation evidence. No real secrets in screenshots or fixtures.
+- [x] Capture a synthetic sync request and server record; reference passing crypto, isolation, lifecycle, conflict, and revocation evidence. No real secrets in screenshots or fixtures.
 - [ ] Verify: every portfolio claim has linked evidence; document compromised-client, weak-password, backup, rollback, recovery, and offline-copy limitations. No audit claim.
 
 Progress: `docs/security-boundary.md` diagrams the implemented v2 cryptographic chain and separates account/MFA authorization, local unlock, public metadata and ciphertext storage. It links implementation and existing evidence, documents the required limitations without an audit claim, and leaves real-vault capture, native two-client and broader execution-evidence gates open.
 
-Additional crypto evidence: one focused production-envelope test passed with real Node Argon2id, real AES-GCM, and secure random bytes. Independent encryption produced different keys/envelopes; correct-password reopening reproduced the payload/key; wrong passwords and payload-tag mutation were rejected. See `docs/task23-real-crypto-evidence.md`. Native bridge interoperability and live encrypted-vault capture remain unverified.
+Additional crypto evidence: one focused production-envelope test passed with real Node Argon2id, real AES-GCM, and secure random bytes. Independent encryption produced different keys/envelopes; correct-password reopening reproduced the payload/key; wrong passwords and payload-tag mutation were rejected. See `docs/task23-real-crypto-evidence.md`. Native bridge interoperability remains unverified.
+
+Live encrypted-vault evidence: 27 assertions passed using two independently authenticated owner SDK clients and a separate real AAL2 account. Production envelope functions with real Node Argon2id/AES-GCM uploaded, downloaded and decrypted a synthetic credential/update; stale revision and cross-account writes preserved the winning ciphertext. The actual RPC body and server records are in `docs/task23-ciphertext-capture.json`, with execution scope and linked evidence in `docs/task23-live-sync-evidence.md`. Independent SQL matched the revision-2 ciphertext fingerprint; supported cleanup left no active fixture factors/sessions/refresh credentials. The actual Android app walkthrough and complete portfolio-claim audit remain open.
 
 ### 24. Polish React Native UI and accessibility — M
 
