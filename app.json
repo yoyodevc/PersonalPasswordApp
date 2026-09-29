@@ -3,7 +3,7 @@
     "name": "Personal Password",
     "slug": "personal-password-app",
     "version": "1.1.1",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/personal-password-icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
