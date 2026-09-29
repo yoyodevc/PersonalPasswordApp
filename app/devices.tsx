@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   text: { color: '#203747', fontSize: 16 },
   darkText: { color: '#E6EEF4' },
   heading: { fontSize: 28, fontWeight: '700' },
-  input: { minHeight: 52, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#526777', color: '#203747' },
+  input: { minHeight: 52, fontSize: 16, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#526777', color: '#203747' },
   darkInput: { color: '#E6EEF4', backgroundColor: '#162B3A' },
   button: { minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: '#0F766E', borderRadius: 10 },
   buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },

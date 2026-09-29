@@ -171,6 +171,6 @@ const styles = StyleSheet.create({
   text: { color: '#173342', fontSize: 16 },
   darkText: { color: '#E4EDF2' },
   heading: { fontSize: 26, fontWeight: '700' },
-  input: { minHeight: 52, borderWidth: 1, borderColor: '#526777', borderRadius: 8, padding: 12, color: '#173342' },
+  input: { minHeight: 52, fontSize: 16, borderWidth: 1, borderColor: '#526777', borderRadius: 8, padding: 12, color: '#173342' },
   darkInput: { color: '#E4EDF2', borderColor: '#B8C7D3' },
 });
