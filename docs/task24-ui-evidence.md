@@ -376,6 +376,22 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native unlocked-vault rotation check
+
+User 10 opened the synthetic saved vault in portrait on the release APK identified
+below. Forced landscape produced a 2400x1080 hierarchy while the same password
+app process remained PID 15562. `Your vault` remained visible; Account and Sync
+encrypted vault were within the record/editor viewport `[0,63][2400,1017]`.
+The note was below the captured landscape region, so its landscape reachability
+was not established by this snapshot.
+
+After returning to portrait, `Your vault` and the saved synthetic note remained
+visible, with no `Vault locked` screen. Initial cleanup read back automatic
+rotation as 0 despite requesting 1; one targeted restoration then read back the
+original settings: `accelerometer_rotation=1`, `user_rotation=0`. This verifies
+unlocked-state continuity for this portrait/landscape/portrait run, not activity
+recreation, transition concealment pixels or the remaining lifecycle matrix.
+
 ## Native screen-off lifecycle check
 
 In user 10 on the release APK identified below, the existing synthetic vault was
