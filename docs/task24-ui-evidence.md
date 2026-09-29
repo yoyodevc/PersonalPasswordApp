@@ -214,6 +214,21 @@ This supersedes the earlier artifact identities at the same output path.
 No installation or native walkthrough was performed. Task 24's device gates
 remain unchecked; installation approval requested under AGENTS.md is pending.
 
+## Approved emulator installation and runtime window protection
+
+After the user's installation approval, the exact current APK identified above
+was installed successfully on `emulator-5554` in a newly created
+`Task24Verification` profile (Android user 10). No app data from user 0 was opened.
+The app's resolved launcher is `com.yoyodev.personalpasswordapp/.MainActivity`.
+`am start --user 10 -W` reported `Status: ok`, a cold launch and completion.
+
+The active app window belongs to user 10 and reports the Android `SECURE` flag,
+`adjust=resize`, a visible view and an unobscured window. This verifies runtime
+screen-protection activation for this launch; it does not yet prove screenshot
+blocking, protected recents, later lifecycle states or the native accessibility
+walkthrough. Task 24's acceptance boxes remain open. Installation approval is
+now satisfied for this release APK and separate verification profile.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
