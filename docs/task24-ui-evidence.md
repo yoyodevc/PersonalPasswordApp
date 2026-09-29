@@ -376,6 +376,26 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Timed native keyboard-focus idle verification
+
+The installed production APK SHA-256
+`F211D92E7498D1033DAD6ED8C5E668A4A31AB0098DA21170F3A50AB6CF872390`
+opened the synthetic vault in user 10. The timed run started at
+`2026-09-29T09:26:52.9621518Z`, with process 18810 remaining alive throughout.
+At 241.6 seconds, two native Tab events established Account keyboard focus while
+the vault remained open. At 323.3 seconds from the initial open snapshot, beyond
+the original five-minute idle deadline, `Your vault` was still present.
+
+No further keyboard or touch input was sent. At 323.1 seconds after the focus
+events, the native hierarchy showed `Vault locked`. A separate read-only window
+inspection during the unlocked interval confirmed SECURE remained enabled.
+No record, profile setting or timeout value was changed.
+
+This verifies native keyboard focus extends the observed idle interval and
+inactivity still locks the vault. It does not measure the exact lock instant,
+verify same-field typing activity, establish logical focus order, or complete
+keyboard cancellation and TalkBack checks.
+
 ## Keyboard focus and idle activity correction
 
 The session wrapper previously recorded touch activity but had no focus handler.
