@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
 import Button from '../src/ui/action-button';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../src/ui/theme';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
@@ -150,13 +151,13 @@ export default function SyncScreen() {
           <Text style={text}>Remote revision {comparison.remote.revision} · {new Date(comparison.remote.updatedUtc).toLocaleString()}</Text>
           {comparison.preview ? <Text style={text}>Inspected remote: {comparison.preview.recordCount} records · {new Date(comparison.preview.updatedUtc).toLocaleString()}</Text> : null}
           <Text style={text}>Remote vault master password</Text>
-          <TextInput accessibilityLabel="Remote vault master password" placeholder="Remote vault master password" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput accessibilityLabel="Remote vault master password" placeholder="Remote vault master password" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Inspect remote vault locally" disabled={!enabled || busy || !password} onPress={() => { void inspect(); }} />
           <Button title="Use inspected remote vault" disabled={!enabled || busy || !comparison.preview || !password} onPress={() => choose('remote')} />
         </> : null}
         {comparison ? <Button title="Use this device’s saved vault" disabled={!enabled || busy || (!!comparison.remote && !comparison.preview)} onPress={() => choose('local')} /> : null}
       </>}
-      {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Sync in progress" /> : null}
+      {busy ? <ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Sync in progress" /> : null}
       {message || vault.error ? <Text accessibilityRole="alert" style={text}>{message ?? vault.error}</Text> : null}
       <Button title="Back to vault" onPress={() => router.replace('/')} />
     </ScrollView>
@@ -170,12 +171,12 @@ function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
 
 const styles = StyleSheet.create({
   keyboard: { flex: 1 },
-  safe: { flex: 1, backgroundColor: '#F2F7F8' },
-  dark: { backgroundColor: '#101C26' },
+  safe: { flex: 1, backgroundColor: theme.light.background },
+  dark: { backgroundColor: theme.dark.background },
   content: { padding: 24, gap: 18 },
-  text: { color: '#173342', fontSize: 16 },
-  darkText: { color: '#E4EDF2' },
+  text: { color: theme.light.text, fontSize: 16 },
+  darkText: { color: theme.dark.text },
   heading: { fontSize: 26, fontWeight: '700' },
-  input: { minHeight: 52, fontSize: 16, borderWidth: 1, borderColor: '#526777', borderRadius: 8, padding: 12, color: '#173342' },
-  darkInput: { color: '#E4EDF2', borderColor: '#B8C7D3' },
+  input: { minHeight: 52, fontSize: 16, borderWidth: 1, borderColor: theme.light.border, borderRadius: 8, padding: 12, color: theme.light.text },
+  darkInput: { color: theme.dark.text, borderColor: theme.dark.border, backgroundColor: theme.dark.input },
 });

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../src/ui/theme';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
@@ -124,7 +125,7 @@ export default function DevicesScreen() {
         <Text style={textStyle}>These are your active account sessions. Last activity reflects sign-in or token refresh, and may not show the last time a device was used.</Text>
         <Text style={textStyle}>Signing out does not erase encrypted vault copies stored on a device.</Text>
         <Pressable disabled={working} accessibilityRole="button" accessibilityState={{ disabled: working, busy: working }} accessibilityLabel="Load account devices" style={[styles.button, working && styles.disabledButton]} onPress={() => { void load(); }}><Text style={styles.buttonText}>{devices ? 'Refresh devices' : 'Load devices'}</Text></Pressable>
-        {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Loading devices" /> : null}
+        {busy ? <ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Loading devices" /> : null}
         {devices?.length === 0 ? <Text style={textStyle}>No active account sessions found.</Text> : null}
         {devices?.map((device) => <View key={device.id} style={styles.section}>
           <Text style={textStyle}>{device.label}{device.current ? ' · Current session' : ''}</Text>
@@ -135,9 +136,9 @@ export default function DevicesScreen() {
           <Text style={textStyle}>To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.</Text>
           {factors.length > 1 ? factors.map((factor) => <Pressable key={factor.id} disabled={busy} accessibilityRole="button" accessibilityState={{ selected: factor.id === factorId, disabled: busy, busy }} style={[styles.button, busy && styles.disabledButton]} onPress={() => { setFactorId(factor.id); setPassword(''); setCode(''); }}><Text style={styles.buttonText}>{factor.name || 'Account authenticator'}{factor.id === factorId ? ' · Selected' : ''}</Text></Pressable>) : null}
           <Text style={textStyle}>Account password</Text>
-          <TextInput accessibilityLabel="Device action account password" value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} placeholder="Account password" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput accessibilityLabel="Device action account password" value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} placeholder="Account password" placeholderTextColor={dark ? theme.dark.border : theme.light.border} style={[styles.input, dark && styles.darkInput]} />
           <Text style={textStyle}>Current authenticator code</Text>
-          <TextInput accessibilityLabel="Device action authenticator code" value={code} onChangeText={setCode} editable={!busy} secureTextEntry keyboardType="number-pad" autoCorrect={false} maxLength={6} placeholder="Current authenticator code" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput accessibilityLabel="Device action authenticator code" value={code} onChangeText={setCode} editable={!busy} secureTextEntry keyboardType="number-pad" autoCorrect={false} maxLength={6} placeholder="Current authenticator code" placeholderTextColor={dark ? theme.dark.border : theme.light.border} style={[styles.input, dark && styles.darkInput]} />
           <Pressable disabled={revocationDisabled} accessibilityRole="button" accessibilityState={{ disabled: revocationDisabled, busy: working }} accessibilityLabel="Sign out other account sessions" style={[styles.button, revocationDisabled && styles.disabledButton]} onPress={() => confirmRevoke(null)}><Text style={styles.buttonText}>Sign out other sessions</Text></Pressable>
         </View> : null}
         <Pressable disabled={working} accessibilityRole="button" accessibilityState={{ disabled: working, busy: working }} style={[styles.button, working && styles.disabledButton]} onPress={() => router.push('/mfa')}><Text style={styles.buttonText}>Account authenticator</Text></Pressable>
@@ -151,16 +152,16 @@ export default function DevicesScreen() {
 
 const styles = StyleSheet.create({
   keyboard: { flex: 1 },
-  screen: { flex: 1, backgroundColor: '#F2F6F8' },
-  darkScreen: { backgroundColor: '#101820' },
+  screen: { flex: 1, backgroundColor: theme.light.background },
+  darkScreen: { backgroundColor: theme.dark.background },
   content: { padding: 24, gap: 16 },
   section: { gap: 8, paddingVertical: 8 },
-  text: { color: '#203747', fontSize: 16 },
-  darkText: { color: '#E6EEF4' },
+  text: { color: theme.light.text, fontSize: 16 },
+  darkText: { color: theme.dark.text },
   heading: { fontSize: 28, fontWeight: '700' },
-  input: { minHeight: 52, fontSize: 16, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#526777', color: '#203747' },
-  darkInput: { color: '#E6EEF4', backgroundColor: '#162B3A' },
-  button: { minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: '#0F766E', borderRadius: 10 },
-  disabledButton: { backgroundColor: '#526777' },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  input: { minHeight: 52, fontSize: 16, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: theme.light.border, color: theme.light.text },
+  darkInput: { color: theme.dark.text, borderColor: theme.dark.border, backgroundColor: theme.dark.input },
+  button: { minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: theme.primary, borderRadius: 10 },
+  disabledButton: { backgroundColor: theme.disabled },
+  buttonText: { color: theme.onPrimary, fontSize: 16, fontWeight: '600' },
 });

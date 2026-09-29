@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../src/ui/theme';
 
 import { filterEntries, type RecordInput } from '../src/vault/records';
 import { ClipboardController } from '../src/vault/clipboard';
@@ -179,7 +180,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       <Button title="Sync encrypted vault" onPress={() => router.push('/sync')} />
       <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} records · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
       <View style={styles.toolbar}>
-        <TextInput accessibilityLabel="Search records" placeholder="Search records" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} selectionColor={dark ? '#5EEAD4' : '#0F766E'} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
+        <TextInput accessibilityLabel="Search records" placeholder="Search records" placeholderTextColor={dark ? theme.dark.border : theme.light.border} selectionColor={dark ? theme.dark.progress : theme.light.progress} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
         <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch accessibilityLabel="Show favorite records only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
       </View>
       <SecurityDashboard snapshot={snapshot} busy={busy} onEdit={(id) => {
@@ -230,7 +231,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
             autoCorrect={false}
             multiline={field === 'notes'}
             placeholder={form.kind === 'note' && field === 'notes' ? 'Note body' : field[0].toUpperCase() + field.slice(1)}
-            placeholderTextColor={dark ? '#B8C7D3' : '#526777'}
+            placeholderTextColor={dark ? theme.dark.border : theme.light.border}
             selectionColor={dark ? '#5EEAD4' : '#0F766E'}
             secureTextEntry={field === 'password'}
             style={[styles.input, dark && styles.darkInput, field === 'notes' && styles.notes]}
@@ -248,8 +249,8 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       ))}
       <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch accessibilityLabel="Favorite record" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
       <Message error={formError} />
-      <TextInput accessibilityLabel="Folder" placeholder="Folder (optional)" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={form.folder ?? ''} onChangeText={(folder) => setForm((current) => ({ ...current, folder }))} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
-      <TextInput accessibilityLabel="Tags" placeholder="Tags, separated by commas" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={tagsText} onChangeText={setTagsText} style={[styles.input, dark && styles.darkInput]} />
+      <TextInput accessibilityLabel="Folder" placeholder="Folder (optional)" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={form.folder ?? ''} onChangeText={(folder) => setForm((current) => ({ ...current, folder }))} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
+      <TextInput accessibilityLabel="Tags" placeholder="Tags, separated by commas" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={tagsText} onChangeText={setTagsText} style={[styles.input, dark && styles.darkInput]} />
       <Button tone="primary" title={`${editingId ? 'Update' : 'Add'} ${form.kind === 'note' ? 'secure note' : 'login'}`} onPress={submit} />
       {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); setTagsText(''); }} /> : null}
       </View>
@@ -342,7 +343,7 @@ function AutofillControls() {
 
 function Loading() {
   const dark = useColorScheme() === 'dark';
-  return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}><ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Loading vault" /><StatusBar style={dark ? 'light' : 'dark'} /></SafeAreaView>;
+  return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}><ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Loading vault" /><StatusBar style={dark ? 'light' : 'dark'} /></SafeAreaView>;
 }
 
 function CredentialShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -373,7 +374,7 @@ function PasswordInput({ label, value, onChangeText }: { label: string; value: s
       autoCapitalize="none"
       autoCorrect={false}
       placeholder={label}
-      placeholderTextColor={dark ? '#B8C7D3' : '#526777'}
+      placeholderTextColor={dark ? theme.dark.border : theme.light.border}
       selectionColor={dark ? '#5EEAD4' : '#0F766E'}
       secureTextEntry
       style={[styles.input, dark && styles.darkInput]}
@@ -395,7 +396,7 @@ function Button({ title, onPress, tone = 'secondary' }: { title: string; onPress
 
 function Action({ busy, title, onPress }: { busy: boolean; title: string; onPress(): void }) {
   const dark = useColorScheme() === 'dark';
-  return busy ? <ActivityIndicator style={styles.working} color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Working" /> : <Button tone="primary" title={title} onPress={onPress} />;
+  return busy ? <ActivityIndicator style={styles.working} color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Working" /> : <Button tone="primary" title={title} onPress={onPress} />;
 }
 
 function Message({ error }: { error: string | null }) {
@@ -405,8 +406,8 @@ function Message({ error }: { error: string | null }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  background: { backgroundColor: '#F5F7FA' },
-  screen: { flex: 1, backgroundColor: '#F5F7FA', padding: 24 },
+  background: { backgroundColor: theme.light.background },
+  screen: { flex: 1, backgroundColor: theme.light.background, padding: 24 },
   content: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 16, padding: 20, paddingBottom: 48 },
   credentialContent: { flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 480, alignSelf: 'center', paddingVertical: 32 },
   eyebrow: { color: '#486581', fontSize: 12, fontWeight: '700', letterSpacing: 2, textAlign: 'center', marginBottom: 16 },
@@ -437,7 +438,7 @@ const styles = StyleSheet.create({
   pressedButton: { borderColor: '#0F766E', transform: [{ scale: 0.98 }] },
   working: { minHeight: 48 },
   error: { color: '#BA2525', textAlign: 'center' },
-  darkScreen: { backgroundColor: '#101820' },
+  darkScreen: { backgroundColor: theme.dark.background },
   darkTitle: { color: '#F5F7FA' },
   darkText: { color: '#D5E2EC' },
   darkInput: { backgroundColor: '#101820', borderColor: '#71869A', color: '#F5F7FA' },

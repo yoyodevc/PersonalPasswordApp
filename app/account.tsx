@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../src/ui/theme';
 import { useAccount } from '../src/vault/account-context';
 
 export default function AccountScreen() {
@@ -21,22 +22,22 @@ export default function AccountScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[textStyle, styles.heading]}>Account</Text>
       <Text style={textStyle}>Your account password is separate from your vault master password. Account sign-in cannot unlock or recover your vault.</Text>
-      {status === 'unconfigured' ? <Text style={textStyle}>Account setup is not available yet. You can keep using your local vault.</Text> : status === 'starting' ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Loading account" /> : user ? <View style={styles.section}>
+      {status === 'unconfigured' ? <Text style={textStyle}>Account setup is not available yet. You can keep using your local vault.</Text> : status === 'starting' ? <ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Loading account" /> : user ? <View style={styles.section}>
         <Text style={textStyle}>Signed in as {user.email || 'your account'}</Text>
         <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} style={[styles.button, busy && styles.disabledButton]} onPress={() => router.push('/mfa')}><Text style={styles.buttonText}>Account authenticator</Text></Pressable>
         <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} style={[styles.button, busy && styles.disabledButton]} onPress={() => router.push('/devices')}><Text style={styles.buttonText}>Account devices</Text></Pressable>
         <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} style={[styles.button, busy && styles.disabledButton]} onPress={() => { void signOut(); }}><Text style={styles.buttonText}>Sign out and lock vault</Text></Pressable>
       </View> : <View style={styles.section}>
         <Text style={textStyle}>Account email</Text>
-        <TextInput accessibilityLabel="Account email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" maxLength={254} placeholder="Account email" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+        <TextInput accessibilityLabel="Account email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" maxLength={254} placeholder="Account email" placeholderTextColor={dark ? theme.dark.border : theme.light.border} style={[styles.input, dark && styles.darkInput]} />
         <Text style={textStyle}>Account password (not your master password)</Text>
-        <TextInput accessibilityLabel="Account password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} placeholder="Account password (not your master password)" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} style={[styles.input, dark && styles.darkInput]} />
+        <TextInput accessibilityLabel="Account password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} placeholder="Account password (not your master password)" placeholderTextColor={dark ? theme.dark.border : theme.light.border} style={[styles.input, dark && styles.darkInput]} />
         <Pressable disabled={authenticationDisabled} accessibilityRole="button" accessibilityState={{ disabled: authenticationDisabled, busy }} accessibilityLabel="Sign in to account" style={[styles.button, authenticationDisabled && styles.disabledButton]} onPress={() => authenticate(false)}><Text style={styles.buttonText}>Sign in</Text></Pressable>
         <Pressable disabled={authenticationDisabled} accessibilityRole="button" accessibilityState={{ disabled: authenticationDisabled, busy }} style={[styles.button, authenticationDisabled && styles.disabledButton]} onPress={() => authenticate(true)}><Text style={styles.buttonText}>Create account</Text></Pressable>
       </View>}
       {error ? <Text accessibilityRole="alert" style={textStyle}>{error}</Text> : null}
       {message ? <Text style={textStyle}>{message}</Text> : null}
-      {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Updating account" /> : null}
+      {busy ? <ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Updating account" /> : null}
       <Pressable accessibilityRole="button" style={styles.button} onPress={() => router.replace('/')}><Text style={styles.buttonText}>Back to vault</Text></Pressable>
     </ScrollView>
     </KeyboardAvoidingView>
@@ -45,16 +46,16 @@ export default function AccountScreen() {
 
 const styles = StyleSheet.create({
   keyboard: { flex: 1 },
-  screen: { flex: 1, backgroundColor: '#F2F6F8' },
-  darkScreen: { backgroundColor: '#101820' },
+  screen: { flex: 1, backgroundColor: theme.light.background },
+  darkScreen: { backgroundColor: theme.dark.background },
   content: { padding: 24, gap: 16 },
   section: { gap: 12 },
-  text: { color: '#203747', fontSize: 16 },
-  darkText: { color: '#E6EEF4' },
+  text: { color: theme.light.text, fontSize: 16 },
+  darkText: { color: theme.dark.text },
   heading: { fontSize: 28, fontWeight: '700' },
-  input: { minHeight: 52, fontSize: 16, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: '#526777', color: '#203747' },
-  darkInput: { color: '#E6EEF4', backgroundColor: '#162B3A' },
-  button: { minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: '#0F766E', borderRadius: 10 },
-  disabledButton: { backgroundColor: '#526777' },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  input: { minHeight: 52, fontSize: 16, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: theme.light.border, color: theme.light.text },
+  darkInput: { color: theme.dark.text, borderColor: theme.dark.border, backgroundColor: theme.dark.input },
+  button: { minHeight: 48, padding: 12, justifyContent: 'center', backgroundColor: theme.primary, borderRadius: 10 },
+  disabledButton: { backgroundColor: theme.disabled },
+  buttonText: { color: theme.onPrimary, fontSize: 16, fontWeight: '700' },
 });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
 import Button from '../src/ui/action-button';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../src/ui/theme';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
@@ -121,13 +122,13 @@ export default function MfaScreen() {
         {!factorId && !setup ? <>
           <Text style={text}>Confirm your account password to start setup. This replaces any incomplete, unverified setup.</Text>
           <Text style={text}>Account password</Text>
-          <TextInput accessibilityLabel="Account password for MFA setup" placeholder="Account password" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput accessibilityLabel="Account password for MFA setup" placeholder="Account password" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Set up authenticator" disabled={busy || !password} onPress={enroll} />
         </> : null}
         {setup ? <><Text style={text}>Manually add this setup key to your authenticator app:</Text><Text selectable style={text}>{setup.secret}</Text></> : null}
         {(setup || factorId) && !verified ? <>
           <Text style={text}>Authenticator code</Text>
-          <TextInput accessibilityLabel="Authenticator code" placeholder="Six-digit code" placeholderTextColor={dark ? '#B8C7D3' : '#526777'} value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput accessibilityLabel="Authenticator code" placeholder="Six-digit code" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Verify authenticator code" disabled={busy || code.length !== 6} onPress={verify} />
         </> : null}
         {verified ? <>
@@ -141,7 +142,7 @@ export default function MfaScreen() {
           <Button title="Replace authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('replace')} />
         </> : null}
       </>}
-      {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Updating account MFA" /> : null}
+      {busy ? <ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Updating account MFA" /> : null}
       {message ? <Text accessibilityRole="alert" style={text}>{message}</Text> : null}
       <Button title="Back to account" onPress={() => router.replace('/account')} />
     </ScrollView>
@@ -151,9 +152,9 @@ export default function MfaScreen() {
 
 const styles = StyleSheet.create({
   keyboard: { flex: 1 },
-  safe: { flex: 1, backgroundColor: '#F2F7F8' }, dark: { backgroundColor: '#101C26' },
-  content: { padding: 24, gap: 18 }, text: { color: '#173342', fontSize: 16 }, darkText: { color: '#E4EDF2' },
+  safe: { flex: 1, backgroundColor: theme.light.background }, dark: { backgroundColor: theme.dark.background },
+  content: { padding: 24, gap: 18 }, text: { color: theme.light.text, fontSize: 16 }, darkText: { color: theme.dark.text },
   heading: { fontSize: 26, fontWeight: '700' },
-  input: { minHeight: 52, fontSize: 16, borderWidth: 1, borderColor: '#526777', borderRadius: 8, padding: 12, color: '#173342' },
-  darkInput: { color: '#E4EDF2', borderColor: '#B8C7D3' },
+  input: { minHeight: 52, fontSize: 16, borderWidth: 1, borderColor: theme.light.border, borderRadius: 8, padding: 12, color: theme.light.text },
+  darkInput: { color: theme.dark.text, borderColor: theme.dark.border, backgroundColor: theme.dark.input },
 });
