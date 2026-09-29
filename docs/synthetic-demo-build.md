@@ -10,6 +10,12 @@ Personal Password Demo. Android checks its actual native package name before the
 root layout omits screen-capture protection. The actual vault package and older
 native modules retain protection. There is no in-app security-disable switch.
 
+The demo plugin changes only Gradle's application ID. Expo's base Android package
+and the Java namespace stay `com.yoyodev.personalpasswordapp`, so generated
+BuildConfig references remain valid. Android distinguishes namespace from the
+installed application ID; `Context.getPackageName()` returns the latter, as
+documented in [Android app module configuration](https://developer.android.com/build/configure-app-module).
+
 ## Build with installed Android tools
 
 In PowerShell at the project root:
@@ -54,8 +60,7 @@ point still referenced `com.yoyodev.personalpasswordapp.BuildConfig` after the
 native package changed. The narrow Java compile task confirmed both stale
 references. One attempted root `:clean` also failed; its cause was not established
 from the retained output. Demo build retries stopped, and prebuild successfully
-restored the production package. No demo APK was installed. Native demo build,
-installation, screenshot output and visual checks remain unverified.
+restored the production package. No demo APK was installed in that attempt.
 
 The restored production offline release build passed. Its APK SHA-256 is
 `FFAC9BF1BCE8AAF0DC75068B726F5110D7C1CD2FA6B3489341ABD2548A7A588B`.
@@ -66,3 +71,20 @@ native hierarchy confirmed the rendered Vault locked screen, a fresh window
 observation reported SECURE for that app's user-10 MainActivity, PID 17347.
 This proves the observed rendered-screen flag, not startup pixels or screenshot
 blocking output.
+
+## Corrected demo artifact
+
+The subsequent correction retains the base Java namespace and changes only the
+demo application ID through the config plugin. Its configuration check and
+offline release build passed. The prepared APK is
+`.codex/task24-ui/personal-password-demo.apk`, SHA-256
+`F61490FCA01B9A3DF63219297153C6DD433E5100DC80E256155588B8D0EB8FB7`.
+Android packaged identity is `com.yoyodev.personalpasswordapp.demo`, named Personal
+Password Demo, with activity `com.yoyodev.personalpasswordapp.MainActivity`.
+FileSystemFileProvider and AndroidX startup provider authorities use the distinct
+demo application ID, permitting separate installation beside the actual app.
+
+Default production prebuild was restored successfully. The saved, verified
+production APK above was restored to the usual release output path after its
+SHA-256 matched. No demo installation has occurred; approval is required by
+AGENTS.md. Runtime demo capture and visual walkthroughs remain unverified.
