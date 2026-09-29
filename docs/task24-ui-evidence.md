@@ -376,6 +376,26 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Confirmed revealed-note screenshot blocking
+
+The revealed-note case was verified on 2026-09-29 with the same production APK
+and synthetic Android user 10. The earlier predicate incorrectly expected the
+whole native text node to equal the note body. The rendered node includes a
+`Body:` prefix, and the app automatically hides a revealed record after 15
+seconds, so the later observation did not establish the initial state.
+
+With the corrected immediate check, the native hierarchy contained the exact
+synthetic body within its text node and exposed the `Hide` control. The normal
+Android screenshot was captured 3.6 seconds after the Reveal tap. Its SHA-256,
+`10BBF7BBD37511E3F1DEA6942335DB149312AB76A970BE9CA73F600D6B3100EC`,
+matches the already visually verified black production captures. The process
+remained PID 20782. The local artifact is
+`.codex/task24-ui/production-revealed-confirmed.png`.
+
+This adds confirmed plaintext-reveal coverage to the earlier locked and masked
+capture checks. It does not close the remaining startup-transition, recording,
+recents-preview, physical-phone or complete Task 24 requirements.
+
 ## Production screenshot blocking with a rendering control
 
 On 2026-09-29, production APK SHA-256
@@ -400,8 +420,8 @@ Local scratch artifacts are `.codex/task24-ui/production-secure.png`,
 
 A Reveal tap did not produce a confirmed plaintext-body observation. A fresh
 check still found `Reveal` and no synthetic body text, so the unlocked screenshot
-is recorded as a masked-record check. This does not verify capture protection
-during confirmed plaintext reveal, startup transitions, screen recording, recents
+is recorded as a masked-record check. The corrected revealed-state check is
+recorded above. This earlier attempt did not verify startup transitions, screen recording, recents
 previews, other Android versions or physical phones. Production protection was
 not disabled or modified. The wider Task 24 and release gates remain open.
 
