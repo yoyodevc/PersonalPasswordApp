@@ -66,3 +66,16 @@ safe-area, keyboard, button and label changes. It does not prove that a native
 app has installed or executed them. The earlier debug APK predates several of
 these JavaScript changes and requires the current development server; the
 exported bundle has not been packaged into a verified release APK.
+
+## Release packaging attempt
+
+At source commit `4ba5af3`, `:app:assembleRelease --offline --quiet` failed in
+the native C++ build. Ninja reported an object filename longer than Windows'
+260-character limit in the gesture-handler code generation build.
+
+One targeted retry mapped this same workspace temporarily to drive `V:`.
+That retry failed while evaluating Android Gradle settings because a `cmd`
+process exited with status 1. The temporary drive alias was removed afterward.
+No dependency was installed, no source fix was applied, and no successful
+current release APK was verified. The earlier JavaScript export result remains
+valid; native release packaging is an outstanding gate.
