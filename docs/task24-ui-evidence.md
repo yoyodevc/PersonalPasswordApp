@@ -356,6 +356,26 @@ The cause of the missed touch was not established; keyboard-time touch behavior
 remains an open walkthrough item. The synthetic note remains in user 10 for
 subsequent tests, with its preview masked. No real account data was used.
 
+## Installed TalkBack service activation
+
+Android user 10 already has TalkBack 15.0.0.639625893 (version code 60138361)
+on API 35. Its resolved service is
+`com.google.android.marvin.talkback/.TalkBackService`. Original settings were
+`accessibility_enabled=0` and no `enabled_accessibility_services` value.
+
+Enabling that existing service produced a bound user-10 service with declared
+spoken, haptic and audible feedback. Its native dump reported `en_US` in the
+Speech Controller and mapped Swipe right to NEXT. The optional notification
+prompt was declined, and the app was brought to the foreground while TalkBack
+remained bound. A right-swipe gesture was sent, but no resulting spoken label
+or accessibility-focus order was captured. This verifies service availability
+and activation, not the required TalkBack walkthrough.
+
+The original settings were restored in a cleanup block and read back as 0/null.
+The final native app hierarchy showed Vault locked. This observation does not
+identify the exact lock trigger or prove background-lock timing. No user-0
+accessibility settings were changed, and no additional software was installed.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
