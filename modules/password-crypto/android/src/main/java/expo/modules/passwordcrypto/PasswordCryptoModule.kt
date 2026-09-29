@@ -37,6 +37,10 @@ class PasswordCryptoModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("PasswordCrypto")
 
+    Function("isSyntheticDemo") {
+      appContext.reactContext?.packageName == "com.yoyodev.personalpasswordapp.demo"
+    }
+
     RegisterActivityContracts {
       openDocumentLauncher = registerForActivityResult(OpenBackupContract())
       createDocumentLauncher = registerForActivityResult(CreateBackupContract())
