@@ -376,6 +376,22 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native typing does not reset the idle timer
+
+On 2026-09-29, the installed production APK with SHA-256
+`F211D92E7498D1033DAD6ED8C5E668A4A31AB0098DA21170F3A50AB6CF872390`
+was checked in synthetic Android user 10. The search field received one native
+keyboard character every 40 seconds, through 280.7 seconds, without changing
+focus. A read-only native hierarchy during the check confirmed that the search
+field remained focused and contained four entered characters.
+
+At 327.8 seconds after initial focus, the vault was locked despite the latest
+typing event being only about 47 seconds earlier. The app process remained PID
+18810. This demonstrates that the existing focus activity handler does not
+reset the idle timer for continued typing within one field. No saved record was
+changed. Typing activity remains a required correction; this check does not
+close the keyboard or accessibility gate.
+
 ## Native keyboard Edit and Cancel completion
 
 On the installed protected production APK identified below, the synthetic vault
