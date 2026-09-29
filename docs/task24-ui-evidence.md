@@ -376,6 +376,24 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Typing activity correction
+
+The vault, account, authenticator, device and sync text fields now report native
+text changes to the existing session idle controller through a shared input
+component. The component forwards the original text-change callback and input
+properties; it does not store entered text in the activity context.
+
+A focused provider regression passed with one text change every 40 seconds in
+the same field, continuing past the original five-minute deadline. It also
+verified that the vault still locks after five minutes without further activity.
+The first test attempt selected the composite component's original callback;
+the test was corrected to invoke the rendered native input's callback.
+
+The production release build passed. Its APK SHA-256 is
+`99055B386218FA624CF3A70738A76AD89CC3A901B66C5E37114EA8E0022F34CD`.
+The native timing check has not yet been repeated with this corrected APK.
+The keyboard and accessibility gate remains open.
+
 ## Native typing does not reset the idle timer
 
 On 2026-09-29, the installed production APK with SHA-256

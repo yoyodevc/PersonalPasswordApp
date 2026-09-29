@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../src/ui/theme';
 import { useAccount } from '../src/vault/account-context';

@@ -6,6 +6,7 @@ import { VaultSession, type SessionSnapshot, type BackupPreview } from './sessio
 import { sessionDependencies } from './session-runtime';
 import type { RecordInput } from './records';
 import { nativeAutofill } from './native-autofill';
+import { InputActivityContext } from '../ui/activity-text-input';
 
 type SessionContextValue = {
   snapshot: SessionSnapshot;
@@ -152,7 +153,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
         },
       }}
     >
-      {concealed ? <View style={styles.cover} /> : <View style={styles.root} onTouchStart={() => lifecycle.current?.touch()} onFocus={() => lifecycle.current?.touch()}>{children}</View>}
+      <InputActivityContext.Provider value={() => lifecycle.current?.touch()}>
+        {concealed ? <View style={styles.cover} /> : <View style={styles.root} onTouchStart={() => lifecycle.current?.touch()} onFocus={() => lifecycle.current?.touch()}>{children}</View>}
+      </InputActivityContext.Provider>
     </SessionContext.Provider>
   );
 }

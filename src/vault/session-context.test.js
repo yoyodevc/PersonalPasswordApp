@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, TextInput, View } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
 const mockRestore = jest.fn();
@@ -19,6 +19,7 @@ jest.mock('./session', () => ({
 
 import { SessionProvider, useVaultSession } from './session-context';
 import { VaultSession } from './session';
+import { ActivityTextInput } from '../ui/activity-text-input';
 
 it('resets idle expiry on keyboard focus and still locks after five inactive minutes', async () => {
   jest.useFakeTimers();
@@ -41,6 +42,41 @@ it('resets idle expiry on keyboard focus and still locks after five inactive min
     act(() => { jest.advanceTimersByTime(1_000); });
     expect(session.lock).not.toHaveBeenCalled();
     act(() => { jest.advanceTimersByTime(299_000); });
+    expect(session.lock).toHaveBeenCalledTimes(1);
+    expect(locked).toBe(true);
+  } finally {
+    if (root) await act(async () => { root.unmount(); });
+    subscription.mockRestore();
+    jest.useRealTimers();
+  }
+});
+
+it('resets idle expiry while typing in the same field and still locks after inactivity', async () => {
+  jest.useFakeTimers();
+  jest.setSystemTime(new Date('2026-09-29T00:00:00Z'));
+  let locked = false;
+  const session = {
+    snapshot: () => ({ status: locked ? 'locked' : 'unlocked' }),
+    start: async () => undefined,
+    lock: jest.fn(() => { locked = true; }),
+    idleLockMinutes: () => 5,
+  };
+  VaultSession.mockImplementationOnce(() => session);
+  const subscription = jest.spyOn(AppState, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  const onChangeText = jest.fn();
+  let root;
+  try {
+    await act(async () => { root = create(<SessionProvider><ActivityTextInput accessibilityLabel="Search records" onChangeText={onChangeText} /></SessionProvider>); });
+    for (let i = 0; i < 8; i += 1) {
+      act(() => { jest.advanceTimersByTime(40_000); });
+      const input = root.root.findByType(TextInput);
+      act(() => { input.props.onChangeText('q'.repeat(i + 1)); });
+      expect(session.lock).not.toHaveBeenCalled();
+    }
+    expect(onChangeText).toHaveBeenLastCalledWith('q'.repeat(8));
+    act(() => { jest.advanceTimersByTime(299_000); });
+    expect(session.lock).not.toHaveBeenCalled();
+    act(() => { jest.advanceTimersByTime(1_000); });
     expect(session.lock).toHaveBeenCalledTimes(1);
     expect(locked).toBe(true);
   } finally {

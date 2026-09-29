@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useColorScheme } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useColorScheme } from 'react-native';
+import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
 import Button from '../src/ui/action-button';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '../src/ui/theme';
