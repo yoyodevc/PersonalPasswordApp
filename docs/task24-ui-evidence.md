@@ -148,3 +148,12 @@ This APK is suitable only for verification under its current signing setup;
 user-approved production signing remains open. No APK was installed or published
 during this inspection. Native accessibility and actual screen protection still
 require installed-device verification.
+
+## Account keyboard-focus feedback
+
+All six account-screen actions now reserve a two-pixel border and show a white
+outline while focused. Disabled actions are not keyboard-focusable and do not
+show the focus outline. The focused account action regression passed, checking
+focus/blur feedback and availability before credentials, after credentials and
+while busy. This is component-level evidence; native keyboard navigation remains
+open. The release APK inspected above predates this account-screen change.

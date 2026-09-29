@@ -34,6 +34,7 @@ it('exposes disabled and busy account actions and shows when sign-in becomes ava
   expect(actions()).toHaveLength(2);
   for (const button of actions()) {
     expect(button.props.accessibilityState).toEqual({ disabled: true, busy: false });
+    expect(button.props.focusable).toBe(false);
     expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe('#526777');
   }
   await act(async () => {
@@ -45,11 +46,19 @@ it('exposes disabled and busy account actions and shows when sign-in becomes ava
     expect(button.props.accessibilityState).toEqual({ disabled: false, busy: false });
     expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe('#0F766E');
   }
+  for (const button of actions()) {
+    expect(button.props.focusable).toBe(true);
+    await act(async () => { button.props.onFocus(); });
+    expect(StyleSheet.flatten(button.props.style).borderColor).toBe('#FFFFFF');
+    await act(async () => { button.props.onBlur(); });
+    expect(StyleSheet.flatten(button.props.style).borderColor).toBe('transparent');
+  }
   account.busy = true;
   await act(async () => { root.update(<AccountScreen />); });
   for (const button of actions()) {
     expect(button.props.disabled).toBe(true);
     expect(button.props.accessibilityState).toEqual({ disabled: true, busy: true });
+    expect(button.props.focusable).toBe(false);
   }
   account.user = { email: 'person@example.com' };
   await act(async () => { root.update(<AccountScreen />); });
@@ -57,6 +66,7 @@ it('exposes disabled and busy account actions and shows when sign-in becomes ava
   for (const button of actions()) {
     expect(button.props.disabled).toBe(true);
     expect(button.props.accessibilityState).toEqual({ disabled: true, busy: true });
+    expect(button.props.focusable).toBe(false);
     expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe('#526777');
   }
   await act(async () => { root.unmount(); });
