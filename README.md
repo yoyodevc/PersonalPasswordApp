@@ -21,6 +21,6 @@ There is no recovery backdoor. Losing the master password loses the vault.
 
 ## Security status
 
-The app uses Android PBKDF2-HMAC-SHA256 and Expo AES-GCM, private no-backup storage, authenticated envelope parsing, bounded inputs, atomic replacement, lifecycle locking, and conditional clipboard expiry.
+The v2 vault uses Android Argon2id and Expo AES-GCM, private no-backup storage, authenticated envelope parsing, bounded inputs, atomic replacement, lifecycle locking, and conditional clipboard expiry. Implementation evidence and outstanding device checks are linked in the [security boundary](docs/security-boundary.md).
 
 Real-device walkthroughs, merged-manifest inspection, native compilation, API 29/API 33 checks, and release signing remain required before shipping.
