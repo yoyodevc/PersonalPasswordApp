@@ -376,6 +376,26 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Keyboard focus and idle activity correction
+
+The session wrapper previously recorded touch activity but had no focus handler.
+It now records bubbled focus activity through the same lifecycle controller.
+React Native 0.86.3 registers Android focus events with bubbled `onFocus` and
+captured `onFocusCapture`, as shown in its
+[BaseViewManager source](https://raw.githubusercontent.com/facebook/react-native/v0.86.3/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/uimanager/BaseViewManager.java).
+
+A focused provider regression test failed before the correction because the
+focus handler was absent. After the correction it passed: focus at 299 seconds
+prevented a lock at the original five-minute deadline; five inactive minutes
+after that focus still caused exactly one lock. This uses the actual lifecycle
+controller with a fake clock and session dependency. It does not prove Android
+event delivery, same-field typing activity or the cause of the prior native lock.
+
+The production offline release build passed, and its packaged identity was
+verified before updating the existing user-10 installation. APK SHA-256:
+`F211D92E7498D1033DAD6ED8C5E668A4A31AB0098DA21170F3A50AB6CF872390`.
+Native timed keyboard verification remains open.
+
 ## Native vault keyboard navigation
 
 On the protected production APK identified below, native Tab events reached

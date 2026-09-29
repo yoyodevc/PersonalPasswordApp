@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppState } from 'react-native';
+import { AppState, View } from 'react-native';
 import { act, create } from 'react-test-renderer';
 
 const mockRestore = jest.fn();
@@ -18,6 +18,37 @@ jest.mock('./session', () => ({
 }));
 
 import { SessionProvider, useVaultSession } from './session-context';
+import { VaultSession } from './session';
+
+it('resets idle expiry on keyboard focus and still locks after five inactive minutes', async () => {
+  jest.useFakeTimers();
+  jest.setSystemTime(new Date('2026-09-29T00:00:00Z'));
+  let locked = false;
+  const session = {
+    snapshot: () => ({ status: locked ? 'locked' : 'unlocked' }),
+    start: async () => undefined,
+    lock: jest.fn(() => { locked = true; }),
+    idleLockMinutes: () => 5,
+  };
+  VaultSession.mockImplementationOnce(() => session);
+  const subscription = jest.spyOn(AppState, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  let root;
+  try {
+    await act(async () => { root = create(<SessionProvider><View /></SessionProvider>); });
+    act(() => { jest.advanceTimersByTime(299_000); });
+    const activityView = root.root.findAllByType(View).find((node) => node.props.onTouchStart);
+    act(() => { activityView.props.onFocus(); });
+    act(() => { jest.advanceTimersByTime(1_000); });
+    expect(session.lock).not.toHaveBeenCalled();
+    act(() => { jest.advanceTimersByTime(299_000); });
+    expect(session.lock).toHaveBeenCalledTimes(1);
+    expect(locked).toBe(true);
+  } finally {
+    if (root) await act(async () => { root.unmount(); });
+    subscription.mockRestore();
+    jest.useRealTimers();
+  }
+});
 
 it('retains a selected encrypted backup through concealment and a failed restore', async () => {
   global.IS_REACT_ACT_ENVIRONMENT = true;

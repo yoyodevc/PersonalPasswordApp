@@ -152,7 +152,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
         },
       }}
     >
-      {concealed ? <View style={styles.cover} /> : <View style={styles.root} onTouchStart={() => lifecycle.current?.touch()}>{children}</View>}
+      {concealed ? <View style={styles.cover} /> : <View style={styles.root} onTouchStart={() => lifecycle.current?.touch()} onFocus={() => lifecycle.current?.touch()}>{children}</View>}
     </SessionContext.Provider>
   );
 }
