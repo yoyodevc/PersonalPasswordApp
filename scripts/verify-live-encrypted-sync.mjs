@@ -7,7 +7,7 @@ import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 const project = 'https://xszvmjziukcjsjatasst.supabase.co';
-const fixtureKey = 'task23-live-encrypted-sync-20260929';
+const fixtureKey = process.argv[3] === '--adapter' ? 'task19-live-adapter-20260929' : 'task23-live-encrypted-sync-20260929';
 let fixture;
 try { fixture = JSON.parse(readFileSync(process.argv[2], 'utf8')); }
 catch { throw new Error('Unable to load encrypted-sync fixture configuration.'); }
@@ -32,8 +32,9 @@ const aes = {
   },
 };
 const modules = new Map();
+let adapterClient = null;
 function loadVault(name) {
-  if (!['crypto-v2', 'envelope-v2', 'envelope', 'schema'].includes(name)) throw new Error('Unexpected production module.');
+  if (!['crypto-v2', 'envelope-v2', 'envelope', 'schema', 'snapshot-api'].includes(name)) throw new Error('Unexpected production module.');
   if (modules.has(name)) return modules.get(name);
   const filename = fileURLToPath(new URL(`../src/vault/${name}.ts`, import.meta.url));
   const compiled = ts.transpileModule(readFileSync(filename, 'utf8'), {
@@ -42,6 +43,7 @@ function loadVault(name) {
   const exports = {};
   modules.set(name, exports);
   const dependency = (specifier) => {
+    if (specifier === './account-client') return { get accountClient() { return adapterClient; } };
     if (specifier === 'expo-crypto') return aes;
     if (specifier === '../../modules/password-crypto/src/PasswordCryptoModule') return {
       deriveArgon2id: async (message, nonce, passes, memory, parallelism) => new Uint8Array(argon2Sync('argon2id', { message, nonce, passes, memory, parallelism, tagLength: 32 })),
@@ -133,8 +135,65 @@ const entry = {
 };
 const payload = { schemaVersion: 1, vaultId: fixture.vaultId, createdUtc: now, updatedUtc: now, settings: { idleLockMinutes: 5 }, entries: [entry] };
 let created; let opened;
+async function verifyAppAdapter() {
+  const api = loadVault('snapshot-api');
+  const use = async (actor, operation) => {
+    adapterClient = actor;
+    try { return await operation(); }
+    finally { adapterClient = null; }
+  };
+  const read = (actor) => use(actor, () => api.readRemoteSnapshot(AbortSignal.timeout(15000)));
+  const write = (actor, revision, envelope) => use(actor, () => api.writeRemoteSnapshot(revision, envelope, AbortSignal.timeout(15000)));
+  const denied = async (operation, errorType, label) => {
+    let caught;
+    try { await operation(); } catch (error) { caught = error; }
+    check(caught instanceof errorType, label);
+  };
+  await signIn(first, fixture.users[0]);
+  await denied(() => read(first), api.SnapshotMfaError, 'Production adapter denies AAL1 download');
+  await denied(() => write(first, 0, created.encrypted), api.SnapshotMfaError, 'Production adapter denies AAL1 upload');
+  const factor = await enroll(first, 'Task19 adapter owner');
+  await verify(first, factor);
+  check(await write(first, 0, created.encrypted) === 1, 'Production adapter commits real ciphertext at revision one');
+  await signIn(second, fixture.users[0]);
+  await verify(second, factor);
+  const downloaded = await read(second);
+  check(downloaded?.vaultId === fixture.vaultId && downloaded.revision === 1 && Buffer.from(downloaded.envelope).equals(Buffer.from(created.encrypted)), 'Production adapter validates and decodes the exact owner snapshot');
+  opened = await openVaultV2(downloaded.envelope, password);
+  check(JSON.stringify(opened.payload) === JSON.stringify(payload), 'Adapter download authenticates and decrypts the original synthetic credential');
+  const updated = { ...opened.payload, entries: [{ ...entry, password: 'Task19AdapterUpdatedCredentialSentinel' }] };
+  const winning = await saveVaultV2(updated, opened.key, downloaded.envelope);
+  check(await write(second, 1, winning) === 2, 'Production adapter commits the second-client encrypted update');
+  const candidate = created.encrypted.slice();
+  await denied(() => write(first, 1, candidate), api.SnapshotConflictError, 'Production adapter maps a real stale revision to SnapshotConflictError');
+  check(Buffer.from(candidate).equals(Buffer.from(created.encrypted)), 'Adapter conflict leaves the local encrypted candidate unchanged');
+  const remote = await read(first);
+  check(remote?.revision === 2 && Buffer.from(remote.envelope).equals(Buffer.from(winning)), 'Adapter conflict preserves the winning remote ciphertext');
+  const reopened = await openVaultV2(remote.envelope, password);
+  try { check(JSON.stringify(reopened.payload) === JSON.stringify(updated), 'Winning adapter download authenticates and decrypts the updated credential'); }
+  finally { reopened.key.fill(0); }
+  await signIn(foreign, fixture.users[1]);
+  const foreignFactor = await enroll(foreign, 'Task19 adapter foreign');
+  await verify(foreign, foreignFactor);
+  check(await read(foreign) === null, 'Production adapter returns no owner snapshot to another real AAL2 account');
+  await denied(() => write(foreign, 2, candidate), api.SnapshotConflictError, 'Production adapter cannot overwrite a foreign-owner revision');
+  const intact = await read(first);
+  check(intact?.revision === 2 && Buffer.from(intact.envelope).equals(Buffer.from(winning)), 'Foreign adapter requests preserve the owner ciphertext');
+  const revoke = await first.auth.signOut({ scope: 'others' });
+  check(!revoke.error, 'Supported provider logout revokes the second owner session');
+  await denied(() => read(second), api.SnapshotSessionRevokedError, 'Production adapter maps the next revoked-session download to SnapshotSessionRevokedError');
+  await denied(() => write(second, 2, winning), api.SnapshotSessionRevokedError, 'Production adapter maps the next revoked-session upload to SnapshotSessionRevokedError');
+  const retained = await read(first);
+  check(retained?.revision === 2 && Buffer.from(retained.envelope).equals(Buffer.from(winning)), 'Other-session revocation preserves current-session access and encrypted data');
+  check(await read(foreign) === null, 'Owner session revocation preserves the separate-account session');
+  const evidence = { result: 'PASS', recordedAt: new Date().toISOString(), fixture: fixtureKey, runtime: process.version, boundary: 'Production snapshot-api and envelope modules; account client supplied by isolated real SDK sessions; Node native-crypto adapters', checks };
+  writeFileSync(new URL('../docs/task19-live-adapter-capture.json', import.meta.url), JSON.stringify(evidence, null, 2) + '\n', { flag: 'wx' });
+}
 try {
   created = await createVaultV2(payload, password, { iterations: 2, memoryKiB: 19456, parallelism: 1 });
+  if (process.argv[3] === '--adapter') {
+    await verifyAppAdapter();
+  } else {
   await signIn(first, fixture.users[0]);
   const factor = await enroll(first, 'Task23 owner fixture');
   await verify(first, factor);
@@ -176,6 +235,7 @@ try {
   const serialized = JSON.stringify(capture, null, 2);
   check(!Object.values(entry).filter((value) => typeof value === 'string' && value.startsWith('Task23')).concat(entry.tags, updated.entries[0].password, stalePayload.entries[0].notes).some((value) => serialized.includes(value)), 'Captured request and server records expose no synthetic credential or label sentinels');
   writeFileSync(new URL('../docs/task23-ciphertext-capture.json', import.meta.url), JSON.stringify({ ...capture, checks }, null, 2) + '\n', { flag: 'wx' });
+  }
   console.log(JSON.stringify({ result: 'PASS', fixture: fixtureKey, checks }, null, 2));
 } catch {
   console.log(JSON.stringify({ result: 'FAIL', fixture: fixtureKey, failedCheck: failedCheck ?? 'Request could not be completed', completedChecks: checks.length }));

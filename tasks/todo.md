@@ -275,6 +275,8 @@ Evidence: eleven focused tests passed across transport, sync screen, and VaultSe
 
 - [ ] Demonstrate one synthetic record on two clients and ciphertext-only server storage; record cross-account denial and conflict-preservation evidence.
 
+Additional live transport evidence: 29 checks passed through the production snapshot adapter using real password/TOTP sessions and genuine encrypted records. The adapter denied AAL1, validated/downloaded/decrypted owner bytes, mapped stale revisions to conflicts, preserved winning ciphertext, denied cross-account access, and mapped the next revoked-session read/write to its revocation error after supported provider logout. See `docs/task19-live-adapter-evidence.md`. Native bridges, UI consent and durable local restore were not exercised; the actual app walkthrough remains open.
+
 ## Phase 7 — MFA and session management
 
 ### 20. Add TOTP MFA to account authentication — M
