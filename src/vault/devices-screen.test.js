@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import DevicesScreen from '../../app/devices';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { useAccount } from './account-context';
 import { useVaultSession } from './session-context';
 import { listDeviceSessions, revokeDeviceSessions } from './account-devices';
@@ -59,8 +59,15 @@ it('requires explicit confirmation and clears password/code before signing out a
     root.root.findByProps({ accessibilityLabel: 'Device action account password' }).props.onChangeText('synthetic-password');
     root.root.findByProps({ accessibilityLabel: 'Device action authenticator code' }).props.onChangeText('123456');
   });
+  const action = () => root.root.findByProps({ testID: 'revoke-session-fixture-session' });
+  expect(action().props.focusable).toBe(true);
+  await act(async () => { action().props.onFocus(); });
+  expect(StyleSheet.flatten(action().props.style).borderColor).toBe('#FFFFFF');
+  await act(async () => { action().props.onBlur(); });
+  expect(StyleSheet.flatten(action().props.style).borderColor).toBe('transparent');
   await act(async () => { root.root.findByProps({ testID: 'revoke-session-fixture-session' }).props.onPress(); });
   expect(revokeDeviceSessions).not.toHaveBeenCalled();
+  expect(action().props.focusable).toBe(false);
   expect(root.root.findByProps({ accessibilityLabel: 'Device action account password' }).props.value).toBe('');
   expect(root.root.findByProps({ accessibilityLabel: 'Device action authenticator code' }).props.value).toBe('');
   await act(async () => { dialog.mock.calls.at(-1)[2].find((button) => button.text === 'Sign out').onPress(); });

@@ -157,3 +157,12 @@ show the focus outline. The focused account action regression passed, checking
 focus/blur feedback and availability before credentials, after credentials and
 while busy. This is component-level evidence; native keyboard navigation remains
 open. The release APK inspected above predates this account-screen change.
+
+## Device-management keyboard-focus feedback
+
+Device loading, session revocation, authenticator selection and navigation actions
+now show the same reserved two-pixel focus outline. Disabled actions are not
+keyboard-focusable. The focused revocation regression passed, including visible
+focus/blur feedback, explicit confirmation, credential clearing and removal from
+keyboard focus after the credentials are cleared. Native keyboard navigation is
+still unverified, and the inspected release APK predates this change.
