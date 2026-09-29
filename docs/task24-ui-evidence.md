@@ -376,6 +376,26 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Native typing activity and inactivity verification
+
+On 2026-09-29, production APK SHA-256
+`99055B386218FA624CF3A70738A76AD89CC3A901B66C5E37114EA8E0022F34CD`
+was installed as the approved app update in synthetic Android user 10. The vault
+was unlocked and the search field received one native keyboard character every
+40 seconds through 280.9 seconds, without any subsequent focus change.
+
+At 329.3 seconds after initial focus, the vault remained open beyond its original
+five-minute deadline. The native hierarchy confirmed that the search field was
+still focused and contained all seven typed characters. No further input was
+sent. At the final observation, 312.8 seconds after the last character, the vault
+was locked. This records the observed state, not the precise native lock time.
+The existing focused regression verifies the exact five-minute threshold.
+
+The app process remained PID 20782 throughout both observations. Saved records
+were unchanged. This verifies the corrected same-field typing behavior in the
+native search field; it does not establish complete keyboard navigation or
+accessibility coverage on every screen. Task 24 remains open.
+
 ## Typing activity correction
 
 The vault, account, authenticator, device and sync text fields now report native
@@ -391,7 +411,7 @@ the test was corrected to invoke the rendered native input's callback.
 
 The production release build passed. Its APK SHA-256 is
 `99055B386218FA624CF3A70738A76AD89CC3A901B66C5E37114EA8E0022F34CD`.
-The native timing check has not yet been repeated with this corrected APK.
+The native timing check for this corrected APK is recorded above.
 The keyboard and accessibility gate remains open.
 
 ## Native typing does not reset the idle timer
