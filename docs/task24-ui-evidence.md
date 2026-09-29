@@ -84,3 +84,15 @@ A subsequent configuration-only check used `help --no-daemon --offline --quiet`
 through the same temporary drive path. It failed with the same settings `cmd`
 exit status 1. Starting a fresh Gradle process did not resolve the short-path
 configuration failure; the temporary alias was removed again.
+
+A Windows-only Expo configuration modifier then passed
+`-DCMAKE_OBJECT_PATH_MAX=128` to CMake through Android `defaultConfig`.
+Prebuild succeeded, but the release build again failed on the same overlong
+gesture-handler object filename. The unsuccessful modifier, config entry and
+its generated Gradle block were removed. No build fix is claimed.
+
+This bounded attempt used the documented [CMake object-path limit](https://cmake.org/cmake/help/latest/variable/CMAKE_OBJECT_PATH_MAX.html),
+[Android CMake arguments](https://developer.android.com/studio/projects/gradle-external-native-builds)
+and [Expo Gradle modifier](https://docs.expo.dev/config-plugins/mods/).
+These sources establish the configuration mechanism, not that it resolves
+this project's native build failure.
