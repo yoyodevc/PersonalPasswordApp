@@ -98,3 +98,29 @@ This bounded attempt used the documented [CMake object-path limit](https://cmake
 and [Expo Gradle modifier](https://docs.expo.dev/config-plugins/mods/).
 These sources establish the configuration mechanism, not that it resolves
 this project's native build failure.
+
+## Successful release packaging with shorter native staging
+
+The failed object directory itself was 179 characters long, already exceeding
+the attempted 128-character limit. A Windows-only
+[Expo config modifier](../plugins/with-windows-native-staging.cjs) instead sets
+the app's native build staging directory to workspace `.cxx`, shortening that
+directory prefix by 12 characters. The generated cache is ignored by Git.
+The [Android staging-directory API](https://developer.android.com/reference/tools/gradle-api/9.0/com/android/build/api/dsl/Cmake)
+supports this location outside the temporary `build` folder.
+
+Offline prebuild succeeded without installing packages or changing package
+versions. `:app:assembleRelease --offline --quiet` then completed successfully
+from the original workspace path. Metro bundled 1,400 modules into the release
+build, including the current UI changes. No temporary drive alias was used.
+
+A fresh, nonempty APK was confirmed by file metadata at
+`android/app/build/outputs/apk/release/app-release.apk`: 101,968,029 bytes,
+last written 2026-09-29 02:41:34 UTC. The source includes the UI at `5d38f32`
+plus the Windows staging change recorded alongside this evidence.
+
+This result supersedes the earlier packaging failures. It proves release-variant
+build and bundle generation, not installed runtime behavior, signing suitability,
+merged-manifest protection, native accessibility, phone walkthroughs or publication.
+All native acceptance checks remain open, and the `expo-system-ui` warning
+still requires checking actual system-theme behavior.
