@@ -156,7 +156,7 @@ export default function SyncScreen() {
         </> : null}
         {comparison ? <Button title="Use this device’s saved vault" disabled={!enabled || busy || (!!comparison.remote && !comparison.preview)} onPress={() => choose('local')} /> : null}
       </>}
-      {busy ? <ActivityIndicator accessibilityLabel="Sync in progress" /> : null}
+      {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Sync in progress" /> : null}
       {message || vault.error ? <Text accessibilityRole="alert" style={text}>{message ?? vault.error}</Text> : null}
       <Button title="Back to vault" onPress={() => router.replace('/')} />
     </ScrollView>

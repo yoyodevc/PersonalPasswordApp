@@ -141,7 +141,7 @@ export default function MfaScreen() {
           <Button title="Replace authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('replace')} />
         </> : null}
       </>}
-      {busy ? <ActivityIndicator accessibilityLabel="Updating account MFA" /> : null}
+      {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Updating account MFA" /> : null}
       {message ? <Text accessibilityRole="alert" style={text}>{message}</Text> : null}
       <Button title="Back to account" onPress={() => router.replace('/account')} />
     </ScrollView>

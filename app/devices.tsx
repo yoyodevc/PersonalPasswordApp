@@ -124,7 +124,7 @@ export default function DevicesScreen() {
         <Text style={textStyle}>These are your active account sessions. Last activity reflects sign-in or token refresh, and may not show the last time a device was used.</Text>
         <Text style={textStyle}>Signing out does not erase encrypted vault copies stored on a device.</Text>
         <Pressable disabled={working} accessibilityRole="button" accessibilityState={{ disabled: working, busy: working }} accessibilityLabel="Load account devices" style={[styles.button, working && styles.disabledButton]} onPress={() => { void load(); }}><Text style={styles.buttonText}>{devices ? 'Refresh devices' : 'Load devices'}</Text></Pressable>
-        {busy ? <ActivityIndicator accessibilityLabel="Loading devices" /> : null}
+        {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Loading devices" /> : null}
         {devices?.length === 0 ? <Text style={textStyle}>No active account sessions found.</Text> : null}
         {devices?.map((device) => <View key={device.id} style={styles.section}>
           <Text style={textStyle}>{device.label}{device.current ? ' · Current session' : ''}</Text>
