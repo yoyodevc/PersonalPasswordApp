@@ -187,6 +187,15 @@ It is 101,970,297 bytes, last written 2026-09-29 02:55:53 UTC, with SHA-256
 This replaces the earlier APK at that path; no installation or device walkthrough
 was performed. Task 24's native acceptance checks remain open.
 
+## Source readiness for large text
+
+A scoped search of `app` and `src/ui` on 2026-09-29 found no explicit
+`allowFontScaling` override, `maxFontSizeMultiplier`, `numberOfLines`, fixed
+`height` or `overflow` clipping in their TS/TSX source. Existing inputs and
+buttons use minimum heights rather than fixed heights. This establishes only
+the absence of these source-level constraints; 200% font rendering, scrolling,
+landscape layout and actual touch-target dimensions still require native checks.
+
 ## Reduced-motion button feedback
 
 The main vault's press feedback no longer scales buttons. Press feedback retains
