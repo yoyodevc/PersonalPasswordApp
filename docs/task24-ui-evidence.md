@@ -268,6 +268,26 @@ The keyboard was dismissed and original user-10 settings restored: text scale
 landscape reachability and keyboard activation, not a complete keyboard or
 landscape walkthrough across all screens.
 
+## Native synthetic vault creation, masking and states
+
+In user 10, a 20-character synthetic master password was entered into the real
+release form. Both native password fields reported `password=true`; their
+hierarchies contained masked bullets rather than the synthetic plaintext.
+A native Tab key event moved focus from Master password to Confirm password.
+The matching confirmation was entered only after that focus was observed.
+
+Submitting the observed Create vault button produced an accessible `Working`
+state, followed by `Your vault` and `0 records · All changes saved`. The empty
+vault also reported `No credential passwords to analyze.` and
+`No matching records.` The unlocked app window still reported `SECURE`.
+This verifies the installed creation flow, masking, one keyboard focus transition,
+loading/empty states and protection activation on the unlocked screen. No real
+user or account credentials were used; the synthetic vault remains in the
+separate verification profile for subsequent walkthroughs.
+
+This is not yet persistence/unlock, screenshot-blocking, TalkBack speech,
+full keyboard navigation or a complete walkthrough of other screens.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
