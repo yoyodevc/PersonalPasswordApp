@@ -376,6 +376,35 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Production screenshot blocking with a rendering control
+
+On 2026-09-29, production APK SHA-256
+`99055B386218FA624CF3A70738A76AD89CC3A901B66C5E37114EA8E0022F34CD`
+was checked in synthetic Android user 10 with the normal Android `screencap -p`
+command. Native hierarchy inspection confirmed the locked vault screen before
+capture. Its app window had `SECURE` set. The resulting 1080×2400 image showed
+black app content and the system Back icon, with no vault text or controls.
+
+The same capture command rendered the unchanged, non-secure TalkBack settings
+screen normally. This provides a rendering control rather than relying solely
+on a black production image. TalkBack and touch exploration remained disabled.
+
+After unlocking, native inspection confirmed `Your vault`, the saved synthetic
+note, the same app process PID 20782 and the `SECURE` window flag. The unlocked
+capture also hid the app content. Both production images had SHA-256
+`10BBF7BBD37511E3F1DEA6942335DB149312AB76A970BE9CA73F600D6B3100EC`.
+The settings control image had SHA-256
+`F19B01171E1FDEAA76A435E31D59B1C2AD83BC5D6DC479D70F370FDA308B65EE`.
+Local scratch artifacts are `.codex/task24-ui/production-secure.png`,
+`production-unlocked-secure.png` and `normal-capture-control.png`.
+
+A Reveal tap did not produce a confirmed plaintext-body observation. A fresh
+check still found `Reveal` and no synthetic body text, so the unlocked screenshot
+is recorded as a masked-record check. This does not verify capture protection
+during confirmed plaintext reveal, startup transitions, screen recording, recents
+previews, other Android versions or physical phones. Production protection was
+not disabled or modified. The wider Task 24 and release gates remain open.
+
 ## Native TalkBack speech diagnostics on the locked vault
 
 On 2026-09-29, the installed production APK with SHA-256
