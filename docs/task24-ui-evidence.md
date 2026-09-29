@@ -175,3 +175,14 @@ to the light/dark button background. Calculated outline contrast is 10.70:1 for
 light secondary buttons, 9.85:1 for dark secondary buttons and 5.47:1 for primary
 buttons. TSX syntax parsing passed. These checks do not prove Android focus event
 delivery or keyboard navigation; the inspected APK also predates this change.
+
+## Updated release APK with keyboard-focus changes
+
+An offline release rebuild at source commit `031410c` completed successfully on
+2026-09-29, bundling 1,400 modules. The APK at the same release output path now
+includes the account, device-management and main-vault focus changes above.
+It is 101,970,297 bytes, last written 2026-09-29 02:55:53 UTC, with SHA-256
+`8a97b4e4c515273ff2973206a34dcc5e71c8217cffe77b8b846acc62b0edada2`.
+`apksigner verify --print-certs` succeeded with the same Android Debug certificate.
+This replaces the earlier APK at that path; no installation or device walkthrough
+was performed. Task 24's native acceptance checks remain open.
