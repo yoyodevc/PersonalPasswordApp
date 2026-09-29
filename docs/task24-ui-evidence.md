@@ -124,3 +124,27 @@ build and bundle generation, not installed runtime behavior, signing suitability
 merged-manifest protection, native accessibility, phone walkthroughs or publication.
 All native acceptance checks remain open, and the `expo-system-ui` warning
 still requires checking actual system-theme behavior.
+
+## Packaged manifest and signing inspection
+
+On 2026-09-29, Android SDK 36 `aapt` inspected the fresh release APK directly.
+The package is `com.yoyodev.personalpasswordapp`, version 1.1.1 (code 2),
+minimum SDK 24 and target SDK 36. The packaged manifest has `allowBackup=false`
+and no `debuggable` attribute; `aapt dump badging` reports no
+`application-debuggable` flag. INTERNET is present for the implemented sync
+features. READ_MEDIA_IMAGES is also present; its necessity remains unverified.
+
+The manifest references the packaged SecureStore backup and extraction rules.
+Resolving their resource IDs and inspecting both compiled XML resources confirms
+that `SecureStore` shared preferences are excluded from legacy backup, cloud
+backup and device transfer. These rules do not establish runtime storage or
+screen-capture protection.
+
+Android SDK 36 `apksigner verify --print-certs` succeeded. The signer is
+`CN=Android Debug, OU=Android, O=Unknown, L=Unknown, ST=Unknown, C=US`, with
+certificate SHA-256
+`fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c`.
+This APK is suitable only for verification under its current signing setup;
+user-approved production signing remains open. No APK was installed or published
+during this inspection. Native accessibility and actual screen protection still
+require installed-device verification.
