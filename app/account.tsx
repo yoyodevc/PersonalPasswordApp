@@ -19,7 +19,7 @@ export default function AccountScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[textStyle, styles.heading]}>Account</Text>
       <Text style={textStyle}>Your account password is separate from your vault master password. Account sign-in cannot unlock or recover your vault.</Text>
-      {status === 'unconfigured' ? <Text style={textStyle}>Account setup is not available yet. You can keep using your local vault.</Text> : status === 'starting' ? <ActivityIndicator accessibilityLabel="Loading account" /> : user ? <View style={styles.section}>
+      {status === 'unconfigured' ? <Text style={textStyle}>Account setup is not available yet. You can keep using your local vault.</Text> : status === 'starting' ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Loading account" /> : user ? <View style={styles.section}>
         <Text style={textStyle}>Signed in as {user.email || 'your account'}</Text>
         <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} style={[styles.button, busy && styles.disabledButton]} onPress={() => router.push('/mfa')}><Text style={styles.buttonText}>Account authenticator</Text></Pressable>
         <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ disabled: busy, busy }} style={[styles.button, busy && styles.disabledButton]} onPress={() => router.push('/devices')}><Text style={styles.buttonText}>Account devices</Text></Pressable>
@@ -32,7 +32,7 @@ export default function AccountScreen() {
       </View>}
       {error ? <Text accessibilityRole="alert" style={textStyle}>{error}</Text> : null}
       {message ? <Text style={textStyle}>{message}</Text> : null}
-      {busy ? <ActivityIndicator accessibilityLabel="Updating account" /> : null}
+      {busy ? <ActivityIndicator color={dark ? '#5EEAD4' : '#0F766E'} accessibilityLabel="Updating account" /> : null}
       <Pressable accessibilityRole="button" style={styles.button} onPress={() => router.replace('/')}><Text style={styles.buttonText}>Back to vault</Text></Pressable>
     </ScrollView>
   </SafeAreaView>;
