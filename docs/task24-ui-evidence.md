@@ -607,6 +607,23 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Current release artifact manifest and signing check
+
+For the rebuilt APK above, `apksigner verify --verbose` reported v2 signature
+verification `true`, one signer, and v1/v3/v4/SourceStamp verification `false`.
+`aapt dump badging` reported package
+`com.yoyodev.personalpasswordapp`, version `1.1.1`/code `2`, compile/target API
+36, and permissions limited to the documented network, vibration, media-image,
+screen-capture-detection, biometric and app-private receiver entries. It did not
+report an `application-debuggable` flag. The manifest source continues to declare
+`android:allowBackup="false"` and the secure backup rule resources.
+
+This confirms the current artifact's expected identity, v2 signing and backup
+metadata. It does not establish approved production signing: the single signer
+is the existing Android debug certificate. It also does not prove OEM backup
+behavior, screen-capture protection on a physical device or publication. Those
+Task 25 and release gates remain open.
+
 ## Current release artifact rebuild
 
 On 2026-09-30, the current source rebuilt the release APK with the cached
