@@ -607,6 +607,14 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Current TypeScript and configuration checks
+
+On 2026-09-30, `npm run typecheck --silent` completed with exit code `0`, and
+`node scripts/verify-config.mjs` completed with `Expo security config okay`.
+Together these checks cover current TypeScript consistency and the repository
+configuration verifier. They do not replace native runtime, physical-device,
+production-signing, signed-in or backup/restore verification.
+
 ## Current configuration verifier
 
 On 2026-09-30, `node scripts/verify-config.mjs` completed successfully with
