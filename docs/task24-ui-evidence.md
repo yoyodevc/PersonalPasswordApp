@@ -487,6 +487,29 @@ Cancel-to-Update was not included in this reverse check. No text was entered
 and no update or save action was activated. The app was backgrounded through
 Android Settings to end the check without changing preferences.
 
+## Backup keyboard access at 200% landscape fonts
+
+On 2026-09-30, the corrected production APK documented below was checked in
+synthetic Android user 10 with font scale read back as `2.0`. The native hierarchy
+reported rotation `1`, root bounds `[0,0][2400,1080]` and scroll viewport
+`[0,63][2400,1017]`. Initial swipes over the password fields stopped before the
+backup panel; scrolling from the outer form margin reached the backup input.
+
+The empty Backup master password field reported masking and measured 169px high.
+Tab reached Choose backup, which scrolled fully into the viewport at
+`[468,849][1932,1017]`. Shift+Tab returned to the backup password field, then
+Export backup. Both actions measured 168px high, exceeding 48dp at the emulator's
+2.625px/dp density. All observed focused controls were inside the scroll viewport.
+Native captures are retained locally as
+`.codex/task24-ui/task24-backup-large-{initial,forward,reverse-password,reverse-export}.xml`.
+
+No backup password was entered, no backup action was activated, and no vault
+record was changed. Font scale, rotation and automatic rotation were restored
+and read back as `1.0`, `0` and `1`; the app was backgrounded through Android
+Settings. This verifies the focused large-font landscape keyboard path and
+measured targets, not visual styling, TalkBack, file selection, export or restore.
+The broad Task 24 acceptance boxes remain open.
+
 ## Backup form keyboard-order regression
 
 On 2026-09-30, the original backup panel in synthetic Android user 10 skipped
