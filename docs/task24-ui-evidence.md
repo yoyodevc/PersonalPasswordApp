@@ -487,6 +487,28 @@ Cancel-to-Update was not included in this reverse check. No text was entered
 and no update or save action was activated. The app was backgrounded through
 Android Settings to end the check without changing preferences.
 
+## Add login keyboard access at 200% landscape fonts
+
+On 2026-09-30, the existing synthetic vault in Android user 10 was unlocked
+without changing its records. Font scale was read back as `2.0`; the native
+hierarchy reported landscape rotation `1` and root bounds `[0,0][2400,1080]`.
+Native Tab navigation reached the Add login form without activating Edit,
+Delete, Reveal or the Create a secure note switch.
+
+Within the form, focus followed title, username, password, Generate password,
+url, notes, Favorite record, Folder, Tags and Add login in order. The password
+input reported `password="true"`. All focused form controls scrolled fully
+inside the viewport. Text inputs were 169–170 pixels high, except multiline
+notes at 231 pixels; the Generate and Add actions were 169 pixels high, and
+Favorite was 126 pixels high. These meet the 48dp minimum at 420dpi.
+
+No form text was entered and no generation, Add or Save action was activated.
+Original font scale `1.0`, rotation `0` and accelerometer rotation `1` were
+restored and read back, then the app was backgrounded through Android Settings.
+This covers forward keyboard reachability, password masking and measured
+geometry for the empty Add login state. It does not prove submission, reverse
+order at large fonts, rendered text/focus borders, TalkBack or all form states.
+
 ## Empty Account email TalkBack announcement
 
 On 2026-09-30, the installed TalkBack 15.0 service was temporarily enabled in
