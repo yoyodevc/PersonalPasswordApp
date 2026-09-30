@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused password-analysis suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/password-analysis.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 3 tests. Coverage
+includes exact non-empty password-reuse grouping, separate affected-credential
+counts, exclusion of notes, comparison without normalization, edit/delete
+updates and no analysis data outside an unlocked session.
+
+This is deterministic local password-analysis evidence for Tasks 10 and 24. It
+does not prove native dashboard rendering, live breach checks, physical-device
+privacy or complete accessibility coverage.
+
 ## Focused breach-check suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/breach-checks.test.js
