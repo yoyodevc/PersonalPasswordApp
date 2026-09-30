@@ -607,6 +607,19 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused sync-screen suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/sync-screen.test.js
+--runInBand --verbose` passed with exit code `0`: 1 suite and 7 tests. Coverage
+includes MFA guidance after sync denial, vault lock/sign-out on server revocation,
+inspection and explicit consent before remote replacement, offline retry without
+local-byte changes, concurrent-version preservation, failed remote
+authentication, and cancellation of in-flight download/consent after locking.
+
+This is controlled sync-screen evidence for Tasks 19 and 23. It does not prove
+native sync UI, live two-client Android behavior, physical-device network
+handling, MFA provider interaction or the complete conflict walkthrough.
+
 ## Focused device-revocation suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/device-revocation.test.ts
