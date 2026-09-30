@@ -430,6 +430,27 @@ four native inputs were enabled and reported focusable in the Update-state
 hierarchy. Full keyboard access to the editor fields therefore remains
 unproved and needs investigation; this check does not close that requirement.
 
+### Directional entry and field-to-field navigation
+
+A follow-up on 2026-09-30 reproduced Shift+Tab from Update secure note going
+directly to Delete. From Delete, the native Down key focused the title input.
+Tab then focused Note body; the title was still `Task24SyntheticNote`. Further
+Tab presses focused Folder, Tags, Favorite record, Saved, Enable password
+autofill and Change master password. Update secure note and Cancel edit were
+skipped on this path. No input text was entered and no update or save action
+was activated.
+
+The four text fields are therefore keyboard-reachable through directional entry,
+but their Tab order relative to switches and buttons remains inconsistent.
+The matching React Native
+[0.86.3 TextInput implementation](https://github.com/facebook/react-native/blob/v0.86.3/packages/react-native/Libraries/Components/TextInput/TextInput.js)
+defaults focusable to true; a missing explicit focusable prop is not established
+as the cause. No speculative source change was made. Backgrounding through
+Android Settings and returning to the app ended the check with Vault locked,
+the editor absent and the synthetic body absent from the native hierarchy.
+No Android preference was changed. Root cause and a verified correction remain
+open; this evidence does not establish complete external-keyboard navigation.
+
 ## Native keyboard Reveal and Hide
 
 On 2026-09-30, the existing synthetic note in Android user 10 was checked in
