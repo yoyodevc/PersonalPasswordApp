@@ -531,6 +531,30 @@ This verifies the reproduced keyboard-order correction in normal portrait mode;
 large fonts, TalkBack, file selection, export and restore remain outside this
 focused regression. No broad Task 24 checklist item is closed by this check.
 
+## Master-password keyboard access at 200% landscape fonts
+
+On 2026-09-30, the corrected production APK with SHA-256
+`47A93E829BCC74206A1EBE60C67FAA652189A332C956FB14813608B3BB94C6E6`
+was checked in synthetic Android user 10. Font scale was read back as `2.0`;
+the native hierarchy reported rotation `1`, root bounds `[0,0][2400,1080]`
+and scroll viewport `[0,63][2400,1017]`. The initial bounded setup scroll stopped
+in the record editor; additional margin scrolling reached the password panel.
+
+Tab from Current master password reached New master password, Confirm new master
+password and Change master password. Shift+Tab returned through Confirm, New and
+Current master password in order. Every observed input was empty and reported
+`password="true"`. Focused inputs measured 169–170px high and the action measured
+169px, exceeding 48dp at 2.625px/dp. Each focused control scrolled inside the
+viewport. Native captures are retained locally as
+`.codex/task24-ui/task24-master-large-{initial,new,confirm,action,reverse-confirm,reverse-new,reverse-current}.xml`.
+
+No password-change action was activated, no form password was entered, and no
+vault record was changed. Font scale, rotation and automatic rotation were
+restored and read back as `1.0`, `0` and `1`; the app was backgrounded through
+Android Settings. This verifies the focused large-font landscape keyboard path
+and measured targets, not visual styling, TalkBack or password-change execution.
+The broad Task 24 acceptance boxes remain open.
+
 ## Master-password form keyboard-order regression
 
 On 2026-09-30, the production app in synthetic Android user 10 was checked at
