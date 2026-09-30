@@ -414,6 +414,22 @@ authenticator and device-screen checks remain pending fixture creation and
 successful native sign-in. This dashboard observation is not evidence that
 those app screens or account flows pass.
 
+## Native keyboard Reveal and Hide
+
+On 2026-09-30, the existing synthetic note in Android user 10 was checked in
+the production app on the API 35 emulator, with process ID `10067`. After
+unlocking the synthetic vault, native Tab navigation reached Favorites and then
+Reveal. Enter revealed the note; inspection 3.3 seconds later found the synthetic
+body, the Hide action and keyboard focus retained on that action, whose content
+description had changed to `Hide`.
+
+Enter activated Hide 3.4 seconds after reveal. Inspection at 6.6 seconds found
+the masked body and Reveal action, with the synthetic plaintext absent from
+the native UI hierarchy. This was before the 15-second automatic reveal timeout,
+so it verifies manual keyboard masking rather than timeout masking. No record
+or Android preference was changed. This focused check does not establish all
+keyboard paths, TalkBack behavior, every theme or physical-phone behavior.
+
 ## Master-password TalkBack announcement
 
 On 2026-09-30, the locked vault's visible master-password label and explicit
