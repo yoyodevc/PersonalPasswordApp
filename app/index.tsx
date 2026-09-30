@@ -275,7 +275,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
         });
       }} />
       </View>
-      <View style={[styles.panel, dark && styles.darkRow]}>
+      <View collapsable={false} style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Encrypted backup</Text>
       <Text style={[styles.small, dark && styles.darkText]}>Only encrypted data is exported. Save changes first. Your chosen storage provider may save it online.</Text>
       <Button title="Export backup" onPress={() => {

@@ -487,6 +487,27 @@ Cancel-to-Update was not included in this reverse check. No text was entered
 and no update or save action was activated. The app was backgrounded through
 Android Settings to end the check without changing preferences.
 
+## Backup form keyboard-order regression
+
+On 2026-09-30, the original backup panel in synthetic Android user 10 skipped
+Choose backup when Tab was pressed from the empty Backup master password field,
+moving focus to Lock vault. The backup panel now has `collapsable={false}` to
+preserve its native hierarchy, matching the verified editor and password-change
+panel corrections. The offline release build exited successfully. Its APK had
+SHA-256 `47A93E829BCC74206A1EBE60C67FAA652189A332C956FB14813608B3BB94C6E6`
+and was successfully installed only in the existing synthetic Android user 10.
+
+In the updated app, the empty Backup master password field reported
+`password="true"`. Tab reached Choose backup; Shift+Tab returned to Backup master
+password, and another Shift+Tab reached Export backup. All three focused controls
+were fully inside the portrait viewport. Native hierarchy captures are retained
+locally as `.codex/task24-ui/task24-backup-fork-{initial,forward,reverse-password,reverse-export}.xml`.
+No backup password was entered, no backup action was activated, and no vault
+record was changed. The app was backgrounded through Android Settings afterward.
+This verifies the reproduced keyboard-order correction in normal portrait mode;
+large fonts, TalkBack, file selection, export and restore remain outside this
+focused regression. No broad Task 24 checklist item is closed by this check.
+
 ## Master-password form keyboard-order regression
 
 On 2026-09-30, the production app in synthetic Android user 10 was checked at
