@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused file-store recovery suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/file-store.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 3 tests. Coverage
+includes serialized commits, refusal to replace an existing file during create,
+continued use after a failed commit and recovery of the serialized previous
+generation.
+
+This is deterministic storage-layer evidence for Tasks 2, 5 and 10. It does not
+prove Android AtomicFile behavior, physical storage failures, process death,
+backup file-picker interaction or a real-device restore walkthrough.
+
 ## Focused lifecycle-lock suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/lifecycle.test.ts
