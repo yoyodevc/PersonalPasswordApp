@@ -401,6 +401,19 @@ not visual rendering, TalkBack speech, authenticated Sync states, or complete
 inset and accessibility coverage on every screen. Authenticator and device
 screens require a signed-in account and remain outside this check.
 
+### Authenticated-screen fixture handoff
+
+On 2026-09-30, the signed-in Supabase dashboard for project
+`xszvmjziukcjsjatasst` exposed Authentication > Users > Create a new user.
+The email and password fields were empty, Auto confirm user was checked, and
+the form stated that no confirmation email would be sent. No user was created
+and no credentials were entered by the agent. The browser-control policy
+requires the user to enter and submit new authentication credentials; the
+prepared form was left open for that handoff. Native authenticated Sync,
+authenticator and device-screen checks remain pending fixture creation and
+successful native sign-in. This dashboard observation is not evidence that
+those app screens or account flows pass.
+
 ## Master-password TalkBack announcement
 
 On 2026-09-30, the locked vault's visible master-password label and explicit
