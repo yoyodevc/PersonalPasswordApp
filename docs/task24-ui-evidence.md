@@ -607,6 +607,15 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Current configuration verifier
+
+On 2026-09-30, `node scripts/verify-config.mjs` completed successfully with
+`Expo security config okay`. This verifies the repository's configured Android
+package, orientation and screen-protection settings covered by that script. It
+does not replace merged-manifest inspection, native screen-protection checks,
+physical-device testing, production signing or the remaining Task 25 release
+walkthrough.
+
 ## Tracked-source secret and signing-key scan
 
 On 2026-09-30, a tracked-file scan searched source and configuration for service
