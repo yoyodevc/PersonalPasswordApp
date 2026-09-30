@@ -607,6 +607,20 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused device-revocation suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/device-revocation.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 6 tests. Coverage
+includes rejecting failed password/MFA confirmation without session mutation,
+selected-session and scope requests after reauthentication, preservation of the
+newly authenticated session during other-session revocation, expired
+reauthentication rejection, current-device lock and credential clearing, and
+credential clearing when local SDK sign-out fails after confirmed revocation.
+
+This is controlled device-session policy evidence for Tasks 21 and 22. It does
+not prove native device screens, live provider interaction, physical-device
+behavior, or a real two-client Android vault walkthrough.
+
 ## Focused MFA security suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-mfa.test.ts
