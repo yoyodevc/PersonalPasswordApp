@@ -607,6 +607,30 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Native multi-window entry remains unverified
+
+On 2026-09-30, the API 35 emulator reported `true` for both
+`am supports-multiwindow` and `am supports-split-screen-multi-window`. Launching
+the production activity with `--windowingMode 3` did not establish split-screen:
+the native hierarchy retained root bounds `[0,0][1080,2400]`, and activity-stack
+output reported fullscreen window configuration. The vault remained locked.
+
+The synthetic user-10 `user_setup_complete` setting was temporarily changed
+from `0` to `1` to try the native recent-apps entry. An overview capture contained
+a task card and icon, but activating the observed icon returned to the locked
+app without exposing a split-screen menu. One corrected attempt with separate
+transition and settled captures likewise did not expose a split-screen control.
+The setting was restored and read back as `0`; the app was backgrounded through
+Android Settings. No vault credential, record or backup action was entered or
+changed during this attempt.
+
+Local native captures are retained as
+`.codex/task24-ui/task24-multiwindow-{launch,recents,menu,recents-reentry,recents-settled}.xml`.
+This records an unsuccessful test-entry setup, not an app multi-window failure
+or a passing resize check. A working native split-screen entry is still needed
+before layout, focus, locking and state continuity can be measured. Task 5
+multi-window and the broader Task 24 layout gates remain open.
+
 ## Native master-password confirmation failure and recovery
 
 On 2026-09-30, the production app in synthetic Android user 10 was checked
