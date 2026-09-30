@@ -607,6 +607,34 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Native master-password confirmation failure and recovery
+
+On 2026-09-30, the production app in synthetic Android user 10 was checked
+against its existing synthetic vault. The current master password, a proposed
+new password and an intentionally different confirmation were entered into the
+password-change form. Native inputs reported masking; character counts were
+20, 19 and 25 respectively, confirming different new/confirmation values before
+submission. TalkBack and verbose diagnostics remained disabled.
+
+Activating Change master password once displayed `master passwords do not match`
+at `[52,352][1027,403]`, inside the portrait viewport. All three form inputs then
+reported zero characters and remained masked. Saved was still visible. Scoped
+source inspection confirmed confirmation validation precedes opening the current
+envelope, rewrapping and replacing persisted vault bytes.
+
+After backgrounding and reopening, the locked vault was observed. The original
+master password successfully unlocked it again; `Task24SyntheticNote` remained
+visible and no Unsaved indicator was present. The app was backgrounded through
+Android Settings afterward. No master-password replacement, record mutation,
+save or backup action completed. Captures are retained locally as
+`.codex/task24-ui/task24-master-mismatch-{current-filled,new-filled,confirm-filled,submit-ready,result,recovery-locked,recovered}.xml`.
+
+This verifies one native pre-write password-change rejection, field clearing and
+recovery with the original password. It contributes to Task 10 failure-recovery
+and Task 24 error-state evidence; it does not verify wrong-current-password,
+storage/commit failure recovery, successful rewrapping, external backup restore,
+all themes or TalkBack. Those broader acceptance gates remain open.
+
 ## Master-password keyboard access at 200% landscape fonts
 
 On 2026-09-30, the corrected production APK with SHA-256
