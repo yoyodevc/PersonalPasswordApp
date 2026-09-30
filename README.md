@@ -15,9 +15,9 @@ npm run android
 
 ## Use
 
-Create a master password. Add a login, then press **Save changes**. Search, favorite, edit, delete, reveal, and copy entries. The vault locks on background, timeout, or manual lock. Use **Encrypted backup** for system-file export and restore.
+Create a master password. Add a login, then press **Save changes**. Search, favorite, edit, delete, reveal, and copy entries. The vault locks on background, timeout, or manual lock. Use **Encrypted backup** for system-file export and restore. Recorded walkthroughs and their coverage limits are in the [native UI evidence](docs/task24-ui-evidence.md).
 
-There is no recovery backdoor. Losing the master password loses the vault.
+There is no recovery backdoor. Losing the master password loses the vault. See the [recovery and backup limitations](docs/security-boundary.md#limitations).
 
 ## Security status
 

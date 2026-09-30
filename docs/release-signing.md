@@ -85,5 +85,15 @@ its SHA-256 still matched the value above.
 
 Artifact: `android/app/build/outputs/apk/release/app-release.apk`. This was a
 local build with cached dependencies, not a clean-machine reproducibility test.
-Earlier native UI evidence applies to its recorded debug-signed APKs. This new
-artifact has not yet been installed for a native walkthrough or published.
+Earlier native UI evidence applies to its recorded debug-signed APKs. The new
+artifact installed successfully on the fresh API 35 AVD
+`ChecklistSignedApi35_20260930`. Its synthetic vault was created, a login was
+saved, and Home followed by app return showed the locked vault with an empty
+master-password input. Normal unlock reopened `Signed35Fixture` with
+`1 records · All changes saved`. Reveal exposed a password label containing
+the exact expected synthetic password, confirming recovery of the saved secret
+through the native app. The app was then backgrounded. A prior final Home/app-return check showed
+`Vault locked` with the fixture absent from the accessibility hierarchy.
+This verifies the local save/lock/reopen path on that emulator; authenticated
+sync, physical-device checks and the broader UI matrix remain open. Nothing
+was published.
