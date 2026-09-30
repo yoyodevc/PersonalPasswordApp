@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused screen-protection suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/ui/screen-protection.test.js
+--runInBand --verbose` passed with exit code `0`: 1 suite and 3 tests. Coverage
+checks screen-capture protection for the actual vault package, the separately
+identified native demo package and the older native module.
+
+This is source-level protection evidence for Tasks 24 and 25. It does not prove
+installed Android window flags, recent-apps preview behavior on an OEM device,
+recording-transition behavior, demo installation approval or physical-device
+screen protection.
+
 ## Focused account API contract suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-api.test.ts
