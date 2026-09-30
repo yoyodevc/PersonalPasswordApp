@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused account-session suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-context.test.js
+--runInBand` passed with exit code `0`: 1 suite and 4 tests. Coverage includes
+credential-only account requests that never unlock the vault, restart validation
+of a saved account, expired-session clearing, confirmation handling, generic
+error redaction and preservation of vault keys during account operations.
+
+This is controlled account-context evidence for session isolation and recovery.
+It does not prove a successful native sign-in, MFA walkthrough, device screen,
+real provider credentials or physical-device behavior.
+
 ## Focused v2 crypto suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/crypto-v2.test.ts
