@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused password-generator suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/password-generator.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 4 tests. Coverage
+includes default and selected character groups, invalid length/empty-group
+rejection, retries when a required group is missing and rejection of biased
+random-byte mappings.
+
+This is deterministic local password-generation evidence for Tasks 2 and 24.
+It does not prove native generator UI, physical-device randomness, entropy
+source health or complete accessibility coverage.
+
 ## Focused password-analysis suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/password-analysis.test.ts
