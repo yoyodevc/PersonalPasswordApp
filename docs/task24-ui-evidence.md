@@ -487,6 +487,29 @@ Cancel-to-Update was not included in this reverse check. No text was entered
 and no update or save action was activated. The app was backgrounded through
 Android Settings to end the check without changing preferences.
 
+## Signed-out Account keyboard order
+
+On 2026-09-30, the production app in synthetic Android user 10 was checked at
+the restored normal portrait settings. Enter on the locked vault's focused
+Account button opened the signed-out form, with Account email focused. Both
+authentication buttons were initially disabled. A disposable reserved-domain
+email was entered locally; Tab moved to Account password. Entering a synthetic
+password enabled Sign in and Create account. The native password input reported
+`password="true"`.
+
+From Account password, Tab focused Sign in to account, Create account and Back
+to vault in order. Shift+Tab returned through Create account, Sign in to account,
+Account password and Account email. All observed controls were inside the
+portrait viewport. Neither authentication action was activated: no sign-in,
+account creation or confirmation email was requested. Keyboard navigation then
+focused Back to vault, and Enter returned to Vault locked with no Account email
+input in the native hierarchy.
+
+This verifies the signed-out form's enabled forward/reverse keyboard order,
+native password masking and keyboard exit. It does not establish disabled-button
+traversal, busy/error/authenticated states, 200% landscape focus order, visible
+focus-border rendering or complete TalkBack coverage.
+
 ## Corrected editor at 200% fonts in landscape
 
 On 2026-09-30, the updated production APK with SHA-256
