@@ -23,4 +23,4 @@ There is no recovery backdoor. Losing the master password loses the vault.
 
 The v2 vault uses Android Argon2id and Expo AES-GCM, private no-backup storage, authenticated envelope parsing, bounded inputs, atomic replacement, lifecycle locking, and conditional clipboard expiry. Implementation evidence and outstanding device checks are linked in the [security boundary](docs/security-boundary.md).
 
-Real-device walkthroughs, merged-manifest inspection, native compilation, API 29/API 33 checks, and release signing remain required before shipping.
+A [cached offline release build](docs/task24-ui-evidence.md#current-release-artifact-rebuild) passed; the APK remains debug-signed. Physical-device walkthroughs, remaining manifest and Android lifecycle checks, API 29/API 33 verification, clean-machine build reproducibility, and approved production signing remain required before shipping.
