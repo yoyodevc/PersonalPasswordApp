@@ -607,6 +607,19 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused device-management screen suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/devices-screen.test.js
+--runInBand --verbose` passed with exit code `0`: 1 suite and 5 tests. Coverage
+includes discarding stale responses after account change, locking and clearing
+credentials on detected revocation, explicit selected-session confirmation,
+password/code clearing before sign-out, cancellation after account change and
+current-device revocation state clearing.
+
+This is controlled device-screen evidence for Tasks 21, 22 and 24. It does not
+prove native layout, TalkBack, live provider interaction, physical-device
+behavior or a complete signed-in walkthrough.
+
 ## Focused authenticator-screen suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/mfa-screen.test.js
