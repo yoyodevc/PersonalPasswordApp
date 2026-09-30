@@ -1707,6 +1707,37 @@ Task 6 acceptance gate remains open. Captures are retained locally as
 The disposable emulator remains available for the remaining clipboard checks;
 the existing API 35 verification profile was not changed during this run.
 
+## Native API 29 background, replacement clip and process death
+
+The same disposable API 29 emulator and production APK as the preceding check
+were used on 2026-09-30. Copy was activated for the saved synthetic login, then
+only the password app was force-stopped. `pidof` returned no app process. After
+opening external Android Settings search and waiting a further 21 seconds, Paste
+produced the exact synthetic password while the app process remained absent.
+This confirms the documented process-death limit: the app's clipboard-expiry
+timer cannot clear its copied item after termination. Restarting the app showed
+Vault locked.
+
+A control in Settings search verified native selection/Copy/Paste for harmless
+replacement text `NewerApi29Clip`. After another normal vault unlock, Reveal and
+Copy were activated for the saved login. The existing Settings search task was
+focused; Paste into its cleared field matched the synthetic password, verifying
+external paste while the vault app was backgrounded. That search text was then
+replaced by the harmless control text, selected and copied before the normal
+expiry window elapsed. The combined copy/background-paste/replacement command
+completed in 9.53 seconds.
+
+After a further 21 seconds, returning to the vault showed Vault locked. Returning
+to Settings, clearing the search field and pasting produced `NewerApi29Clip`,
+confirming the newer clipboard item survived both elapsed expiry and app return.
+No saved record was changed. The final clipboard contained the harmless control
+text. Captures are `.codex/task24-ui/task29-{death-pasted,newer-locked,
+newer-control,background-pasted,newer-resumed,newer-preserved}.xml`.
+
+These observations add API 29 background paste, replacement preservation and
+termination behavior to the prior foreground-expiry result. They do not verify
+clipboard preview rendering, ordinary OS process eviction or a physical device.
+
 ## Native local external backup round trip
 
 On 2026-09-30, the protected release app in synthetic Android user 10 exported
