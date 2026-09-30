@@ -21,6 +21,10 @@ There is no recovery backdoor. Losing the master password loses the vault. See t
 
 ## Security status
 
+Architecture and vault format: [design](docs/password-app-design.md).
+Synthetic screenshots and capture instructions: [visual evidence](docs/synthetic-capture-process.md).
+Source review, dependency advisories and unresolved risks: [vulnerability review](docs/vulnerability-review.md).
+
 The v2 vault uses Android Argon2id and Expo AES-GCM, private no-backup storage, authenticated envelope parsing, bounded inputs, atomic replacement, lifecycle locking, and conditional clipboard expiry. Implementation evidence and outstanding device checks are linked in the [security boundary](docs/security-boundary.md).
 
 A [locally regenerated offline release build](docs/release-signing.md#verified-release-artifact) passed with the approved dedicated signing key. See [signing and recovery setup](docs/release-signing.md). Physical-device walkthroughs, remaining Android lifecycle and clipboard-preview checks, clean-machine build reproducibility, and signing-key recovery backup remain required before shipping.
