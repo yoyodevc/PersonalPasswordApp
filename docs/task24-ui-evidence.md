@@ -607,6 +607,19 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused account-devices suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-devices.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 4 tests. Coverage
+includes listing only server-provided device metadata without an owner parameter,
+cancelling requests after account change, generic MFA/revocation denial
+handling, and rejection of duplicate sessions, ambiguous current devices and
+invalid activity metadata.
+
+This is controlled account-device boundary evidence for Tasks 21, 22 and 24. It
+does not prove native device layout, live provider behavior, physical-device
+storage or a complete signed-in walkthrough.
+
 ## Focused security-dashboard suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/security-dashboard.test.js
