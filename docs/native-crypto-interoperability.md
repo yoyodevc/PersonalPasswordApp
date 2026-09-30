@@ -58,3 +58,21 @@ physical-device KDF performance or an independent cryptographic audit.
 Local temporary files are `signed35-native-backup.ppvault` and
 `node-to-native35.ppvault`; the reverse fixture is also in the new disposable
 emulator's Downloads directory.
+
+## Separate clipboard-preview control limitation
+
+On the reverse-test AVD, Android Settings' Bluetooth device-name dialog provided
+an unmasked native text field without using the failing Settings search screen.
+`PreviewControlNative35` was selected and copied using both the Copy key event
+and Ctrl+C. Clearing and pasting into that field reproduced the exact control,
+confirming that the native clipboard operation succeeded. Immediate unprotected
+screenshots after both copy actions showed the dialog and keyboard, with no
+clipboard preview overlay. The rename dialog was cancelled without submission.
+The setup-complete flag was one; the SystemUI overlay configuration returned
+`null`, and the queried ClipboardListener log contained no suppression message.
+
+Android's [ClipboardListener source](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/packages/SystemUI/src/com/android/systemui/clipboardoverlay/ClipboardListener.java)
+documents setup and emulator/shell suppression conditions. These observations
+do not identify which condition, if any, applies to this image. Because ordinary
+text produced no observed preview, this environment still cannot establish the
+vault's sensitive-preview redaction. That checklist gate remains open.

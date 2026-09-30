@@ -38,8 +38,10 @@ a complete visual/accessibility walkthrough or close the Task 24 acceptance boxe
 
 The design requirements are in [password-app-design.md](password-app-design.md).
 No UI dependency was installed. Production screen protection remains enabled;
-portfolio captures require the separately approved synthetic demo build, whose
-installation remains pending. The current production APK was installed under
+portfolio captures use the separately approved synthetic demo build. Installation
+and initial captures completed on 2026-09-30; see the
+[synthetic capture process](synthetic-capture-process.md) for exact demo/release
+hashes and visual coverage. The earlier production APK was installed under
 the existing approval only in synthetic Android user 10; its SHA-256 is
 `47A93E829BCC74206A1EBE60C67FAA652189A332C956FB14813608B3BB94C6E6`.
 GitHub push remains pending. Local commits alone do not establish publication;

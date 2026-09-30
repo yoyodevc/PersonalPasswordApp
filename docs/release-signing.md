@@ -97,3 +97,10 @@ through the native app. The app was then backgrounded. A prior final Home/app-re
 This verifies the local save/lock/reopen path on that emulator; authenticated
 sync, physical-device checks and the broader UI matrix remain open. Nothing
 was published.
+
+On the separate `ChecklistReverseApi35_20260930` AVD, Android night mode was
+switched from `no` to `yes` before returning to this APK. The accessibility
+hierarchy showed `Vault locked` and an empty masked master-password field.
+Night mode was restored to `no` afterward. This verifies locked-state continuity
+during that configuration change; it does not verify rendered dark-theme colors
+or complete theme/state coverage.
