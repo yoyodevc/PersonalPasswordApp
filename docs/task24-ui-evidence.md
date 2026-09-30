@@ -607,6 +607,17 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused account-client storage suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-client.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 2 tests. Coverage
+includes platform secure-storage use without a plaintext fallback and clearing
+every session credential even when one deletion fails.
+
+This is controlled account-storage evidence for Tasks 21 and 24. It does not
+prove native secure-storage behavior on a physical device, live provider
+authentication, account recovery or Android UI walkthroughs.
+
 ## Focused persisted-schema suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/schema.test.ts
