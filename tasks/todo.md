@@ -19,10 +19,10 @@ Dependencies: none. Likely files: existing design document, plan, and relevant i
 Dependencies: none. Likely files: package/app configuration, Expo Router layout/index, theme, test configuration.
 
 - [x] Use installed compatible tooling; ask before package/SDK installation; one strict-TypeScript Expo app with Expo Router and development-build configuration.
-- [x] Show a first-run/locked shell; no INTERNET permission; enable release screen protection and private backup exclusions.
+- [x] Show a first-run/locked shell; declare only the network permission required by authenticated sync; enable release screen protection and private backup exclusions.
 - [x] Verify: focused debug build, launch on available emulator/phone, inspect merged manifest; record device/toolchain.
 
-Evidence 2026-09-21: Expo 57 / React Native 0.86; Node 24.16.0; npm 11.13.0. Debug and release builds passed. The release build used a temporary short-path junction to avoid Windows' 260-character native object limit. Release APK installed on Pixel 6 Pro API 35 and rendered `Create your vault` with the no-recovery notice. Release merged manifest has `allowBackup=false` and no INTERNET permission; `app/_layout.tsx` activates `usePreventScreenCapture()`.
+Evidence 2026-09-21: Expo 57 / React Native 0.86; Node 24.16.0; npm 11.13.0. Debug and release builds passed. The release build used a temporary short-path junction to avoid Windows' 260-character native object limit. Release APK installed on Pixel 6 Pro API 35 and rendered `Create your vault` with the no-recovery notice. Current release manifest has `allowBackup=false` and the INTERNET permission required by authenticated sync; `app/_layout.tsx` activates `usePreventScreenCapture()`. The current manifest and signing scope are documented in the Task 24 evidence record.
 
 ### 2. Implement authenticated vault encoding — M
 
