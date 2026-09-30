@@ -68,3 +68,40 @@ not successful account authentication, email delivery or MFA.
 
 Wi-Fi and mobile data were both restored to their prior enabled state, and the
 demo was backgrounded. No real account credentials were used.
+
+## Large-font orientation observations
+
+With font scale 2.0 and Android user rotation one, the
+[first-run screen](visual-evidence/demo-first-run-landscape.png) was landscape:
+the warning and Account control were readable, while the form required scrolling.
+Opening Account then settled to portrait; the
+[account capture](visual-evidence/demo-account-large-portrait.png) therefore
+does not prove landscape account coverage. Its persistent password label was
+fully readable, but the duplicate long placeholder was clipped inside the input.
+The source placeholder was shortened to `Account password`, retaining the full
+persistent label and masked input. TSX syntax parsing passed. A refreshed demo
+subsequently verified the correction as recorded below.
+Font scale, user rotation and automatic
+rotation were restored to 1.0, zero and one respectively.
+
+## Placeholder correction verified in refreshed demo
+
+Offline release assembly completed with the installed Gradle runtime and an
+explicit Android SDK path. A temporary Gradle initialization script selected the
+separate `.demo` application ID and debug signing for this synthetic artifact.
+No production source configuration was rewritten. The original signed release
+APK was preserved and restored; its SHA-256 remained
+`2A00826FFBE1D01F551A7F3CE887D4EC743F031D34974ECCB1DA723AD14DEC2B`.
+
+The refreshed demo installed successfully over the old demo. Its package remains
+`com.yoyodev.personalpasswordapp.demo`, version 1.1.1/code 2, and SHA-256 is
+`AD763BE74E6AAC01177AF156F9427422A22A6F90896170C32CF062B9347C4951`.
+Its launcher label is `Personal Password`, unlike the older named demo; identify
+this test installation by its package. It is not a production release artifact.
+
+The [corrected 200% account capture](visual-evidence/demo-account-placeholder-fixed.png)
+shows the complete `Account password` placeholder on one line. The full persistent
+label still distinguishes it from the vault master password. No clipping of that
+placeholder remains in this portrait capture. Font scale was restored to 1.0 and
+the demo was backgrounded afterward. The actual production APK predates this
+source correction; broader release and accessibility coverage remains open.
