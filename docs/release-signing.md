@@ -59,6 +59,20 @@ clean-machine reproducibility, physical-device behavior or release acceptance.
 
 ## Verified release artifact
 
+### Updated account hint build
+
+On 2026-09-30, the current source including the shortened account-password hint
+was rebuilt offline with the existing dedicated signing key. The resulting APK
+SHA-256 is `1C09ED2A4575D600EB547A7F717B691CBA4A2D9C31005A21C611363DDE79712B`.
+Android apksigner verified the same certificate recorded below; aapt confirmed
+the production package, version 1.1.1/code 2, minimum API 24 and target API 36.
+An ordinary update installation succeeded on `ChecklistReverseApi35_20260930`.
+The app opened locked. Normal unlock retained `NodeToNativeFixture35` and
+`All changes saved`, proving that this signed update preserved the existing
+synthetic vault. This is a cached local build and emulator update check, not
+clean-machine reproducibility or physical-device acceptance. Earlier evidence
+below retains its original APK hash and scope.
+
 On 2026-09-30, Expo regenerated Android without installing packages or changing
 package.json. The plugin selected the dedicated release config and retained the
 debug config for debug builds. MainActivity and MainApplication matched the
