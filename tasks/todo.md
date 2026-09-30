@@ -165,7 +165,9 @@ Evidence 2026-09-28 (Task 10): the privacy cover unmounted the picker caller; ke
 
 ### Checkpoint C
 
-- [ ] Record password-change failure recovery and complete external backup restore.
+- [x] Record password-change failure recovery and complete external backup restore.
+
+Evidence 2026-09-30: native confirmation-mismatch rejection cleared all password fields, preserved the saved note and allowed the original master password to unlock after backgrounding. A local Downloads export (630 bytes) was selected through Android's document provider, authenticated, confirmed and restored; the app finished locked, then unlocked with the backup password and matched the saved synthetic note body. These native checks complement the recorded Task 9 failed-commit preservation tests and Task 10 clean-install/failure-path evidence. They do not establish injected native write-failure recovery or physical-device behavior. See [password-change recovery](../docs/task24-ui-evidence.md#native-master-password-confirmation-failure-and-recovery) and [external backup round trip](../docs/task24-ui-evidence.md#native-local-external-backup-round-trip).
 
 ## Phase 4 — organization and security dashboard
 

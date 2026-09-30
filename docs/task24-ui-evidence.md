@@ -1682,6 +1682,33 @@ cause of that transition was not established. This verifies the observed form
 geometry, labels, disabled state and keyboard skip; visual clipping, TalkBack
 speech, busy/error states and signed-in account screens remain open.
 
+## Native local external backup round trip
+
+On 2026-09-30, the protected release app in synthetic Android user 10 exported
+the existing saved vault through Android's document picker to local Downloads
+as `personal-password-backup.ppvault`. The picker subsequently listed the file
+at 630 bytes. Direct shell access to that profile's Downloads was denied; the
+file's presence and size were observed through the document provider instead.
+Export returned to `Vault locked`.
+
+After normal unlock, Choose backup opened the local Downloads picker and the
+exported file was selected. The app returned locked and required another normal
+unlock. Authenticating the selected backup displayed the destructive confirmation
+with one record, its saved date and the recovery-file notice. Confirming Restore
+returned the app to `Vault locked`. Unlocking with the backup's master password
+then showed `1 records · All changes saved` and `Task24SyntheticNote`; Reveal
+matched `Body: SyntheticNoteBodyForTask24` exactly. Backgrounding through Android
+Settings and returning showed `Vault locked`, with no synthetic record text in
+the accessibility hierarchy.
+
+This establishes the local document-provider export, authenticated selection,
+confirmation and successful restore path on this emulator. The backup contained
+the same saved record as the active vault; this run did not clear app data,
+inject provider/write failures, inspect backup bytes or verify a cloud provider.
+Earlier Task 10 clean-install and failure-path evidence retains its own scope.
+Local captures are `.codex/task24-ui/task24-{export-picker,export-result,restore-picker,
+selected,restore-confirm,restored,restored-unlock,restored-body,backup-cleanup}.xml`.
+
 ## Persistent vault organization labels
 
 Folder, tags and label-renaming fields now retain visible labels while populated,
