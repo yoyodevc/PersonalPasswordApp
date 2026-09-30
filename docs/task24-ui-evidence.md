@@ -376,6 +376,31 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Signed-out Sync at 200% fonts
+
+On 2026-09-30, the installed production APK with SHA-256
+`7762C11773565097FA708A731FED7D7E293E14C48D2056446A27249072F79096`
+was checked in synthetic Android user 10 through the normal vault Sync action.
+The system font scale was read back as `2.0`. Changing font scale initially
+returned the app to its locked screen; the synthetic vault was unlocked again
+before navigating to the final Sync check.
+
+The signed-out portrait screen exposed its heading, explanation, sign-in message,
+`Open account` and `Back to vault`. Both buttons were 173 pixels high, about
+65.9dp at the emulator's 420dpi density, with their text bounds contained inside
+the button bounds. In landscape, the Back button was initially partly below the
+visible scroll area. Native Tab focus moved first to Open account, then to Back
+to vault and scrolled the latter fully into view: `[63,844][2337,1017]`, with its
+label at `[985,880][1414,980]`. Enter activated Back to vault; native inspection
+then found `Your vault` and no Sync heading.
+
+The original font scale `1.0`, user rotation `0` and accelerometer rotation `1`
+were restored and read back. No account sign-in, network sync or record change
+was performed. This covers the signed-out Sync state and measured geometry,
+not visual rendering, TalkBack speech, authenticated Sync states, or complete
+inset and accessibility coverage on every screen. Authenticator and device
+screens require a signed-in account and remain outside this check.
+
 ## Master-password TalkBack announcement
 
 On 2026-09-30, the locked vault's visible master-password label and explicit
