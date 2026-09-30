@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused persisted-schema suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/schema.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 4 tests. Coverage
+includes v1 empty-vault compatibility, duplicate-key rejection before schema
+validation, excessive nesting and oversized-field rejection, and invalid
+settings/timestamp rejection.
+
+This is deterministic persisted-payload evidence for Tasks 2 and 10. It does
+not prove native storage behavior, physical-device recovery, bridge
+interoperability, live sync or complete UI validation.
+
 ## Focused record-validation suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/records.test.ts
