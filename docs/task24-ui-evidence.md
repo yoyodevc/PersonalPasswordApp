@@ -376,6 +376,24 @@ The final native app hierarchy showed Vault locked. This observation does not
 identify the exact lock trigger or prove background-lock timing. No user-0
 accessibility settings were changed, and no additional software was installed.
 
+## Master-password TalkBack announcement
+
+On 2026-09-30, the locked vault's visible master-password label and explicit
+accessibility label were retained, while the identical input placeholder was
+removed. Previously, native TalkBack announced `Editing. Master password.
+Master password. Edit box`. The production APK with SHA-256
+`7762C11773565097FA708A731FED7D7E293E14C48D2056446A27249072F79096`
+was installed in synthetic Android user 10. With native keyboard focus on the
+empty field, TalkBack announced `Editing. Master password. Edit box` and the
+speech engine reported a successful completion callback. No password was entered
+while diagnostic logging was enabled. The one-file TypeScript/JSX parse passed;
+the updated APK's package metadata was inspected and it launched natively.
+
+The prior build process handle was unavailable after an app usage interruption,
+so its Gradle exit code was not observed. TalkBack's original log level `ERROR`
+and user-10 accessibility values `0`, `null`, `0` were restored and read back.
+This focused announcement check does not establish full TalkBack coverage.
+
 ## Native recent-apps preview protection
 
 On 2026-09-29, the same production APK was checked in synthetic Android user 10.

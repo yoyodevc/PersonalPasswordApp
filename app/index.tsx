@@ -377,7 +377,6 @@ function PasswordInput({ label, value, onChangeText }: { label: string; value: s
       accessibilityLabel={label}
       autoCapitalize="none"
       autoCorrect={false}
-      placeholder={label}
       placeholderTextColor={dark ? theme.dark.border : theme.light.border}
       selectionColor={dark ? '#5EEAD4' : '#0F766E'}
       secureTextEntry
