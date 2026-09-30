@@ -607,6 +607,21 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused vault-session recovery suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/session.test.ts
+--runInBand` passed with exit code `0`: 1 suite and 32 tests. The suite covers
+authenticated two-session sync, preservation on changed or unauthenticated
+remote data, lock/abort races, wrong-password and corrupt-vault rejection,
+save/readback failures, dirty-state preservation, password-change rekey and
+readback failures, lock during rekey, authenticated backup restore and preview,
+failed backup authentication/replacement, and copy-only export behavior.
+
+This is strong deterministic session-layer evidence for Tasks 5, 10 and 19,
+but it is not native Android UI or physical-device evidence. It does not prove
+the complete lifecycle matrix, native bridge interoperability, real two-client
+Android walkthrough, external file-picker restore or production signing.
+
 ## Current TypeScript and configuration checks
 
 On 2026-09-30, `npm run typecheck --silent` completed with exit code `0`, and
