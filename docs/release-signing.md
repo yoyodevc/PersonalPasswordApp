@@ -73,6 +73,12 @@ synthetic vault. This is a cached local build and emulator update check, not
 clean-machine reproducibility or physical-device acceptance. Earlier evidence
 below retains its original APK hash and scope.
 
+The same updated APK also passed a screen-off/wake check while the synthetic
+vault was unlocked: Android reported `mWakefulness=Dozing` after the sleep key,
+and waking returned to `Vault locked` with the fixture absent and an empty
+masked master-password input. This emulator has a dismissible keyguard; this
+does not establish behavior with a physical device's PIN or biometric lock.
+
 On 2026-09-30, Expo regenerated Android without installing packages or changing
 package.json. The plugin selected the dedicated release config and retained the
 debug config for debug builds. MainActivity and MainApplication matched the
