@@ -531,6 +531,28 @@ This verifies the reproduced keyboard-order correction in normal portrait mode;
 large fonts, TalkBack, file selection, export and restore remain outside this
 focused regression. No broad Task 24 checklist item is closed by this check.
 
+## Empty record form native validation state
+
+On 2026-09-30, the production app in synthetic Android user 10 was unlocked
+with its existing synthetic vault. The original `Task24SyntheticNote` was visible
+and no Unsaved indicator was present. Without entering record data, Add login was
+activated once from the empty form. Native feedback showed `invalid title` at
+`[108,1214][974,1265]`, fully within the portrait viewport. The vault still showed
+Saved and no Unsaved indicator. After scrolling back, the original note remained
+visible and the title input still showed its empty-field `title` placeholder.
+
+Scoped source inspection confirmed `createEntry` validates the input before
+`addEntry` changes the payload, dirty flag or revision. The form catches the
+validation error and renders the existing alert component. No record was added,
+updated, deleted or saved during this check. The app was backgrounded through
+Android Settings afterward. Native captures are retained locally as
+`.codex/task24-ui/task24-record-error-{before,ready,result,preserved}.xml`.
+
+This verifies the observed empty-form rejection, visible error and preserved
+saved state, not other invalid fields, theme styling, TalkBack announcement,
+successful record submission or complete error-state coverage. The broad Task 24
+state-coverage gate remains open.
+
 ## Signed-out Account offline loading and error states
 
 On 2026-09-30, the production app in synthetic Android user 10 was checked
