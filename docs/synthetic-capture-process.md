@@ -105,3 +105,51 @@ label still distinguishes it from the vault master password. No clipping of that
 placeholder remains in this portrait capture. Font scale was restored to 1.0 and
 the demo was backgrounded afterward. The actual production APK predates this
 source correction; broader release and accessibility coverage remains open.
+
+## Empty and populated vault visuals
+
+The refreshed demo created a synthetic-only vault through its normal creation
+form. The [empty vault](visual-evidence/demo-empty-vault.png) shows zero records,
+saved status, the password-analysis empty message, folders/tags explanation and
+no matching records, with readable controls in portrait light mode.
+
+A synthetic login named `DemoPortal` was added. The
+[unsaved capture](visual-evidence/demo-unsaved-vault.png) correctly distinguishes
+pending changes. After the visible Save changes action was pressed, the native
+hierarchy confirmed `All changes saved`; the
+[saved capture](visual-evidence/demo-saved-vault.png) records that status.
+The [record capture](visual-evidence/demo-masked-record.png) shows the title,
+empty-username message, masked password and separated Reveal/Edit/Delete controls.
+No breach-check consent was submitted. These are demo visual observations, not
+authenticated sync or physical-device proof. The demo was backgrounded afterward.
+
+## Populated dark-theme observations
+
+Normal unlock reopened the saved synthetic login. The
+[dark masked record](visual-evidence/demo-masked-record-dark.png) shows readable
+record text, a masked password and distinct Reveal/Edit/Delete controls. The
+[dark revealed record](visual-evidence/demo-revealed-record-dark.png) shows only
+the explicitly synthetic password, with distinct Hide/Copy/Edit/Delete actions.
+
+Before the attempted Edit action, the record remasked and its action positions
+changed; stale captured bounds opened Delete instead. The
+[delete confirmation](visual-evidence/demo-delete-confirmation-dark.png) was
+readable with Cancel/Delete actions. Back did not dismiss the dialog; its explicit
+Cancel action dismissed it. No deletion
+was confirmed. This does not establish the edit-screen visual check. Night mode
+was restored to `no`; the subsequent hierarchy confirmed a locked vault and no
+delete dialog.
+
+## Dark edit form visual check
+
+Starting from the masked record, Edit opened the
+[edit panel](visual-evidence/demo-edit-panel-dark.png). Its title and username
+labels were readable and the password input remained masked. Scrolling exposed
+the [remaining fields](visual-evidence/demo-editor-fields-dark.png), including
+generator, strength explanation, website, notes, favorite, folder and tags.
+The [actions view](visual-evidence/demo-editor-actions-dark.png) showed separate
+Update login and Cancel edit controls. No overlapping labels or controls were
+observed in these portrait dark captures. Cancel edit was activated without
+changing the saved login. Night mode was restored and the demo backgrounded.
+This closes the previously pending edit visual observation for this demo artifact;
+full large-font, keyboard and screen-reader coverage remains separate.

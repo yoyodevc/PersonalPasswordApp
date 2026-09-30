@@ -31,8 +31,10 @@ orientation changes. Their passing result does not verify those later changes.
 
 These are remaining full-scope checks. Partial native results below cover selected
 TalkBack announcements, large-font and landscape controls, keyboard navigation,
-loading/error states and production screenshot protection. They do not establish
-a complete visual/accessibility walkthrough or close the Task 24 acceptance boxes.
+loading/error states and production screenshot protection. Together with the
+[inspected synthetic visual captures](synthetic-capture-process.md), they establish
+the focused walkthrough and capture-process gate. They do not establish complete
+theme/state coverage or the all-screen accessibility acceptance requirement.
 
 ## Scope and constraints
 
