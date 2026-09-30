@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused password-strength suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/password-strength.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 2 tests. Coverage
+includes common, repeated and keyboard-password recognition with actionable
+feedback, analysis of only non-empty credential passwords and no results after
+the vault locks.
+
+This is deterministic local strength-analysis evidence for Tasks 10 and 24. It
+does not prove native dashboard rendering, physical-device privacy, live breach
+service behavior or complete accessibility coverage.
+
 ## Focused password-generator suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/password-generator.test.ts
