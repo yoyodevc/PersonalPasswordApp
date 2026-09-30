@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused breach-check suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/breach-checks.test.js
+--runInBand --verbose` passed with exit code `0`: 1 suite and 2 tests. Coverage
+includes explicit confirmation before a breach check, masked results with edit
+navigation, and rejection of stale responses after password edits or vault
+locking.
+
+This is controlled password-risk UI evidence for Tasks 10 and 24. It does not
+prove live breach-service behavior, native rendering, physical-device privacy,
+or a complete security-dashboard walkthrough.
+
 ## Focused account-operation serialization suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-operation.test.ts
