@@ -607,6 +607,17 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused account API contract suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-api.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 1 test. It verifies
+the production Supabase client request contract and native credential storage
+across restart and sign-out boundaries.
+
+This is controlled API-boundary evidence for Task 21. It does not prove a live
+provider sign-in, native account UI, MFA, physical-device storage or a
+successful authenticated Android walkthrough.
+
 ## Focused account-screen suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-screen.test.js
