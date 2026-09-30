@@ -21,7 +21,7 @@ orientation changes. Their passing result does not verify those later changes.
 
 ## Remaining verification
 
-- Install an authorized current build and exercise device rotation and landscape layout.
+- Complete rotation and landscape coverage across every screen; selected native checks are recorded below.
 - Walk through light/dark loading, empty and error states across vault, account, authenticator, device and sync screens.
 - Exercise TalkBack without exposing masked secrets in announcements.
 - Verify 48dp targets, 200% system font scaling, narrow screens, landscape, system bar insets and keyboard scrolling.
@@ -29,16 +29,21 @@ orientation changes. Their passing result does not verify those later changes.
 - Check form labels and readable input typography on the account, authenticator, device and sync screens.
 - Capture portfolio images only from a separately installed synthetic demo build. Keep release screen protection enabled and verify the actual release artifact.
 
-These are outstanding checks, not passing results. No Android visual,
-TalkBack, large-font, landscape or screenshot-protection walkthrough was
-completed for the changes above.
+These are remaining full-scope checks. Partial native results below cover selected
+TalkBack announcements, large-font and landscape controls, keyboard navigation,
+loading/error states and production screenshot protection. They do not establish
+a complete visual/accessibility walkthrough or close the Task 24 acceptance boxes.
 
 ## Scope and constraints
 
 The design requirements are in [password-app-design.md](password-app-design.md).
-No UI dependency was installed. No screenshot-disable switch was added.
-The current native test APK installation and GitHub push remain pending;
-local commits are not evidence of a published or installed build.
+No UI dependency was installed. Production screen protection remains enabled;
+portfolio captures require the separately approved synthetic demo build, whose
+installation remains pending. The current production APK was installed under
+the existing approval only in synthetic Android user 10; its SHA-256 is
+`47A93E829BCC74206A1EBE60C67FAA652189A332C956FB14813608B3BB94C6E6`.
+GitHub push remains pending. Local commits alone do not establish publication;
+individual entries below distinguish source checks, builds and native results.
 
 ## Android build preparation
 
