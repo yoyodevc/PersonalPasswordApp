@@ -607,6 +607,20 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Current release artifact rebuild
+
+On 2026-09-30, the current source rebuilt the release APK with the cached
+Android/Gradle toolchain in offline mode. The build exited successfully and
+produced `android/app/build/outputs/apk/release/app-release.apk`, 101,971,541
+bytes, with SHA-256
+`47A93E829BCC74206A1EBE60C67FAA652189A332C956FB14813608B3BB94C6E6`.
+This matches the artifact installed in synthetic Android user 10 for the latest
+native checks. The build did not download dependencies or install another APK.
+It verifies current-source release assembly and artifact identity only; it does
+not prove approved production signing, reproducibility across a clean machine,
+physical-device behavior or publication. The APK remains Android debug-signed,
+and the Task 25 signing and release gates remain open.
+
 ## Native multi-window entry remains unverified
 
 On 2026-09-30, the API 35 emulator reported `true` for both
