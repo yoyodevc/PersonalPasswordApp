@@ -1682,6 +1682,31 @@ cause of that transition was not established. This verifies the observed form
 geometry, labels, disabled state and keyboard skip; visual clipping, TalkBack
 speech, busy/error states and signed-in account screens remain open.
 
+## Native API 29 clipboard copy and foreground expiry
+
+On 2026-09-30, disposable AVD `ChecklistApi29_20260930` used the already-installed
+`system-images;android-29;google_apis;x86_64` image. Android reported API 29 and
+the AVD name before installation. The production release APK SHA-256
+`47A93E829BCC74206A1EBE60C67FAA652189A332C956FB14813608B3BB94C6E6`
+installed successfully and rendered Create your vault. A synthetic vault and
+login were created and saved through the actual app.
+
+Reveal displayed the expected synthetic password. Copy followed by native Paste
+into the empty, unsaved draft Title field produced that exact synthetic password.
+After a further 21-second wait, the draft text was deleted and Paste attempted
+again. The field displayed its Title placeholder and contained no synthetic
+password. This establishes foreground clipboard copy/paste and observed expiry
+on API 29. The draft was not added or saved. Backgrounding through Settings and
+returning showed Vault locked and neither the fixture title nor password in the
+accessibility hierarchy.
+
+This run does not establish newer-clip preservation, external-app/background
+paste, process-death behavior, or clipboard preview rendering on API 29. The
+Task 6 acceptance gate remains open. Captures are retained locally as
+`.codex/task24-ui/task29-{create,vault,editor,dirty,copy,reveal,pasted,expired,cleanup}.xml`.
+The disposable emulator remains available for the remaining clipboard checks;
+the existing API 35 verification profile was not changed during this run.
+
 ## Native local external backup round trip
 
 On 2026-09-30, the protected release app in synthetic Android user 10 exported

@@ -129,6 +129,8 @@ Dependencies: 6. Files: ClipboardController, detail state/UI, Android checks.
 - [x] Best-effort conditional expiry preserves newer clips and allows app-switch paste; document platform limits.
 - [ ] Verify: API 29 and API 33+ preview, expiry, newer clip, background paste, process-death behavior.
 
+Evidence 2026-09-30: the production APK installed and ran on disposable API 29 AVD ChecklistApi29_20260930. A saved synthetic login copied and pasted through the actual app; after a further 21 seconds, Paste into the cleared draft field produced no secret. The vault was returned locked with no fixture text exposed. API 29 newer-clip, external/background paste, process-death and preview checks remain unverified. See [API 29 clipboard evidence](../docs/task24-ui-evidence.md#native-api-29-clipboard-copy-and-foreground-expiry).
+
 Evidence 2026-09-27: focused clipboard tests passed (3 cases), and the native module plus debug app compiled. On an API 35 emulator, reveal re-masked after 15 seconds; a copied test password pasted after app switch, cleared after 20 seconds in the foreground and on return, and did not replace a newer clip. Force-stopping the app left the copied item available, consistent with the documented process-death limit.
 
 Evidence 2026-09-27 (API 29): an Android 10 emulator confirmed 15-second reveal masking, app-switch paste, 20-second cleanup on return after a delayed foreground retry, and preservation of a newer clip. Force-stopping the app left the copied test item available. API 33+ preview appearance remains unverified because Android's secure screen blocks capture; the native sensitive flag is set and compiled.
