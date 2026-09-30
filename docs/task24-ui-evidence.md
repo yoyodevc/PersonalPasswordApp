@@ -414,6 +414,22 @@ authenticator and device-screen checks remain pending fixture creation and
 successful native sign-in. This dashboard observation is not evidence that
 those app screens or account flows pass.
 
+## Native keyboard access to the note Update action
+
+On 2026-09-30, in synthetic Android user 10 on the API 35 emulator, native Tab
+moved from Reveal to Edit and Enter opened the existing note editor. Subsequent
+Tab presses focused Delete, Update secure note and Cancel edit. The Update
+button scrolled fully into view at `[108,2146][972,2274]`, a height of 128 pixels
+(about 48.8dp at 420dpi). Update was not activated. Enter on Cancel edit closed
+the editor: Edit secure note and Cancel edit were absent, Add login was present,
+and Save changes was absent. No record or Android preference was changed.
+
+This verifies keyboard reachability of Update and a clean cancellation. The
+observed forward path skipped title, Note body, Folder and Tags, although all
+four native inputs were enabled and reported focusable in the Update-state
+hierarchy. Full keyboard access to the editor fields therefore remains
+unproved and needs investigation; this check does not close that requirement.
+
 ## Native keyboard Reveal and Hide
 
 On 2026-09-30, the existing synthetic note in Android user 10 was checked in
