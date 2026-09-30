@@ -487,6 +487,38 @@ Cancel-to-Update was not included in this reverse check. No text was entered
 and no update or save action was activated. The app was backgrounded through
 Android Settings to end the check without changing preferences.
 
+## Corrected editor at 200% fonts in landscape
+
+On 2026-09-30, the updated production APK with SHA-256
+`DF6ABA95374AF4ED8916A84DE6A02D0EB67513A691B29DCE4CE636B4B692DE72`
+was checked in synthetic Android user 10. Original display values were read as
+font scale `1.0`, user rotation `0` and accelerometer rotation `1`. The check used
+font scale `2.0`, rotation `1` and accelerometer rotation `0`, all read back
+before restoration. The native hierarchy also reported landscape rotation.
+
+The first unlock tap during keyboard dismissal did not open the vault. A settled
+inspection found the existing 20-character synthetic input and the Unlock label
+at `[429,1648][649,1743]`; tapping the observed control then unlocked the vault.
+In landscape, Tab reached Account, Sync encrypted vault, Search records,
+Favorites, Reveal and Edit. Enter activated Edit. Its heading was outside the
+initial viewport; subsequent focused inputs contained the unchanged synthetic
+title and body, establishing that the existing note editor had opened.
+
+Further Tab presses reached Delete, title, Note body, Favorite record, Folder,
+Tags, Update secure note and Cancel edit in order. Each focused editor control
+was fully inside the viewport. The title, Folder and Tags inputs were 169–170
+pixels high; Note body was 231 pixels high; Favorite was 126 pixels high; Update
+and Cancel were 169 and 168 pixels high respectively. At 420dpi these controls
+meet the 48dp target size. Enter was sent on Cancel; the following viewport
+had Folder focused and no visible Cancel action. No update or save action was
+activated and no text was entered.
+
+The original display values `1.0`, `0`, `1` were restored and read back, then the
+app was backgrounded through Android Settings. This covers native focus order,
+keyboard scrolling and measured target geometry for this landscape note-editor
+state. It does not establish visual text rendering, TalkBack, reverse traversal
+at large fonts, every inset or all other screens and states.
+
 ## Native keyboard Reveal and Hide
 
 On 2026-09-30, the existing synthetic note in Android user 10 was checked in
