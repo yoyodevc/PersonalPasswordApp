@@ -607,6 +607,19 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused lifecycle-lock suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/lifecycle.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 4 tests. Coverage
+includes concealment during transient inactive state, locking on background and
+idle expiry, touch-based idle reset and reveal denial after expiry following a
+configuration pause.
+
+This is deterministic lifecycle evidence for Tasks 5 and 24. It does not prove
+native process death, screen-off behavior, stale callbacks across Android
+activities, multi-window behavior, physical-device timing or complete UI
+screen-lock coverage.
+
 ## Focused screen-protection suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/ui/screen-protection.test.js
