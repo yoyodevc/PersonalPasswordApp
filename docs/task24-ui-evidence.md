@@ -474,8 +474,18 @@ closed the editor; Edit secure note and Save changes were absent. No input text,
 record or Android preference was changed.
 
 This verifies the correction for the reproduced forward note-editor path on
-the API 35 emulator. Reverse traversal, other forms, themes, large fonts and
-physical phones remain outside this regression check.
+the API 35 emulator. Other forms, themes, large fonts and physical phones remain
+outside this regression check.
+
+The reverse regression was checked separately in the same updated app. An
+initial setup key burst reached Tags rather than the intended Cancel control;
+the check was retargeted from freshly observed Update secure note. Shift+Tab
+then focused Tags, Folder, Favorite record, Note body, title and Delete in that
+order. Each focus was inspected after the key event, and the four inputs were
+fully within the viewport. This corrects the earlier Update-to-Delete skip;
+Cancel-to-Update was not included in this reverse check. No text was entered
+and no update or save action was activated. The app was backgrounded through
+Android Settings to end the check without changing preferences.
 
 ## Native keyboard Reveal and Hide
 
