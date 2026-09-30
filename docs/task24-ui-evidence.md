@@ -1738,6 +1738,41 @@ These observations add API 29 background paste, replacement preservation and
 termination behavior to the prior foreground-expiry result. They do not verify
 clipboard preview rendering, ordinary OS process eviction or a physical device.
 
+## API 35 secondary-profile clipboard preview remains unverified
+
+On 2026-09-30, synthetic user 11 (`Task6ClipboardPreview`) was created on the
+existing API 35 emulator and enabled the already-installed production APK. Its
+setup-complete flag was 1. Android's system displayed `Process system isn't
+responding`; choosing Wait did not produce a usable capture. The stalled capture
+process ended without a file. An Android reboot completed, startup reported 1,
+and users 10 and 11 remained present. No app failure was established by the
+system dialog. The API 29 emulator was shut down to free resources.
+
+After recovery, user 11 created and saved a synthetic login through the app.
+Reveal exposed its expected synthetic password in the native hierarchy and the
+Copy control was present. A screenshot taken after activating Copy was entirely
+black, with production screen protection still enabled; no System UI clipboard
+overlay was found in the subsequent hierarchy. This is not proof of preview
+redaction.
+
+A harmless draft control copied and pasted successfully, but its protected
+capture was also black. A distinct external control `OutsideClipboardControl35`
+was then selected and copied using native Ctrl+A/Ctrl+C in unprotected Settings
+search. Clearing the field and pasting matched that distinct control exactly,
+proving the clipboard changed. Its unprotected screenshot showed Settings and
+the keyboard, with no system clipboard-preview overlay visible. Consequently
+this secondary-profile run did not establish a working visual preview control
+against which the app's sensitive clip could be compared. It does not prove
+sensitive-preview behavior or establish a clipboard defect in the app.
+
+The test profile was stopped, user 10 restored and its original setup-complete
+value 0 read back. No user-10 vault record or production screen-protection code
+was changed. Captures include `.codex/task24-ui/task35-system-anr.png`,
+`task35-sensitive-preview.{png,xml}`, `task35-preview-control-pasted.xml`,
+`task35-distinct-external-preview.png` and `task35-distinct-control-pasted.xml`.
+A future visual preview check needs an environment with an observed plain-clip
+preview; this secondary-profile attempt should not simply be repeated.
+
 ## Native local external backup round trip
 
 On 2026-09-30, the protected release app in synthetic Android user 10 exported
