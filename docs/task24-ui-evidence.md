@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused authenticator-screen suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/mfa-screen.test.js
+--runInBand --verbose` passed with exit code `0`: 1 suite and 5 tests. Coverage
+includes explicit removal confirmation, safe factor replacement, clearing of
+password/code/setup secret, five-minute confirmation expiry and disposal of a
+delayed enrollment secret when the vault locks.
+
+This is controlled authenticator-screen evidence for Tasks 21 and 24. It does
+not prove native layout, TalkBack announcements, physical authenticator use,
+live provider MFA or a complete signed-in walkthrough.
+
 ## Focused sync-screen suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/sync-screen.test.js
