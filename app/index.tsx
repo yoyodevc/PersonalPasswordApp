@@ -261,7 +261,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
       <Message error={error} />
       <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />
       <AutofillControls />
-      <View style={[styles.panel, dark && styles.darkRow]}>
+      <View collapsable={false} style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Change master password</Text>
       <Text style={[styles.small, dark && styles.darkText]}>Save changes first. Older backups may still need the old password; changing it does not revoke copied vaults.</Text>
       <PasswordInput label="Current master password" value={currentMaster} onChangeText={setCurrentMaster} />

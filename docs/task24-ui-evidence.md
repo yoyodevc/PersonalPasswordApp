@@ -487,6 +487,32 @@ Cancel-to-Update was not included in this reverse check. No text was entered
 and no update or save action was activated. The app was backgrounded through
 Android Settings to end the check without changing preferences.
 
+## Master-password form keyboard-order regression
+
+On 2026-09-30, the production app in synthetic Android user 10 was checked at
+normal portrait settings. The first unlock tap during keyboard dismissal did
+not open the vault; activating the settled Unlock control did. The empty Current
+master password field was located by scrolling and focused without entering text.
+Tab reached New master password, Confirm new master password and Export backup.
+The Change master password action was skipped after confirmation. All three
+password inputs reported masking. No password-change or backup action was
+activated, and no form text was entered.
+
+The password-change panel now has `collapsable={false}`, applying the native
+hierarchy correction already verified for the record editor. The offline build
+exited successfully. The resulting APK had SHA-256
+`C5EBAB5B47BB0B47DE7CD3D17DBC403DE8E2094D7CB776078EE1093F85F68469`
+and updated the existing app only in synthetic Android user 10.
+
+In the updated app, Tab from the empty Current master password field reached
+New master password, Confirm new master password and Change master password
+in order. The password inputs remained masked, and all observed controls were
+fully inside the viewport. The action was not activated. The app was backgrounded
+through Android Settings, and no display preference was changed. This verifies
+the reproduced forward-order correction in normal portrait mode; reverse order,
+large fonts, TalkBack and the password-change operation itself remain outside
+this focused regression.
+
 ## Add login keyboard access at 200% landscape fonts
 
 On 2026-09-30, the existing synthetic vault in Android user 10 was unlocked
