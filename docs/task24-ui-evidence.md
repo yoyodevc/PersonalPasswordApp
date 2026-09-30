@@ -487,6 +487,30 @@ Cancel-to-Update was not included in this reverse check. No text was entered
 and no update or save action was activated. The app was backgrounded through
 Android Settings to end the check without changing preferences.
 
+## Empty Account keyboard order at 200% landscape fonts
+
+On 2026-09-30, reopening Account in synthetic Android user 10 showed both
+inputs empty after the previous local synthetic form test. Sign in and Create
+account were disabled. Changing font scale reset navigation to the locked vault;
+Account was reopened after that transition. Rotation was applied after font
+reconfiguration settled. Font scale was read back as `2.0`, and the native
+hierarchy then reported rotation `1` with root bounds `[0,0][2400,1080]`.
+
+Tab focused Account email, Account password and Back to vault in order, skipping
+both disabled authentication actions. At Back, Sign in and Create account were
+visible and reported `enabled="false"`; their native accessibility nodes still
+reported focusable, but actual keyboard traversal skipped them. Shift+Tab
+returned to Account password and Account email. Each focused input was 169 pixels
+high and fully in view; Back was 174 pixels high. These exceed 48dp at 420dpi.
+
+Keyboard activation of Back returned to Vault locked. No form values were
+entered and no authentication action was submitted. Original font scale `1.0`,
+rotation `0` and accelerometer rotation `1` were restored and read back. This
+checks the empty form's disabled-action traversal and field scrolling at 200%
+landscape fonts, including removal of the prior form values on reopening. It
+does not prove enabled large-font action order, visual focus rendering, TalkBack,
+busy/error/authenticated states or physical-phone behavior.
+
 ## Signed-out Account keyboard order
 
 On 2026-09-30, the production app in synthetic Android user 10 was checked at
