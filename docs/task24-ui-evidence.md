@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused snapshot API suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/snapshot-api.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 4 tests. Coverage
+includes denying sync before MFA, denying revoked sessions before ciphertext
+read/upload, opaque-byte and revision round trips through two synthetic clients,
+and malformed framing/metadata rejection before returning a snapshot.
+
+This is controlled snapshot API evidence for Tasks 19 and 23. It does not prove
+native two-client Android behavior, live provider interaction, physical-device
+network handling, conflict UI or a complete sync walkthrough.
+
 ## Focused account-devices suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-devices.test.ts
