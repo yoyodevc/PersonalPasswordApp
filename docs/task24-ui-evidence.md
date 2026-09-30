@@ -531,6 +531,28 @@ This verifies the reproduced keyboard-order correction in normal portrait mode;
 large fonts, TalkBack, file selection, export and restore remain outside this
 focused regression. No broad Task 24 checklist item is closed by this check.
 
+## Backup TalkBack diagnostic setup remains unverified
+
+On 2026-09-30, a focused backup TalkBack check was attempted in synthetic Android
+user 10. Initial batched preference navigation did not reach the intended page;
+fresh native captures after each transition reached Developer settings and
+confirmed the original log output level `ERROR`. The verbose logging confirmation
+had been cancelled before synthetic vault credential entry. Verbose logging was
+never enabled, and the TalkBack service was never activated during this attempt.
+
+Returning from TalkBack preferences to the vault showed `Vault locked`, captured
+locally in `.codex/task24-ui/task24-backup-talkback-handoff-locked.xml`. Opening
+the diagnostic settings after unlocking therefore prevents this setup from
+testing unlocked backup controls without another credential entry after enabling
+logging. No such credential entry was performed. No backup action was activated
+and no vault record was changed.
+
+Final accessibility settings read back as enabled `0`, enabled services `null`
+and touch exploration `0`; the last observed TalkBack log level was `ERROR`.
+The app was backgrounded through Android Settings. This is a diagnostic setup
+limitation, not evidence of a backup accessibility defect or successful speech.
+Backup announcements, completion callbacks and TalkBack navigation remain open.
+
 ## Master-password keyboard access at 200% landscape fonts
 
 On 2026-09-30, the corrected production APK with SHA-256
