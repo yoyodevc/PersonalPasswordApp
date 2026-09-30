@@ -607,6 +607,17 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused account-operation serialization suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-operation.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 1 test. It verifies
+MFA completion and sign-out serialization so a late response cannot restore
+credentials after the account has signed out.
+
+This is controlled account-operation evidence for Tasks 21, 22 and 24. It does
+not prove native timing, live provider behavior, physical-device storage or a
+complete signed-in walkthrough.
+
 ## Focused session-context suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/session-context.test.js
