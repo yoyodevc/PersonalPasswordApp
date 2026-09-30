@@ -607,6 +607,17 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused legacy-envelope suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/envelope.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 4 tests. Coverage
+includes fixed v1 header round trips, changed magic-byte rejection, invalid
+iteration/ciphertext bounds and rejection of truncated or trailing envelopes.
+
+This is deterministic backward-compatible envelope evidence for Task 2. It does
+not prove native bridge interoperability, physical-device performance, live
+sync or production signing.
+
 ## Focused v2 envelope suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/envelope-v2.test.ts
