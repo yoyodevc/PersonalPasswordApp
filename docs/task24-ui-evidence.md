@@ -487,6 +487,29 @@ Cancel-to-Update was not included in this reverse check. No text was entered
 and no update or save action was activated. The app was backgrounded through
 Android Settings to end the check without changing preferences.
 
+## Empty Account email TalkBack announcement
+
+On 2026-09-30, the installed TalkBack 15.0 service was temporarily enabled in
+synthetic Android user 10. Its original diagnostic level was visibly ERROR;
+VERBOSE was selected through Developer settings and the diagnostic confirmation.
+No email, password or other credential was entered while logging was enabled.
+Inspection before enabling the service established that the Account email field
+was empty. Speech diagnostics were restricted to TalkBack process `7402`.
+
+Startup first reported that TTS was not ready. After initialization, keyboard
+focus reached the locked vault's Account button and Enter opened Account. At
+11:23:59.034, TalkBack submitted `Editing. Account email. Edit box` as utterance
+`talkback_8`. The speak call returned `0`; its completion callback returned true
+at 11:24:02.124. The email label was not duplicated in this announcement, so no
+source change was made.
+
+TalkBack was then disabled, its logging level was restored to ERROR through the
+observed settings controls, and native readback confirmed accessibility enabled
+`0`, enabled services `null` and touch exploration `0`. User 0 was not changed.
+The emulator has audio disabled: this verifies the speech request and successful
+engine callback for the empty email field, not human listening, password-field
+speech, gesture order or complete screen-reader coverage.
+
 ## Empty Account keyboard order at 200% landscape fonts
 
 On 2026-09-30, reopening Account in synthetic Android user 10 showed both
