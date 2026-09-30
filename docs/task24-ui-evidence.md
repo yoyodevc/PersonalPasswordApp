@@ -607,6 +607,19 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused v2 crypto suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/crypto-v2.test.ts
+--runInBand` passed with exit code `0`: 1 suite and 14 tests. Coverage includes
+real Argon2id/AES-GCM opening, secure-note and label round trips, exact
+non-ASCII password bytes, authenticated-byte mutation rejection at multiple
+offsets, malformed/oversized header rejection before KDF work, fresh payload
+nonces and same-key password rewrapping.
+
+This is deterministic v2 envelope evidence for the crypto and migration gates.
+It does not prove Android Argon2/native AES bridge interoperability, physical
+device performance, production signing or the full live sync walkthrough.
+
 ## Focused clipboard expiry suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/clipboard.test.ts
