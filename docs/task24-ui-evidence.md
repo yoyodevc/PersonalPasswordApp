@@ -607,6 +607,19 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused MFA security suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-mfa.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 9 tests. Coverage
+includes AAL1 removal denial, safe factor replacement, preservation during
+reauthentication expiry, interrupted enrollment cleanup, fresh primary
+authentication, server AAL2 verification and rejection of failed, expired or
+rate-limited MFA challenges.
+
+This is controlled MFA policy evidence for Task 21. It does not prove native
+authenticator/device screens, physical authenticators, real provider MFA
+interaction, account recovery or Android vault-unlock behavior.
+
 ## Focused account-session suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-context.test.js
