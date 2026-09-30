@@ -358,6 +358,8 @@ Implementation evidence: shared themes, persistent labels, keyboard avoidance, b
 Dependencies: 24. Files: release configuration, README, SECURITY, verification record, demo assets.
 
 - [ ] Reproducible APK build and user-approved signing setup; no keys in repository; no unsolicited publishing.
+
+Signing evidence 2026-09-30: user approval covered dedicated signing setup. A 3072-bit RSA keystore and Windows-protected password were created outside the repository. A persistent Expo config plugin selects the release key while retaining debug signing for debug builds. After full native recovery backup, regeneration succeeded without package changes; the main Android classes matched their backups. Offline release assembly passed, and apksigner verified the dedicated certificate and v2 signature. APK SHA-256: `2A00826FFBE1D01F551A7F3CE887D4EC743F031D34974ECCB1DA723AD14DEC2B`; packaged allowBackup is false and no signing-key files are packaged or tracked. Clean-machine reproducibility, recovery backup and the new artifact's native walkthrough remain open; nothing was published. See [signing setup and artifact evidence](../docs/release-signing.md).
 - [ ] Setup/build/use, threat model, backup/restore, limitations, architecture, screenshots, vulnerability-review evidence.
 - [ ] Verify: release build, merged-manifest/screen protection checks, real-phone offline vault and online sync/MFA/session walkthroughs, and defined security/recovery checks. Ask for +full if a complete suite is needed.
 

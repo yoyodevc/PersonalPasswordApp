@@ -1,0 +1,89 @@
+# Release signing
+
+The Expo config plugin `plugins/with-release-signing.cjs` configures Android
+release signing after native regeneration. Debug builds retain the debug key.
+Release builds use the dedicated key and never select the debug signing config.
+
+The approved key is stored outside the repository at
+`C:\Users\PC\.android\PersonalPasswordAppSigning\release.jks`, with alias
+`personal-password-app`. Its generated password is encrypted for the current
+Windows account in the adjacent `password.dpapi` file. Neither file belongs in
+Git, an APK, a shared artifact directory, or build logs.
+
+## Build on this Windows account
+
+From the repository root, use PowerShell:
+
+```powershell
+$signingRoot = Join-Path $env:USERPROFILE '.android\PersonalPasswordAppSigning'
+$securePassword = ConvertTo-SecureString (Get-Content (Join-Path $signingRoot 'password.dpapi') -Raw)
+$credential = [PSCredential]::new('signing', $securePassword)
+$env:PPA_RELEASE_STORE_FILE = Join-Path $signingRoot 'release.jks'
+$env:PPA_RELEASE_STORE_PASSWORD = $credential.GetNetworkCredential().Password
+$env:PPA_RELEASE_KEY_ALIAS = 'personal-password-app'
+$env:PPA_RELEASE_KEY_PASSWORD = $env:PPA_RELEASE_STORE_PASSWORD
+try {
+    Push-Location android
+    try { .\gradlew.bat :app:assembleRelease --offline --no-configuration-cache --quiet }
+    finally { Pop-Location }
+} finally {
+    Remove-Item Env:PPA_RELEASE_STORE_PASSWORD, Env:PPA_RELEASE_KEY_PASSWORD -ErrorAction SilentlyContinue
+    $credential = $null
+}
+```
+
+The Android SDK must already be configured and build dependencies cached for an
+offline build. If the generated `android` directory is missing, regenerate it
+with Expo before building; preserve any native changes and existing artifacts
+first. Missing or incorrect signing credentials must be fixed before packaging
+a release APK.
+
+## Recovery and another build machine
+
+Windows password protection is tied to the current account. Copying only
+`password.dpapi` to another account or machine does not provide the password.
+Before publishing, keep a secure backup of the keystore and its recoverable
+password. Do not replace the key when shipping an update: Android requires the
+same signing identity for an ordinary update of an installed package.
+
+Another build machine supplies `PPA_RELEASE_STORE_FILE`,
+`PPA_RELEASE_STORE_PASSWORD`, `PPA_RELEASE_KEY_ALIAS` and
+`PPA_RELEASE_KEY_PASSWORD` through its private environment. Do not put passwords
+in Gradle source, project properties, command-line arguments or checked-in files.
+
+The dedicated signing key differs from the earlier Android debug certificate.
+A newly signed APK cannot update those earlier test installations directly.
+Use a separate disposable device for verification, or preserve the vault backup
+before an explicitly approved uninstall/reinstall. Signing does not establish
+clean-machine reproducibility, physical-device behavior or release acceptance.
+
+## Verified release artifact
+
+On 2026-09-30, Expo regenerated Android without installing packages or changing
+package.json. The plugin selected the dedicated release config and retained the
+debug config for debug builds. MainActivity and MainApplication matched the
+pre-regeneration recovery copies byte for byte. All remaining native files and
+the earlier APK were backed up before the approved regeneration.
+
+`:app:assembleRelease --offline --quiet` completed successfully using the
+dedicated key. Android SDK apksigner verified one signer and a valid v2 signature;
+the certificate matched the generated keystore:
+
+- Certificate SHA-256: `8F81A5384DCB171461E2DAC29E2A29C0A1ADBEA6B7DD5D1C3467E71AEA0BAB74`.
+- APK SHA-256: `2A00826FFBE1D01F551A7F3CE887D4EC743F031D34974ECCB1DA723AD14DEC2B`.
+- APK size: 101,975,645 bytes.
+- Package: `com.yoyodev.personalpasswordapp`, version 1.1.1/code 2.
+- Minimum API 24; target/compile API 36; packaged `allowBackup=false`.
+- No `.jks`, `.keystore` or `password.dpapi` files in the APK archive; no signing
+  key files tracked in Git.
+
+Packaging without the store/key passwords was also checked with
+`:app:packageRelease --offline --no-configuration-cache --quiet`. It failed to
+read the dedicated key rather than producing a debug-signed release. The
+verified signed APK was preserved before this check and restored afterward;
+its SHA-256 still matched the value above.
+
+Artifact: `android/app/build/outputs/apk/release/app-release.apk`. This was a
+local build with cached dependencies, not a clean-machine reproducibility test.
+Earlier native UI evidence applies to its recorded debug-signed APKs. This new
+artifact has not yet been installed for a native walkthrough or published.

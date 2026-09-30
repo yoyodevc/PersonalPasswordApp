@@ -34,7 +34,8 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "./plugins/with-windows-native-staging.cjs"
+      "./plugins/with-windows-native-staging.cjs",
+      "./plugins/with-release-signing.cjs"
     ],
     "updates": {
       "enabled": false
