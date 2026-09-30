@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused autofill exposure suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/autofill.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 4 tests. Coverage
+includes excluding secure notes and empty credential passwords, exporting only
+required login fields, preserving empty usernames for password-only logins and
+avoiding false email-field detection for arbitrary text inputs.
+
+This is deterministic autofill exposure evidence for Tasks 10 and 24. It does
+not prove native autofill service behavior, physical-device privacy, keyboard
+rendering or complete accessibility.
+
 ## Focused pwned-password range suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/pwned-passwords.test.ts
