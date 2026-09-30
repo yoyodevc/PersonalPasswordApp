@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused session-context suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/session-context.test.js
+--runInBand --verbose` passed with exit code `0`: 1 suite and 3 tests. Coverage
+includes idle-expiry reset on keyboard focus, reset while typing followed by
+locking after inactivity, and retention of a selected encrypted backup through
+concealment and a failed restore.
+
+This is controlled React Native session-context evidence for Tasks 5, 10 and
+24. It does not prove native process death, physical-device timers, file-picker
+behavior, bridge interoperability or a complete Android walkthrough.
+
 ## Focused account-client storage suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/account-client.test.ts
