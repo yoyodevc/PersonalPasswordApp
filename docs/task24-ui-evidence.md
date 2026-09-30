@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused clipboard expiry suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/clipboard.test.ts
+--runInBand` passed with exit code `0`: 1 suite and 3 tests. The controller
+tests cover timed clearing, cancellation of an older expiry when content is
+hidden or replaced, and retrying an expired copy after foreground return.
+
+This is deterministic controller evidence for the clipboard security behavior.
+It does not prove Android API 29/API 33 preview rendering, newer-clip handling
+by the platform clipboard, background paste behavior, process death or a
+physical-device walkthrough. Those Task 12 and release gates remain open.
+
 ## Focused vault-session recovery suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/session.test.ts
