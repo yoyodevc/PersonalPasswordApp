@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused pwned-password range suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/pwned-passwords.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 3 tests. Coverage
+includes sending only a five-character hash prefix with padding, local suffix
+comparison, padded zero-count misses, malformed/failed responses, no requests
+for empty or cancelled checks and timeout handling.
+
+This is deterministic k-anonymity client evidence for Task 10. It does not
+prove live service availability, native privacy rendering, physical-device
+network behavior or complete security-dashboard accessibility.
+
 ## Focused password-strength suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/password-strength.test.ts
