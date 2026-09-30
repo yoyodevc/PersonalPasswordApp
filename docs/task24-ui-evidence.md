@@ -607,6 +607,19 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused record-validation suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/records.test.ts
+--runInBand --verbose` passed with exit code `0`: 1 suite and 7 tests. Coverage
+includes bounded secure notes, local search, label normalization and assignment
+editing, old-record empty-label compatibility, malformed encrypted-label
+rejection, secret-text preservation, stable ordering, deletion and invalid-input
+rejection.
+
+This is deterministic record-integrity evidence for Tasks 2 and 10. It does not
+prove native editor rendering, physical-device behavior, backup file selection,
+live sync or complete UI accessibility.
+
 ## Focused legacy-envelope suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/envelope.test.ts
