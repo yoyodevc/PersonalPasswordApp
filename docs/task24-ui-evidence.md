@@ -607,6 +607,18 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Focused security-dashboard suite
+
+On 2026-09-30, `npm test -- --runTestsByPath src/vault/security-dashboard.test.js
+--runInBand --verbose` passed with exit code `0`: 1 suite and 2 tests. Coverage
+includes exact risk counts, edit routing, warning refresh, removal of dashboard
+data on lock and loading/empty states that do not imply unchecked passwords are
+safe.
+
+This is controlled security-dashboard state evidence for Tasks 10 and 24. It
+does not prove native rendering, live breach-service behavior, physical-device
+privacy or complete accessibility.
+
 ## Focused autofill exposure suite
 
 On 2026-09-30, `npm test -- --runTestsByPath src/vault/autofill.test.ts
