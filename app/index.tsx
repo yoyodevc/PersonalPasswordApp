@@ -221,7 +221,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           </View>
         </View>
       ))}
-      <View onLayout={(event) => { editorTop.current = event.nativeEvent.layout.y; }} style={[styles.panel, dark && styles.darkRow]}>
+      <View collapsable={false} onLayout={(event) => { editorTop.current = event.nativeEvent.layout.y; }} style={[styles.panel, dark && styles.darkRow]}>
       <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>{editingId ? 'Edit' : 'Add'} {form.kind === 'note' ? 'secure note' : 'login'}</Text>
       {!editingId ? <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Secure note</Text><Switch style={styles.switch} accessibilityLabel="Create a secure note" value={form.kind === 'note'} onValueChange={(note) => setForm((current) => ({ ...current, kind: note ? 'note' : 'login', username: '', password: '', url: '' }))} /></View> : null}
       {(['title', 'username', 'password', 'url', 'notes'] as const).filter((field) => form.kind !== 'note' || field === 'title' || field === 'notes').map((field) => (

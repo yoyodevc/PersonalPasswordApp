@@ -448,8 +448,34 @@ defaults focusable to true; a missing explicit focusable prop is not established
 as the cause. No speculative source change was made. Backgrounding through
 Android Settings and returning to the app ended the check with Vault locked,
 the editor absent and the synthetic body absent from the native hierarchy.
-No Android preference was changed. Root cause and a verified correction remain
-open; this evidence does not establish complete external-keyboard navigation.
+No Android preference was changed. At this point, root cause and a verified
+correction were still open; this evidence did not establish complete
+external-keyboard navigation.
+
+### Preserved editor hierarchy fixes forward Tab order
+
+Native activity inspection showed the editor panel and its inputs, switch and
+buttons all at the same hierarchy depth: the panel occupied the full editor
+rectangle, while its controls were siblings rather than native descendants.
+Android's [focus sorter](https://github.com/aosp-mirror/platform_frameworks_base/blob/master/core/java/android/view/FocusFinder.java)
+groups overlapping child rectangles into rows and sorts those rows horizontally.
+This made flattening a plausible cause of the observed ordering. The editor
+panel now has `collapsable={false}`, preserving its native hierarchy as described
+in the [React Native View documentation](https://reactnative.dev/docs/view#collapsable).
+
+On 2026-09-30, the offline production build exited successfully. The resulting
+APK had SHA-256
+`DF6ABA95374AF4ED8916A84DE6A02D0EB67513A691B29DCE4CE636B4B692DE72`
+and updated the existing app only in synthetic Android user 10. After unlocking,
+native keyboard navigation opened Edit. Forward Tab then focused Delete, title,
+Note body, Favorite record, Folder, Tags, Update secure note and Cancel edit in
+that order, scrolling each editor control fully into view. Enter on Cancel
+closed the editor; Edit secure note and Save changes were absent. No input text,
+record or Android preference was changed.
+
+This verifies the correction for the reproduced forward note-editor path on
+the API 35 emulator. Reverse traversal, other forms, themes, large fonts and
+physical phones remain outside this regression check.
 
 ## Native keyboard Reveal and Hide
 
