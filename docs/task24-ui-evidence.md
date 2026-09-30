@@ -607,6 +607,21 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Release signing configuration audit
+
+The current `android/app/build.gradle` assigns the release build type to
+`signingConfigs.debug` and contains only the standard `debug.keystore` values.
+The build explicitly warns that a production keystore must be generated. The
+repository ignore rules exclude `.jks`, `.p8`, `.p12`, `.key` and mobile
+provisioning files, and a tracked-file search found no release key artifact.
+README and the Task 25 checklist likewise state that release signing remains
+required. This is consistent with the current APK's `CN=Android Debug` signer.
+
+The audit confirms no signing secret is committed and clearly identifies the
+remaining action: configure a user-approved production keystore outside the
+repository, then rebuild and verify provenance. It does not authorize or create
+that key, and Task 25's approved-signing gate remains open.
+
 ## Current release artifact manifest and signing check
 
 For the rebuilt APK above, `apksigner verify --verbose` reported v2 signature
