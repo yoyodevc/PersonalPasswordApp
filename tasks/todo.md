@@ -117,7 +117,9 @@ Evidence 2026-09-27: with virtualization enabled, the API 35 emulator completed 
 
 ### Checkpoint B
 
-- [ ] Record first usable end-to-end vault flow and absence of accessible secrets after lock.
+- [x] Record first usable end-to-end vault flow and absence of accessible secrets after lock.
+
+Evidence 2026-09-30: the recorded API 35 touch-driven add/save/lock/unlock/search walkthrough and API 29 first-run create/add/save/reopen flow establish a usable local vault path. The API 29 locked hierarchy was audited across every node attribute: no synthetic master password, login password or fixture title was present; its only input was masked with zero characters. These are native UI/accessibility observations for the recorded APKs. Clipboard, memory-retention and physical-device limits retain their separate scope. See [first usable flow evidence](../docs/task24-ui-evidence.md#first-usable-vault-flow-and-locked-accessibility-audit).
 
 ## Phase 3 — complete MVP workflows
 

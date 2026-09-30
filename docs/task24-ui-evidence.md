@@ -1773,6 +1773,26 @@ was changed. Captures include `.codex/task24-ui/task35-system-anr.png`,
 A future visual preview check needs an environment with an observed plain-clip
 preview; this secondary-profile attempt should not simply be repeated.
 
+## First usable vault flow and locked accessibility audit
+
+The API 29 runs above recorded first-run vault creation, touch entry of a
+synthetic login, Add login, explicit Save changes, Reveal and Copy. Following
+force-stop, restart showed Vault locked; normal unlock reopened the saved
+fixture, whose password matched when copied into external Settings. The earlier
+2026-09-27 API 35 touch-driven add/save/lock/unlock/search walkthrough is recorded
+under Task 5b. Together these record the local end-to-end vault flow required by
+Checkpoint B, with each run retaining its artifact and device scope.
+
+On 2026-09-30, the retained native locked capture
+`.codex/task24-ui/task29-cleanup.xml` was audited across all attributes of every
+node. Vault locked was present. There were zero occurrences of the synthetic
+master password, saved login password or fixture title in any node attribute.
+The only EditText was Master password, with password masking enabled and zero
+characters. This adds explicit locked-accessibility evidence to the recorded
+walkthrough. The result covers the vault's native UI and accessibility hierarchy;
+clipboard termination limits and managed-memory retention are documented
+separately. Physical-device release validation remains open.
+
 ## Native local external backup round trip
 
 On 2026-09-30, the protected release app in synthetic Android user 10 exported
