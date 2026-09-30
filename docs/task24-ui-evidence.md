@@ -531,6 +531,33 @@ This verifies the reproduced keyboard-order correction in normal portrait mode;
 large fonts, TalkBack, file selection, export and restore remain outside this
 focused regression. No broad Task 24 checklist item is closed by this check.
 
+## Signed-out Account offline loading and error states
+
+On 2026-09-30, the production app in synthetic Android user 10 was checked
+without signing in or unlocking the vault. Original emulator Wi-Fi and mobile
+data settings both read `1`. Both were temporarily disabled; native connectivity
+reported `Active default network: none` before submission and during the request.
+Disposable input `task24-offline-error@example.invalid` and
+`OfflineUiSynthetic9` enabled Sign in. The account password input reported
+masking. Create account was not activated.
+
+After activating Sign in offline, a native capture observed `Updating account`.
+A later capture observed the generic error `Unable to sign in. Check your account
+email and password.` at `[63,1312][1017,1418]`, fully within the portrait viewport.
+The password field then showed its empty-field placeholder and remained masked;
+Sign in and Create account were disabled, and the loading indicator was absent.
+The error is rendered by the existing Account source with `accessibilityRole="alert"`;
+this check does not establish its TalkBack announcement.
+
+Back to vault returned to the observed locked vault before connectivity was
+restored. Wi-Fi and mobile data settings both read back as `1`, and the app was
+backgrounded through Android Settings. No account was created or successfully
+authenticated, and no vault record was changed. Native captures are retained as
+`.codex/task24-ui/task24-account-offline-{form,ready,result,error,cleanup}.xml`.
+This verifies the observed offline loading/error transition, password clearing
+and disabled actions, not server authentication, theme styling, other error
+causes or speech completion. The broad Task 24 state-coverage gate remains open.
+
 ## Backup TalkBack diagnostic setup remains unverified
 
 On 2026-09-30, a focused backup TalkBack check was attempted in synthetic Android
