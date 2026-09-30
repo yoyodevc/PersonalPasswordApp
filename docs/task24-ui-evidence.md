@@ -607,6 +607,21 @@ The app was backgrounded through Android Settings. This is a diagnostic setup
 limitation, not evidence of a backup accessibility defect or successful speech.
 Backup announcements, completion callbacks and TalkBack navigation remain open.
 
+## Tracked-source secret and signing-key scan
+
+On 2026-09-30, a tracked-file scan searched source and configuration for service
+role keys, `sb_secret` values, private-key PEM blocks, signing-key filenames and
+private credential files. No release key or private-key file is tracked. The only
+token-shaped matches were explicitly synthetic test fixtures and variable names
+in controlled verification scripts; no live provider credential was found in the
+tracked source. The repository ignore rules cover the supported signing-key
+extensions.
+
+This is a repository-hygiene check, not proof that runtime logs, untracked local
+files or external systems contain no secrets. It confirms the current tree does
+not publish a signing key or service-role credential. Production signing and
+external credential-handling gates remain separate and open.
+
 ## Release signing configuration audit
 
 The current `android/app/build.gradle` assigns the release build type to
