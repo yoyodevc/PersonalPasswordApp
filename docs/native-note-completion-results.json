@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-02",
+  "device": "emulator-5558",
+  "androidApi": 35,
+  "package": "com.yoyodev.personalpasswordapp.demo",
+  "apkSha256": "65dc887bf520a53840b87a8f3a8cf4612d270c9217436b46f7426e33ff8bf9aa",
+  "syntheticNote": "CompleteMatrixNote",
+  "checks": {
+    "savedNoteSurvivesColdRestart": true,
+    "revealedBodyEqualsCompleteMatrixBody": true,
+    "titleSearchFindsNote": true,
+    "bodySearchFindsNote": true,
+    "deleteConfirmationNamesNote": true,
+    "cancelDeletionPreservesNote": true,
+    "confirmedDeletionSaved": true,
+    "coldRestartLocksVault": true,
+    "restartShowsOneSavedRecord": true,
+    "deletedBodySearchShowsNoMatchingRecords": true,
+    "originalOfflineMatrixLoginPreserved": true
+  },
+  "limitations": [
+    "Favorites-filter activation was tapped but its checked state was not independently captured; not counted as a verified favorite-filter pass.",
+    "This is a synthetic API 35 emulator walkthrough, not physical-device acceptance or complete screen/theme-state coverage."
+  ]
+}
