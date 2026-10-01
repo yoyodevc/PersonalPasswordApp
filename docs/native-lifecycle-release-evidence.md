@@ -39,3 +39,48 @@ emulator. It does not simulate an operating-system low-memory kill, interrupted
 save or stale asynchronous callback. Multi-window remains unverified and its
 previous inconclusive attempt was not repeated. Physical-device behavior and
 the full lifecycle checklist remain open.
+
+## Deterministic native session probe
+
+On the same API 35 emulator, `scripts/native-lifecycle-probe.tsx` ran the
+production `VaultSession`, v2 crypto functions, `VaultFileStore` and Android
+storage module. It used a separately installed `.demo` package and synthetic
+data. Its native package guard rejects the production package before accessing
+storage. Production routing and source files were not changed.
+
+The test component was copied into the isolated clean-source build and selected
+as its temporary root layout. A temporary Gradle initialization script set the
+application ID to `com.yoyodev.personalpasswordapp.demo`, selected debug signing
+for this release build and forced a fresh JavaScript bundle. The initial setup
+referenced the bundle task before registration; one targeted correction used
+`tasks.configureEach`. The corrected offline release build passed. The original
+root layout and clean-build APK were restored afterward.
+
+- Probe APK SHA-256: `1F22FE092F02F18DEE201C9BB61432F54E493DBC5255DE9CB681416AC0D23C9D`.
+- Valid v2 signature; debug certificate SHA-256:
+  `FAC61745DC0903786FB9EDE62A962B399F7348F0BB6F899B8332667591033B9C`.
+- Strict TypeScript check passed for the probe.
+- Native UI showed `Native lifecycle probe PASS: 4 cases`; the same app process
+  emitted the [captured result](native-lifecycle-probe-results.json).
+
+| Held boundary | Observed result |
+| --- | --- |
+| Real encryption completed, before commit | Lock cancelled the save and a queued save; no native write occurred and the unsaved record was absent after normal unlock. |
+| Real native commit requested, JavaScript completion held | Lock happened after dispatch. After native completion, releasing the callback cancelled the save and queued save without reopening. Normal unlock recovered the committed record and expected secret. |
+| Real native readback completed, return held | Lock cancelled both saves without reopening; normal unlock recovered the committed record and expected secret. |
+| Real v2 unlock completed, return held | Lock cancelled the stale unlock result and the vault remained locked. |
+
+All three save cases verified that the copied save-key buffer was zeroed after
+cancellation. The unlock case verified that the returned key buffer was zeroed.
+These observations cover those specific JavaScript buffers, not all copies in
+native/runtime memory. The probe uses the real crypto/storage operations with
+test-controlled pauses; it does not prove where the native disk write was in
+progress at the instant of lock or exercise an Android lifecycle callback at
+that exact boundary. Previous production Home/rotation checks retain their
+separate scope. Other asynchronous operation types, operating-system kills,
+multi-window and physical devices remain unverified.
+
+The test app was stopped after result capture. The production app was returned
+to the foreground and its locked screen confirmed. The clean-built APK still
+hashed to `6FF119C8912821B20178A4A002834B54B8C9A868B721DAC246D073356F42D345`;
+the canonical production APK and its vault were not replaced.
