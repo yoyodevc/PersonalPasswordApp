@@ -122,3 +122,31 @@ It does not establish the exact progress of a disk write at the lock instant,
 all asynchronous operation types, multi-window or physical-device behavior.
 The probe was stopped and the unchanged production app's locked screen was
 confirmed. The preserved clean-build APK hash remained unchanged.
+
+## Multi-window entry limitation
+
+The earlier windowing-mode/Recents attempts remain unverified. On 2026-10-01,
+the existing API 35 emulator's `cmd activity supports-split-screen-multi-window`
+reported `true`. The platform task report still placed the production activity
+in full-screen mode with `mLastReportedMultiWindowMode=false`.
+
+New evidence justified one different, documented entry path:
+[Android's multi-window guide](https://developer.android.com/develop/ui/views/layout/support-multi-window-mode)
+describes an adjacent-activity launch as best effort. The
+[Intent reference](https://developer.android.com/reference/kotlin/android/content/Intent)
+requires NEW_TASK with LAUNCH_ADJACENT, and MULTIPLE_TASK to create a new instance
+of an existing activity.
+
+From the foreground locked vault, launching Settings with flags `0x10001000`
+brought the existing Settings task forward in full-screen mode. One targeted
+correction used `0x18001000`; it created a new Settings task, but both that task
+and the vault remained full screen with the reported multi-window flag false.
+The vault was not simultaneously visible. This was a failed entry attempt,
+not evidence of app behavior in split-screen or of an app compatibility defect.
+The cause of the entry limitation was not established.
+
+The new Settings task was exited and the production locked screen confirmed.
+No device multi-window configuration or app source was changed. No further
+shell/Recents attempt is justified without evidence that the test environment
+can actually enter multi-window mode. Resizing, focus changes, saved-record
+recovery and screen protection in that mode remain unverified.
