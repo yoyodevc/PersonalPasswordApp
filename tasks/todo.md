@@ -361,6 +361,8 @@ Implementation evidence: shared themes, persistent labels, keyboard avoidance, b
 
 Recording evidence 2026-10-01: the decoder-remediation signed release passed a live recording transition check on the existing API 35 AVD. All 30 visible startup frames contained only Settings/public splash/blank surfaces; 139 protected frames across locked startup, password entry, unlock and scrolling were near-black at original resolution, with visible controls before and afterward. The app returned locked. Revealed-record recording, other recorders and physical devices remain unverified. See [bounded and continuous recording evidence](../docs/native-recording-evidence.md).
 
+Revealed-state recording evidence 2026-10-01: native inspection confirmed the known synthetic password was visible while the recorder was live. All 13 protected frames were black at original resolution, followed by 50 visible Settings control frames. The app returned locked. This adds revealed-state coverage to the exact signed API 35 artifact; other recorders and physical devices remain open. The preceding continuous run's scroll attempt was not verified as a changed scroll position and is not counted. See [revealed-password recording evidence](../docs/native-recording-evidence.md#revealed-password-recording-check).
+
 ### 25. Package and document — M
 
 Dependencies: 24. Files: release configuration, README, SECURITY, verification record, demo assets.

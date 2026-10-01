@@ -44,15 +44,15 @@ path, with an independently visible unprotected control. The protected file
 contains only one decoded frame despite the requested three-second limit; it
 does not itself establish continuous multi-frame redaction or startup protection.
 The later transition check below adds that evidence for the tested state;
-revealed-record recording, another recorder and physical-device behavior remain
-open. Returning from Settings showed `Vault locked`.
+the revealed-state check below adds separate evidence. Another recorder and
+physical-device behavior remain open. Returning from Settings showed `Vault locked`.
 No account credentials or real vault data were used.
 
 ## Continuous startup and unlock transition check
 
 On the same APK and AVD, a later 45-second-limit recording covered an
 unprotected Settings control, cold app launch after force-stop, normal unlock,
-scrolling in the unlocked vault, and return to Settings. Native hierarchy checks
+an attempted scroll in the unlocked vault, and return to Settings. Native hierarchy checks
 confirmed `Vault locked` at startup and `Your vault` after unlock. The recording
 process was separately confirmed live at the initial control, locked startup,
 unlocked state and returning control. An earlier transition attempt ended before
@@ -91,7 +91,38 @@ MP4 SHA-256:
 ![Settled final control](visual-evidence/continuous-final-control.png)
 
 This verifies cold-start concealment and continuous redaction across the tested
-locked, password-entry, unlocked and scrolling states on this release/API 35
+locked, password-entry and unlocked states on this release/API 35
 emulator. No revealed password was displayed during this run. Other recorders,
 physical devices and revealed-record recording remain outside its scope.
 Returning to the app after the final control showed `Vault locked`.
+
+The scroll gesture in that recording was not followed by hierarchy evidence
+establishing a changed scroll position, so it is not a verified scrolling state.
+
+## Revealed-password recording check
+
+On the same release and AVD, a center-screen scroll brought the saved record's
+Reveal, Edit and Delete controls into the native hierarchy. A new recording was
+started before Reveal was pressed. Native inspection confirmed the exact known
+synthetic password was present while the recording process was live. Only that
+boolean result was reported; the password-bearing hierarchy was not committed.
+The recorder was also confirmed live when returning to Settings.
+
+The [revealed-state recording](visual-evidence/revealed-protection.mp4) has 63
+decoded frames: 13 protected frames at presentation times 0.000–5.917 seconds,
+followed by 50 visible control frames at 5.945–9.772 seconds. Every protected
+frame's original-resolution 500×980 application-interior crop had maximum RGB
+channel 0. The representative frame was visually black; the settled final
+control visibly showed Settings.
+
+MP4 SHA-256:
+`C3311044641D7A04A036355ECD40951AA15F5D18C468BBE47183E5DC3055C410`.
+
+![Protected revealed state](visual-evidence/revealed-protected-frame.png)
+
+![Visible final control](visual-evidence/revealed-recording-control.png)
+
+This verifies the tested revealed-password recording state on this exact APK
+and API 35 emulator. The app returned to `Vault locked` afterward. Other
+recorders and physical devices remain unverified; no real account or vault
+credentials were used.
