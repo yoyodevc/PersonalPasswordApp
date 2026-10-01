@@ -103,6 +103,8 @@ Dependencies: 4. Files: VaultSession store/hook, root Expo Router layout with Ap
 Slice 2 evidence 2026-09-23: export and restore document pickers enter through the existing session lock/generation boundary before opening. Restore retains only selected encrypted bytes and requires a normal unlock before replacement confirmation. Security-cancelled operations leave the locked screen without an error dialog. Focused session/lifecycle tests passed (26 cases).
 - [ ] Verify: rotation, multi-window, Home, screen lock, process death, stale callbacks, lock during save on Android.
 
+Signed-release evidence 2026-10-01: the installed API 35 APK hash matched `4E88D97D5846977CFE8E2C85B6572B9ED089B8C0042ACDAF5786399CE9A814C4`. Native bounds confirmed portrait/landscape/portrait rotation, with unlocked saved status retained and the record present again in portrait. Force-stop confirmed process absence; relaunch was locked with an empty master input. Normal unlock recovered the saved record and exact synthetic secret. Home/app return ended locked with the record and secret absent. Rotation settings were restored. This covers settled rotation and explicit process termination/recovery on that artifact; multi-window, stale callbacks, lock during save and physical-device behavior remain unverified. See [signed-release lifecycle evidence](../docs/native-lifecycle-release-evidence.md).
+
 ### 6. Manage and find records — M
 
 Dependencies: 5. Files: list/detail/editor screens and state holder, focused record tests.
