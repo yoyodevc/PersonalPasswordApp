@@ -59,6 +59,10 @@ clean-machine reproducibility, physical-device behavior or release acceptance.
 
 ## Verified release artifact
 
+The newer decoder-remediation APK and its bounded recording check are recorded
+in [native recording evidence](native-recording-evidence.md), with exact artifact
+scope and an unprotected control.
+
 ### Updated account hint build
 
 On 2026-09-30, the current source including the shortened account-password hint
