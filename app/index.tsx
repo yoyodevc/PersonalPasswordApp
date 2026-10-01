@@ -174,7 +174,7 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
 
   return (
     <SafeAreaView style={[styles.safe, styles.background, dark && styles.darkScreen]}>
-    <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <ScrollView ref={scroll} accessibilityLabel="Vault record list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[styles.title, styles.vaultTitle, dark && styles.darkTitle]}>Your vault</Text>
       <Button title="Account" onPress={() => router.push('/account')} />

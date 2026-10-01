@@ -361,6 +361,8 @@ Dependencies: 7, 8, 10, 23. Files: shared theme, screen refinements, accessibili
 
 - [ ] Consistent React Native light/dark theme and complete loading/empty/error states.
 - [ ] TalkBack, 48dp targets, 200% fonts, landscape, insets and keyboard behavior.
+
+Password-change keyboard correction 2026-10-01: Android height adjustment keeps all four focused controls above the keyboard. Native traversal passed in both synthetic-demo themes at 200% fonts and in the dedicated-key release at normal font size; the signed update preserved the existing synthetic record. Scope and artifact hashes: [focused evidence](../docs/password-change-accessibility-evidence.md). This does not close all-screen accessibility acceptance.
 - [x] Verify: focused visual/accessibility walkthrough; synthetic screenshot capture process keeps actual release screen protection intact.
 
 Focused walkthrough evidence 2026-09-30: the separately installed synthetic demo has inspected first-run light/dark and 200% font views, account empty/loading/error states, empty/unsaved/saved vaults, masked/revealed records, delete confirmation and the dark edit form. The large-font account hint defect was corrected and verified in a refreshed demo. Existing artifact-scoped keyboard, target-size and selected TalkBack observations are recorded in the UI ledger. A visible demo capture and a black locked actual-release capture on the same emulator establish the documented capture separation. This closes the focused walkthrough/capture-process gate only; complete theme/state and all-screen accessibility requirements above remain open. See [capture process and exact artifacts](../docs/synthetic-capture-process.md).
