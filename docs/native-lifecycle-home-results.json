@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "phase": "encrypt",
+      "cancelledSave": true,
+      "cancelledQueuedSave": true,
+      "copiedKeyCleared": true,
+      "writes": 0,
+      "recovered": 0
+    },
+    {
+      "phase": "commit",
+      "cancelledSave": true,
+      "cancelledQueuedSave": true,
+      "copiedKeyCleared": true,
+      "writes": 1,
+      "recovered": 1
+    },
+    {
+      "phase": "readback",
+      "cancelledSave": true,
+      "cancelledQueuedSave": true,
+      "copiedKeyCleared": true,
+      "writes": 1,
+      "recovered": 1
+    },
+    {
+      "phase": "unlock",
+      "cancelledUnlock": true,
+      "returnedKeyCleared": true
+    },
+    {
+      "phase": "home-encrypt",
+      "cancelledSave": true,
+      "cancelledQueuedSave": true,
+      "copiedKeyCleared": true,
+      "writes": 0,
+      "recovered": 0
+    },
+    {
+      "phase": "home-commit",
+      "cancelledSave": true,
+      "cancelledQueuedSave": true,
+      "copiedKeyCleared": true,
+      "writes": 1,
+      "recovered": 1
+    }
+  ]
+}

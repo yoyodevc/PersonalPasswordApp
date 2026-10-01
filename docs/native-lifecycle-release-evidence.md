@@ -84,3 +84,41 @@ The test app was stopped after result capture. The production app was returned
 to the foreground and its locked screen confirmed. The clean-built APK still
 hashed to `6FF119C8912821B20178A4A002834B54B8C9A868B721DAC246D073356F42D345`;
 the canonical production APK and its vault were not replaced.
+
+## Home while a save is pending
+
+The probe was extended to six cases. The two added cases subscribed to real
+Android `AppState` events and passed them to the production `LifecycleLock`.
+The controller's lock callback used the same `VaultSession` being saved, and
+its conceal callback was observed as a boolean. This checks the controller and
+session together; it does not render the production provider's conceal cover.
+
+For `home-encrypt`, real encryption completed and its result was held before
+commit. For `home-commit`, the real native commit completed and its JavaScript
+return remained held. In each case the host waited for the ready marker, sent
+Android Home, observed cancellation, and returned the same app to the foreground.
+The save was still pending when the background event concealed and locked the
+session. Both the save and a previously queued save were cancelled, their
+callback completion did not reopen the vault, and the copied save key was
+zeroed. Foreground return removed concealment while keeping the session locked.
+Normal unlock recovered no unsaved record in the pre-commit case and the exact
+saved synthetic secret in the committed case.
+
+The initial controller command queried the app PID before startup completed,
+so the waiting test timed out. A corrected startup wait reached the Home event
+and exposed a probe ordering error: an initial active notification had satisfied
+the later foreground wait. The probe was corrected to require active after an
+observed background event. Neither failed attempt is counted as a passing run.
+The corrected source passed strict TypeScript checking and the offline build.
+
+- Passing probe APK SHA-256: `22A885143203742081D1E132417A2F30518534C59C9F4E3222E8F5FC85A06217`.
+- Isolated `.demo` package; its APK signature verified before installation.
+- App process 8894 reported both ready/cancelled pairs and six passing cases;
+  the native result screen independently showed `PASS: 6 cases`.
+- [Captured six-case result](native-lifecycle-home-results.json).
+
+This adds actual Home/background event coverage at the two held save boundaries.
+It does not establish the exact progress of a disk write at the lock instant,
+all asynchronous operation types, multi-window or physical-device behavior.
+The probe was stopped and the unchanged production app's locked screen was
+confirmed. The preserved clean-build APK hash remained unchanged.
