@@ -42,7 +42,56 @@ Control MP4 SHA-256:
 This supports redaction of the tested unlocked state through Android's recording
 path, with an independently visible unprotected control. The protected file
 contains only one decoded frame despite the requested three-second limit; it
-does not establish continuous multi-frame redaction, startup protection,
-revealed-record recording, another recorder or physical-device behavior. Those
-broader checks remain open. Returning from Settings showed `Vault locked`.
+does not itself establish continuous multi-frame redaction or startup protection.
+The later transition check below adds that evidence for the tested state;
+revealed-record recording, another recorder and physical-device behavior remain
+open. Returning from Settings showed `Vault locked`.
 No account credentials or real vault data were used.
+
+## Continuous startup and unlock transition check
+
+On the same APK and AVD, a later 45-second-limit recording covered an
+unprotected Settings control, cold app launch after force-stop, normal unlock,
+scrolling in the unlocked vault, and return to Settings. Native hierarchy checks
+confirmed `Vault locked` at startup and `Your vault` after unlock. The recording
+process was separately confirmed live at the initial control, locked startup,
+unlocked state and returning control. An earlier transition attempt ended before
+unlock could be confirmed during recording and was not accepted as evidence.
+
+The [continuous recording](visual-evidence/continuous-protection.mp4) decoded to
+210 frames. Original presentation timestamps were preserved for classification:
+
+| Segment | Frame count | First–last presentation time |
+|---|---:|---|
+| Settings and public startup transition | 30 | 0.000–4.175 seconds |
+| Protected application interior | 139 | 5.262–19.529 seconds |
+| Return to unprotected Settings | 41 | 19.554–42.275 seconds |
+
+All 30 initial frames were visually inspected in a contact sheet. They show
+Settings, its transition, the public padlock splash icon, and a blank startup
+surface; no vault fields or record data are visible. The settled final control
+visibly shows the Settings page, proving capture remained functional afterward.
+
+All 139 protected frames were also decoded at original resolution with a
+500×980 interior crop at x=20, y=120. The maximum RGB channel was 1, with no
+channels above the previously established near-black threshold of 8. A strict
+zero-value assertion failed because of that measured value; the actual result
+is retained here rather than represented as exact zero. The initial streaming
+verifier stalled on a filled error pipe and was stopped. The corrected verifier
+wrote selected pixels to a temporary file and reindexed only that derivative's
+timestamps; original recording timestamps and the MP4 were unchanged.
+
+MP4 SHA-256:
+`418562D41FEBDE19F9E63628848905C45A2DFFF6F6FBB53D1EF144C111E992C8`.
+
+![All visible startup frames](visual-evidence/recording-startup-contact.png)
+
+![Protected interval](visual-evidence/continuous-protected-frame.png)
+
+![Settled final control](visual-evidence/continuous-final-control.png)
+
+This verifies cold-start concealment and continuous redaction across the tested
+locked, password-entry, unlocked and scrolling states on this release/API 35
+emulator. No revealed password was displayed during this run. Other recorders,
+physical devices and revealed-record recording remain outside its scope.
+Returning to the app after the final control showed `Vault locked`.
