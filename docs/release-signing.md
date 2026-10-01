@@ -128,3 +128,42 @@ hierarchy showed `Vault locked` and an empty masked master-password field.
 Night mode was restored to `no` afterward. This verifies locked-state continuity
 during that configuration change; it does not verify rendered dark-theme colors
 or complete theme/state coverage.
+
+## Clean-source rebuild on 2026-10-01
+
+Committed source `600c03e6f87d6eaedc255619836c56515a380c39` was exported
+with `git archive` into an isolated directory. The local runtime configuration
+was supplied privately. Dependencies were installed with
+`npm ci --ignore-scripts --no-audit --no-fund`, and Android was generated with
+`npx expo prebuild --platform android --no-install`.
+
+The first build under a long Windows temporary path failed with native CMake
+object-path warnings and Ninja's `build.ninja` dirty-manifest error. One targeted
+retry used a fresh source export and dependency installation in
+`C:\ppa-clean-1001`. With the existing private signing credentials supplied only
+through environment variables, the installed Gradle 9.3.1 completed
+`:app:assembleRelease --offline --no-configuration-cache --no-build-cache --quiet`.
+The build generated a fresh 1,401-module Android bundle.
+
+- Clean-built APK SHA-256: `6FF119C8912821B20178A4A002834B54B8C9A868B721DAC246D073356F42D345`.
+- APK size: 101,979,661 bytes.
+- One signer; valid v2 signature; certificate SHA-256:
+  `8F81A5384DCB171461E2DAC29E2A29C0A1ADBEA6B7DD5D1C3467E71AEA0BAB74`.
+- Package `com.yoyodev.personalpasswordapp`, version 1.1.1/code 2,
+  minimum API 24, target/compile API 36, `allowBackup=false`, no debuggable flag.
+- No `.jks`, `.keystore` or `password.dpapi` archive entries.
+
+Archive comparison against the previously verified APK
+`4E88D97D5846977CFE8E2C85B6572B9ED089B8C0042ACDAF5786399CE9A814C4`
+found identical entry names and identical contents except for 36 native shared
+libraries: nine libraries across four ABIs. The embedded JavaScript bundle,
+manifest and DEX entries were identical. The cause of the native binary
+differences was not established; this is not a byte-identical rebuild.
+
+This verifies a fresh-source signed build on the existing computer using its
+cached Android/Gradle toolchain. It does not establish an independent
+clean-machine build, byte-for-byte reproducibility, signing-key recovery or
+native behavior of the new artifact. The canonical APK and installed emulator
+app were preserved; prior native evidence retains its original artifact scope.
+The isolated APK remains at
+`C:\ppa-clean-1001\android\app\build\outputs\apk\release\app-release.apk`.
