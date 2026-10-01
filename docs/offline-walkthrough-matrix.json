@@ -1,0 +1,314 @@
+[
+  {
+    "state": "offline-dark-portrait-locked-200",
+    "screenBounds": "[0,0][1080,2400]",
+    "controls": [
+      {
+        "label": "Account",
+        "bounds": "[63,1045][1017,1214]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Master password",
+        "bounds": "[118,1466][962,1635]",
+        "widthDp": 321.5,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Unlock",
+        "bounds": "[118,1676][962,1845]",
+        "widthDp": 321.5,
+        "heightDp": 64.4
+      }
+    ]
+  },
+  {
+    "state": "offline-dark-portrait-account-top-200",
+    "screenBounds": "[0,0][1080,2400]",
+    "controls": [
+      {
+        "label": "Account email",
+        "bounds": "[63,985][1017,1154]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Account password",
+        "bounds": "[63,1403][1017,1572]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Sign in to account",
+        "bounds": "[63,1604][1017,1777]",
+        "widthDp": 363.4,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Create account",
+        "bounds": "[63,1809][1017,1982]",
+        "widthDp": 363.4,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,2024][1017,2198]",
+        "widthDp": 363.4,
+        "heightDp": 66.3
+      }
+    ]
+  },
+  {
+    "state": "offline-dark-portrait-account-bottom-200",
+    "screenBounds": "[0,0][1080,2400]",
+    "controls": [
+      {
+        "label": "Account email",
+        "bounds": "[63,985][1017,1154]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Account password",
+        "bounds": "[63,1403][1017,1572]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Sign in to account",
+        "bounds": "[63,1604][1017,1777]",
+        "widthDp": 363.4,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Create account",
+        "bounds": "[63,1809][1017,1982]",
+        "widthDp": 363.4,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,2024][1017,2198]",
+        "widthDp": 363.4,
+        "heightDp": 66.3
+      }
+    ]
+  },
+  {
+    "state": "offline-dark-landscape-locked-200",
+    "screenBounds": "[0,0][2400,1080]",
+    "controls": [
+      {
+        "label": "Account",
+        "bounds": "[634,690][1894,858]",
+        "widthDp": 480.0,
+        "heightDp": 64.0
+      }
+    ]
+  },
+  {
+    "state": "offline-dark-landscape-account-top-200",
+    "screenBounds": "[0,0][2400,1080]",
+    "controls": [
+      {
+        "label": "Account email",
+        "bounds": "[191,659][2337,828]",
+        "widthDp": 817.5,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Account password",
+        "bounds": "[191,990][2337,1017]",
+        "widthDp": 817.5,
+        "heightDp": 10.3
+      }
+    ]
+  },
+  {
+    "state": "offline-dark-landscape-account-bottom-200",
+    "screenBounds": "[0,0][2400,1080]",
+    "controls": [
+      {
+        "label": "Account password",
+        "bounds": "[191,159][2337,328]",
+        "widthDp": 817.5,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Sign in to account",
+        "bounds": "[191,360][2337,533]",
+        "widthDp": 817.5,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Create account",
+        "bounds": "[191,565][2337,738]",
+        "widthDp": 817.5,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[191,780][2337,954]",
+        "widthDp": 817.5,
+        "heightDp": 66.3
+      }
+    ]
+  },
+  {
+    "state": "offline-light-portrait-locked-200",
+    "screenBounds": "[0,0][1080,2400]",
+    "controls": [
+      {
+        "label": "Account",
+        "bounds": "[63,1045][1017,1214]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Master password",
+        "bounds": "[118,1466][962,1635]",
+        "widthDp": 321.5,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Unlock",
+        "bounds": "[118,1676][962,1845]",
+        "widthDp": 321.5,
+        "heightDp": 64.4
+      }
+    ]
+  },
+  {
+    "state": "offline-light-portrait-account-top-200",
+    "screenBounds": "[0,0][1080,2400]",
+    "controls": [
+      {
+        "label": "Account email",
+        "bounds": "[63,985][1017,1154]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Account password",
+        "bounds": "[63,1403][1017,1572]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Sign in to account",
+        "bounds": "[63,1604][1017,1777]",
+        "widthDp": 363.4,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Create account",
+        "bounds": "[63,1809][1017,1982]",
+        "widthDp": 363.4,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,2024][1017,2198]",
+        "widthDp": 363.4,
+        "heightDp": 66.3
+      }
+    ]
+  },
+  {
+    "state": "offline-light-portrait-account-bottom-200",
+    "screenBounds": "[0,0][1080,2400]",
+    "controls": [
+      {
+        "label": "Account email",
+        "bounds": "[63,985][1017,1154]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Account password",
+        "bounds": "[63,1403][1017,1572]",
+        "widthDp": 363.4,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Sign in to account",
+        "bounds": "[63,1604][1017,1777]",
+        "widthDp": 363.4,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Create account",
+        "bounds": "[63,1809][1017,1982]",
+        "widthDp": 363.4,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,2024][1017,2198]",
+        "widthDp": 363.4,
+        "heightDp": 66.3
+      }
+    ]
+  },
+  {
+    "state": "offline-light-landscape-locked-200",
+    "screenBounds": "[0,0][2400,1080]",
+    "controls": [
+      {
+        "label": "Account",
+        "bounds": "[634,690][1894,858]",
+        "widthDp": 480.0,
+        "heightDp": 64.0
+      }
+    ]
+  },
+  {
+    "state": "offline-light-landscape-account-top-200",
+    "screenBounds": "[0,0][2400,1080]",
+    "controls": [
+      {
+        "label": "Account email",
+        "bounds": "[191,659][2337,828]",
+        "widthDp": 817.5,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Account password",
+        "bounds": "[191,990][2337,1017]",
+        "widthDp": 817.5,
+        "heightDp": 10.3
+      }
+    ]
+  },
+  {
+    "state": "offline-light-landscape-account-bottom-200",
+    "screenBounds": "[0,0][2400,1080]",
+    "controls": [
+      {
+        "label": "Account password",
+        "bounds": "[191,159][2337,328]",
+        "widthDp": 817.5,
+        "heightDp": 64.4
+      },
+      {
+        "label": "Sign in to account",
+        "bounds": "[191,360][2337,533]",
+        "widthDp": 817.5,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Create account",
+        "bounds": "[191,565][2337,738]",
+        "widthDp": 817.5,
+        "heightDp": 65.9
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[191,780][2337,954]",
+        "widthDp": 817.5,
+        "heightDp": 66.3
+      }
+    ]
+  }
+]

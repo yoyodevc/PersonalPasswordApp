@@ -360,6 +360,8 @@ Live encrypted-vault evidence: 27 assertions passed using two independently auth
 Dependencies: 7, 8, 10, 23. Files: shared theme, screen refinements, accessibility evidence.
 
 - [ ] Consistent React Native light/dark theme and complete loading/empty/error states.
+
+Broader emulator walkthrough 2026-10-01: saved-login creation, master-password rewrapping with record preservation, displaced-password denial, draft discard and cold-restart/rotation recovery were exercised. Locked vault and signed-out Account have light/dark portrait/landscape captures at 200% fonts and measured controls. Warm theme switching remained light until cold launch; live-switch consistency is unresolved. Interrupted note-save/search/favorite/delete scenarios are not counted. See [operation results and matrix](../docs/offline-walkthrough-evidence.md).
 - [ ] TalkBack, 48dp targets, 200% fonts, landscape, insets and keyboard behavior.
 
 Password-change keyboard correction 2026-10-01: Android height adjustment keeps all four focused controls above the keyboard. Native traversal passed in both synthetic-demo themes at 200% fonts and in the dedicated-key release at normal font size; the signed update preserved the existing synthetic record. Scope and artifact hashes: [focused evidence](../docs/password-change-accessibility-evidence.md). This does not close all-screen accessibility acceptance.
