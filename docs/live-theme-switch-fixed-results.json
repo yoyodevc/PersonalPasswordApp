@@ -1,0 +1,22 @@
+[
+  {
+    "sameProcess": true,
+    "pixelRgb": [
+      16,
+      24,
+      32
+    ],
+    "darkPalette": true,
+    "locked": true
+  },
+  {
+    "sameProcess": true,
+    "pixelRgb": [
+      245,
+      247,
+      250
+    ],
+    "lightPalette": true,
+    "locked": true
+  }
+]
