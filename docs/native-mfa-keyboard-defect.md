@@ -39,3 +39,23 @@ Both formerly failing verified-MFA fields were focused at 200% fonts with Androi
 | Authenticator code | `[63,739][1017,908]` | [Above numeric keyboard](visual-evidence/accessibility-mfa-code-keyboard-200-fixed.png) |
 
 Both fields and their labels are fully visible above the keyboard in these captures. [Native observations](native-mfa-keyboard-fixed-results.json) retain bounds, focus and input-method state. No credential text was entered and no factor was changed. This resolves the recorded two-field portrait defect in the tested native route; setup/re-enrollment fields, landscape keyboard paths, TalkBack, the authenticated production root and physical devices retain their separate verification requirements. The production APK now includes this source change; its signed update and local-vault regression passed on API 35. See [release update evidence](release-signing.md#production-update-on-2026-10-02). Authenticated production MFA keyboard behavior remains unverified.
+
+## Setup-field follow-up on 2026-10-02
+
+The same corrected fixture APK was checked on API 35 at 200% fonts in portrait.
+The setup password field was focused at bounds [63,755][1017,924] and fully
+visible above the alphabetic keyboard, including its label.
+[Password capture](visual-evidence/accessibility-mfa-setup-password-keyboard-200.png).
+
+A synthetic fixture password advanced the controlled setup flow. The empty
+verification-code field was focused at [63,170][1017,339], fully visible above
+the numeric keyboard; Android reported mInputShown=true.
+[Code capture](visual-evidence/accessibility-mfa-setup-code-keyboard-200.png).
+Its persistent label was above the visible scroll area in this capture, so this
+does not establish complete label visibility. No code was entered or verified.
+
+This adds setup-field keyboard evidence to the earlier management-field checks.
+Account services were synthetic; no real account or factor changed. Landscape,
+TalkBack, complete label visibility and authenticated production paths remain
+open. The original demo APK and font scale 1 were restored, and production was
+confirmed locked.
