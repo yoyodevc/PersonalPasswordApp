@@ -7,6 +7,8 @@ import { useVaultSession } from './session-context';
 import { listDeviceSessions, revokeDeviceSessions } from './account-devices';
 import { readTotpState } from './account-mfa';
 import { SnapshotSessionRevokedError } from './snapshot-api';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../ui/theme';
 
 jest.mock('./account-context', () => ({ useAccount: jest.fn() }));
 jest.mock('./session-context', () => ({ useVaultSession: jest.fn() }));
@@ -26,6 +28,39 @@ beforeEach(() => {
 });
 const mount = async () => { let root; await act(async () => { root = renderer.create(<DevicesScreen />); }); return root; };
 const load = (root) => root.root.findByProps({ accessibilityLabel: 'Load account devices' }).props.onPress();
+
+it.each(['light', 'dark'])('renders device loading, empty, error and recovery states in %s mode', async (scheme) => {
+  const appearance = jest.spyOn(require('react-native'), 'useColorScheme').mockReturnValue(scheme);
+  const palette = theme[scheme];
+  let resolve;
+  listDeviceSessions.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+  const root = await mount();
+  try {
+    expect(StyleSheet.flatten(root.root.findByType(SafeAreaView).props.style).backgroundColor).toBe(palette.background);
+    await act(async () => { load(root); });
+    expect(root.root.findByProps({ accessibilityLabel: 'Loading devices' }).props.color).toBe(palette.progress);
+    await act(async () => { resolve([]); });
+    const empty = root.root.findByProps({ children: 'No active account sessions found.' });
+    expect(StyleSheet.flatten(empty.props.style).color).toBe(palette.text);
+    expect(root.root.findAllByProps({ accessibilityLabel: 'Loading devices' })).toHaveLength(0);
+
+    listDeviceSessions.mockRejectedValueOnce(new Error('Synthetic offline failure'));
+    await act(async () => { await load(root); });
+    const error = root.root.findByProps({ children: 'Unable to load account devices. Retry when connected.' });
+    expect(error.props.accessibilityRole).toBe('alert');
+    expect(StyleSheet.flatten(error.props.style).color).toBe(palette.text);
+
+    listDeviceSessions.mockResolvedValueOnce([{ id: 'synthetic-session', label: 'Synthetic phone', current: false, lastActivity: null }]);
+    await act(async () => { await load(root); });
+    expect(root.root.findAllByProps({ children: 'Unable to load account devices. Retry when connected.' })).toHaveLength(0);
+    const device = root.root.findAll((node) => Array.isArray(node.props.children) && node.props.children[0] === 'Synthetic phone')[0];
+    expect(device).toBeDefined();
+    expect(StyleSheet.flatten(device.props.style).color).toBe(palette.text);
+  } finally {
+    await act(async () => { root.unmount(); });
+    appearance.mockRestore();
+  }
+});
 
 it('discards a device response when the signed-in account changes', async () => {
   let resolve;
