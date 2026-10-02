@@ -359,7 +359,9 @@ Live encrypted-vault evidence: 27 assertions passed using two independently auth
 
 Dependencies: 7, 8, 10, 23. Files: shared theme, screen refinements, accessibility evidence.
 
-- [ ] Consistent React Native light/dark theme and complete loading/empty/error states.
+- [x] Consistent React Native light/dark theme and complete loading/empty/error states.
+
+Acceptance 2026-10-02: all five user-facing React Native routes have two passing focused theme/state cases each. Vault now covers startup, first run, locked/busy, empty, populated/error and saved recovery states. Combined with the verified native appearance refresh and inspected synthetic UI captures, this closes theme/loading/empty/error acceptance. Controlled account/network rendering does not close native authentication, sync, MFA, physical-phone or all-screen accessibility gates. See [requirement audit and evidence matrix](../docs/theme-state-acceptance.md).
 
 Broader emulator walkthrough 2026-10-01: saved-login creation, master-password rewrapping with record preservation, displaced-password denial, draft discard and cold-restart/rotation recovery were exercised. Locked vault and signed-out Account have light/dark portrait/landscape captures at 200% fonts and measured controls. Warm theme switching remained light until cold launch; live-switch consistency is unresolved. Interrupted note-save/search/favorite/delete scenarios are not counted. See [operation results and matrix](../docs/offline-walkthrough-evidence.md).
 
