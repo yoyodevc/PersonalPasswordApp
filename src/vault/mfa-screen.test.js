@@ -1,6 +1,8 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../ui/theme';
 import MfaScreen from '../../app/mfa';
 import { useAccount } from './account-context';
 import { useVaultSession } from './session-context';
@@ -37,6 +39,46 @@ async function setup(root) {
   await input(root, 'Account password for MFA setup', 'SyntheticAccountPassword20!');
   await press(root, 'Set up authenticator');
 }
+
+it.each(['light', 'dark'])('renders MFA loading, empty, error and recovery states in %s mode', async (scheme) => {
+  const appearance = jest.spyOn(require('react-native'), 'useColorScheme').mockReturnValue(scheme);
+  const palette = theme[scheme];
+  let resolve;
+  readTotpState.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+  const root = await mount();
+  try {
+    expect(StyleSheet.flatten(root.root.findByType(SafeAreaView).props.style).backgroundColor).toBe(palette.background);
+    expect(root.root.findByProps({ accessibilityLabel: 'Updating account MFA' }).props.color).toBe(palette.progress);
+    await act(async () => { resolve({ factorId: null, verified: false, factors: [] }); });
+    const empty = root.root.findByProps({ children: 'Confirm your account password to start setup. This replaces any incomplete, unverified setup.' });
+    expect(StyleSheet.flatten(empty.props.style).color).toBe(palette.text);
+    expect(root.root.findAllByProps({ accessibilityLabel: 'Updating account MFA' })).toHaveLength(0);
+
+    enrollTotp.mockRejectedValueOnce(new Error('Synthetic offline failure'));
+    await setup(root);
+    const errorText = 'Unable to complete MFA. Check your account password or current code and retry when connected. Server verification limits apply.';
+    const error = root.root.findByProps({ children: errorText });
+    expect(error.props.accessibilityRole).toBe('alert');
+    expect(StyleSheet.flatten(error.props.style).color).toBe(palette.text);
+
+    await setup(root);
+    expect(root.root.findAllByProps({ children: errorText })).toHaveLength(0);
+    const key = root.root.findByProps({ children: 'SyntheticSetupKey20' });
+    expect(StyleSheet.flatten(key.props.style).color).toBe(palette.text);
+    const code = root.root.findByProps({ accessibilityLabel: 'Authenticator code' });
+    expect(code.props.placeholderTextColor).toBe(palette.border);
+    expect(StyleSheet.flatten(code.props.style).color).toBe(palette.text);
+    await input(root, 'Authenticator code', '123456');
+    await press(root, 'Verify authenticator code');
+    const verified = root.root.findByProps({ children: 'MFA is verified for this account session.' });
+    expect(StyleSheet.flatten(verified.props.style).color).toBe(palette.text);
+    expect(root.root.findAllByProps({ children: 'SyntheticSetupKey20' })).toHaveLength(0);
+    expect(useVaultSession().lock).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => { root.unmount(); });
+    appearance.mockRestore();
+  }
+});
 
 it('authenticator removal requires explicit confirmation, then signs out without unlocking the vault', async () => {
   const signOut = jest.fn().mockResolvedValue(undefined);
