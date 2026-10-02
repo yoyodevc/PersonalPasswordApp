@@ -59,3 +59,11 @@ Account services were synthetic; no real account or factor changed. Landscape,
 TalkBack, complete label visibility and authenticated production paths remain
 open. The original demo APK and font scale 1 were restored, and production was
 confirmed locked.
+
+## Label scroll correction
+
+The focused Android scroll target now uses the persistent label's native layout
+position instead of the input's position for all four MFA fields. This addresses
+the setup-code capture above, where scrolling to the input hid its label.
+TypeScript checking passed. A refreshed native fixture and production APK have
+not yet verified this correction; the accessibility gate remains open.

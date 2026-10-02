@@ -30,10 +30,10 @@ export default function MfaScreen() {
     if (Platform.OS === 'android' && top !== undefined) scroll.current?.scrollTo({ y: Math.max(0, top - 16), animated: false });
   };
   const inputVisibility = (name: string) => ({
-    onLayout: (event: LayoutChangeEvent) => { inputTops.current[name] = event.nativeEvent.layout.y; },
     onFocus: () => { focusedInput.current = name; scrollToInput(); },
     onBlur: () => { focusedInput.current = null; },
   });
+  const labelLayout = (name: string) => (event: LayoutChangeEvent) => { inputTops.current[name] = event.nativeEvent.layout.y; };
   const owner = useRef(user?.id);
   owner.current = user?.id;
   const dark = useColorScheme() === 'dark';
@@ -134,22 +134,22 @@ export default function MfaScreen() {
         {verified ? <Text style={text}>MFA is verified for this account session.</Text> : null}
         {!factorId && !setup ? <>
           <Text style={text}>Confirm your account password to start setup. This replaces any incomplete, unverified setup.</Text>
-          <Text style={text}>Account password</Text>
+          <Text onLayout={labelLayout("Account password for MFA setup")} style={text}>Account password</Text>
           <TextInput {...inputVisibility("Account password for MFA setup")} accessibilityLabel="Account password for MFA setup" placeholder="Account password" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Set up authenticator" disabled={busy || !password} onPress={enroll} />
         </> : null}
         {setup ? <><Text style={text}>Manually add this setup key to your authenticator app:</Text><Text selectable style={text}>{setup.secret}</Text></> : null}
         {(setup || factorId) && !verified ? <>
-          <Text style={text}>Authenticator code</Text>
+          <Text onLayout={labelLayout("Authenticator code")} style={text}>Authenticator code</Text>
           <TextInput {...inputVisibility("Authenticator code")} accessibilityLabel="Authenticator code" placeholder="Six-digit code" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Verify authenticator code" disabled={busy || code.length !== 6} onPress={verify} />
         </> : null}
         {verified ? <>
           <Button title="Open encrypted sync" onPress={() => router.replace('/sync')} />
           <Text style={text}>To remove or replace your authenticator, confirm your account password and current code again.</Text>
-          <Text style={text}>Account password</Text>
+          <Text onLayout={labelLayout("Account password for authenticator changes")} style={text}>Account password</Text>
           <TextInput {...inputVisibility("Account password for authenticator changes")} accessibilityLabel="Account password for authenticator changes" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
-          <Text style={text}>Current authenticator code</Text>
+          <Text onLayout={labelLayout("Current authenticator code for changes")} style={text}>Current authenticator code</Text>
           <TextInput {...inputVisibility("Current authenticator code for changes")} accessibilityLabel="Current authenticator code for changes" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Remove authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('remove')} />
           <Button title="Replace authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('replace')} />
