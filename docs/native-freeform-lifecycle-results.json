@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-02",
+  "androidApi": 35,
+  "device": "emulator-5558",
+  "package": "com.yoyodev.personalpasswordapp",
+  "apkSha256": "478b47a4104ffc086b80b8e43993d31f7e17c9670b7f49236bf37236f841e883",
+  "taskId": 41,
+  "appPidDuringChecks": 2713,
+  "windowingMode": "freeform",
+  "platformMultiWindowFlag": true,
+  "temporaryDeveloperSetting": "enable_freeform_support=1",
+  "originalAndRestoredSetting": null,
+  "requestedResizeBounds": [[100, 300, 980, 2100], [100, 400, 980, 1800]],
+  "checks": {
+    "lockedFreeformEntry": true,
+    "normalUnlockInsideResizedWindow": true,
+    "sameProcessAcrossLiveResize": true,
+    "unlockedSavedVaultPreservedAcrossLiveResize": true,
+    "signed35FixtureVisible": true,
+    "expectedSyntheticSecretRecovered": true,
+    "protectedScreenshotInspected": true,
+    "bothSettingsAndVaultTasksVisibleInFreeformMode": true,
+    "sameProcessAfterOtherWindowTookFocus": true,
+    "returnAfterOtherWindowFocusRequiresUnlock": true,
+    "savedVaultRecoveredAfterFocusLoss": true,
+    "developerSettingRestoredAndRebooted": true,
+    "productionRestoredFullscreenAndLocked": true
+  },
+  "protectedWindowSamples": { "black": 30, "total": 30 },
+  "limitations": [
+    "Actual freeform multi-window was tested; the earlier split-screen entry attempt remains inconclusive.",
+    "These are settled-state checks, not proof of every transition frame, layout or interruption timing.",
+    "No physical-phone or PIN/biometric keyguard acceptance is established."
+  ]
+}

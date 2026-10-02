@@ -113,7 +113,8 @@ These cases use an explicit session lock, not an Android Home event. Key
 clearing is measured on JavaScript buffers, not every native/runtime copy.
 They establish additional stale-callback boundaries but do not establish every
 asynchronous boundary, actual multi-window behavior or physical-phone behavior.
-The lifecycle checklist item remains open.
+At this stage the lifecycle checklist item remained open. The later named-case
+audit records the subsequent freeform acceptance.
 
 ## Home while a save is pending
 
@@ -152,6 +153,49 @@ It does not establish the exact progress of a disk write at the lock instant,
 all asynchronous operation types, multi-window or physical-device behavior.
 The probe was stopped and the unchanged production app's locked screen was
 confirmed. The preserved clean-build APK hash remained unchanged.
+
+## Freeform multi-window acceptance on 2026-10-02
+
+The existing API 35 emulator entered actual freeform multi-window mode after
+temporarily enabling `enable_freeform_support` and rebooting. Android reported
+task 41 as `mode=freeform` and the app's reported multi-window flag as true.
+This supplies a usable mode different from the earlier adjacent-launch attempt.
+Android's [API 35 window configuration source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android15-release/core/java/android/app/WindowConfiguration.java)
+defines freeform as a multi-window mode. Its [activity-manager source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android15-release/services/core/java/com/android/server/wm/ActivityTaskManagerService.java)
+recognizes this developer setting when retrieving system settings.
+
+The protected production APK was unchanged: SHA-256
+`478B47A4104FFC086B80B8E43993D31F7E17C9670B7F49236BF37236F841E883`.
+The vault entered locked, unlocked normally inside a resized window, and stayed
+unlocked in process 2713 during another live resize. Its saved fixture and exact
+synthetic secret were recovered. The inspected screenshot hid app content;
+30 interior samples were black. Opening Settings in another freeform task left
+both tasks visible. Returning to the same vault process required unlocking, and
+normal unlock recovered the saved vault. The developer setting was removed,
+the emulator rebooted, and production returned fullscreen and locked.
+
+- [Structured results](native-freeform-lifecycle-results.json).
+- [Protected production capture](visual-evidence/freeform-production-protected.png).
+
+### Named lifecycle checklist audit
+
+| Required case | Evidence |
+| --- | --- |
+| Rotation | Production portrait/landscape continuity and portrait recovery in the Rotation section above. |
+| Multi-window | Actual freeform entry, live resizing, saved-record recovery, focus-loss locking and protected capture recorded here. |
+| Home | Production Home return and actual Home events during held native save results in this document. |
+| Screen lock | [Native screen-off/wake check](task24-ui-evidence.md#native-screen-off-lifecycle-check), with the same app process returning locked after the emulator keyguard was dismissed. |
+| Process death | Confirmed absent process, locked relaunch and saved-record recovery in the Process death and recovery section above. |
+| Stale callbacks | Native unlock/save probes and the four additional backup/rewrap cancellation cases above. |
+| Lock during save | Pre-commit and committed-result save boundaries, including actual Android Home/background events in the Home while a save is pending section. |
+
+Each named case now has Android evidence, completing this checklist item.
+Artifact and test scopes remain attached to their individual observations.
+The earlier split-screen entry limitation remains accurate; freeform provides
+the tested multi-window case. This does not prove every transition frame,
+arbitrary interruption timing, operating-system low-memory kills, all layouts
+or physical-phone behavior. All-screen accessibility and real-phone release
+acceptance remain separate open requirements.
 
 ## Multi-window entry limitation
 
