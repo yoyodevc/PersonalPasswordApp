@@ -1,0 +1,26 @@
+# MFA keyboard visibility defect at 200% fonts
+
+## Reproduction and evidence
+
+On API 35 `emulator-5558`, set font scale to 2.0, open the guarded synthetic fixture's Verified authenticator route, scroll until the account-password field is visible, then focus it. Android reports `mInputShown=true`, but the keyboard covers the focused field.
+
+The actual MFA route component was tested with synthetic account and factor inputs. The baseline fixture APK is `D7C3C39B6B676601C28B5E99B5DFC405A989039A385AE79D471CBD3234D1C668`. Its focused field was reported at `[63,1759][1017,1929]`; the [inspected capture](visual-evidence/accessibility-mfa-password-keyboard-200-before.png) shows it covered by the alphabetic keyboard. This blocks the full 200% keyboard acceptance claim for the tested route.
+
+## One attempted correction
+
+Changing Android's MFA `KeyboardAvoidingView` behavior from undefined to height was tested in a rebuilt isolated fixture, APK `A0A4B4EB4BD2E9B5717529C31F890B5B0E6D612A55E0750699E3480727A93E59`. Its offline x86_64 build succeeded in 3m55s.
+
+The correction did not resolve automatic focus visibility:
+
+- The password remained covered; its focused native bounds were inverted at `[63,1538][1017,1517]`. [Capture](visual-evidence/accessibility-mfa-password-keyboard-200-attempt.png).
+- The focused authenticator-code field was partially covered by the numeric keyboard, with clipped bounds `[63,1539][1017,1633]`. [Capture](visual-evidence/accessibility-mfa-code-keyboard-200-attempt.png).
+
+[Recorded focused-field observations](native-mfa-keyboard-attempt-results.json) retain the native focus flags, bounds and `mInputShown=true` values. UIAutomator omitted the keyboard window, and the filtered window dump returned no matching IME inset frame. The JSON's empty inset arrays are missing measurements, not evidence that the keyboard was absent. The inspected screenshots establish the visible failure.
+
+The unsuccessful source change was reverted. No production source fix is retained, and this is not a keyboard pass. Under the project's one-correction limit, further correction attempts require an override.
+
+## Cleanup and scope
+
+No credential text was entered or MFA operation performed. TalkBack stayed disabled and its logging stayed at ERROR. The original demo APK was restored; font scale returned to 1.0 and production was confirmed locked. The isolated source/configuration and preserved clean APK were restored; the latter retained SHA-256 `6FF119C8912821B20178A4A002834B54B8C9A868B721DAC246D073356F42D345`. A Windows file lock during cleanup cleared after build exit, and one baseline prebuild retry succeeded.
+
+The fixture uses a simplified root and controlled account services. This directly demonstrates the route's keyboard behavior in that artifact; production-root and physical-device behavior still need separate verification. All-screen accessibility remains open.
