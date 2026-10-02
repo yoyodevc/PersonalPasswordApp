@@ -1,0 +1,30 @@
+[
+  {
+    "name": "setup-password-current-portrait-200",
+    "fieldBounds": "[63,755][1017,924]",
+    "labelBounds": "[63,608][1017,708]",
+    "focused": "true",
+    "inputShown": true
+  },
+  {
+    "name": "setup-code-current-portrait-200",
+    "fieldBounds": "[63,436][1017,605]",
+    "labelBounds": "[63,289][1017,389]",
+    "focused": "true",
+    "inputShown": true
+  },
+  {
+    "name": "manage-password-current-portrait-200",
+    "fieldBounds": "[63,362][1017,532]",
+    "labelBounds": "[63,215][1017,315]",
+    "focused": "true",
+    "inputShown": true
+  },
+  {
+    "name": "manage-code-current-portrait-200",
+    "fieldBounds": "[63,623][1017,792]",
+    "labelBounds": "[63,476][1017,576]",
+    "focused": "true",
+    "inputShown": true
+  }
+]

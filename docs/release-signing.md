@@ -196,3 +196,32 @@ original APK was restored and its hash matched the recorded clean-source build.
 This verifies packaging and a local-vault update regression. It does not establish
 authenticated production MFA keyboard behavior, physical-phone acceptance,
 clean-machine or byte-identical reproducibility, or signing-key recovery.
+
+## Complete MFA keyboard update
+
+Source f3db276 built offline for all four architectures in 8m34s using the existing
+isolated dependencies and dedicated private signing key. No dependency was
+installed. APK SHA-256:
+279060CE8A3ED43A49DFC7AE57FDC96D3C5979E73B11C3D7CF9BB866645129E4.
+
+Apksigner verified v2 signing and the unchanged certificate SHA-256
+8F81A5384DCB171461E2DAC29E2A29C0A1ADBEA6B7DD5D1C3467E71AEA0BAB74.
+The package remains com.yoyodev.personalpasswordapp, version 1.1.1/code 2,
+minimum API 24 and target API 36. Backup is disabled, the manifest has no
+debuggable attribute, and arm64-v8a, armeabi-v7a, x86 and x86_64 are packaged.
+No signing-key or password.dpapi archive entries were found. A verification-script
+array comparison initially rejected matching certificate output; joining the
+output into one string corrected that check before any installation.
+
+The signed update installed on API 35 without clearing data. It started locked,
+unlocked the existing vault and retained Signed35Fixture. An unlocked screen
+capture was visually inspected and entirely black. Home and reopening relocked
+the vault. The canonical APK was updated after preserving its predecessor.
+The isolated checkout and its original clean APK were restored; the original
+APK hash matched the prior recorded value. Production was left locked.
+
+The current-source synthetic fixture independently passed all four MFA fields
+and persistent labels above portrait and landscape keyboards at 200% fonts.
+This APK packages those corrections, but authenticated production MFA keyboard
+behavior remains outside the local-vault regression. Signing recovery,
+clean-machine reproducibility, TalkBack and physical-device gates remain open.

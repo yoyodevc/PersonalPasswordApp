@@ -131,3 +131,27 @@ in the synthetic fixture. It does not close all-screen accessibility, real MFA,
 production insets or physical-device gates. Normal font and rotation settings
 and the original demo were restored; production was confirmed locked. The
 isolated clean APK hash remained unchanged.
+
+## Current-source portrait regression
+
+The final landscape-corrected fixture (APK DE8099F0944F24B753C67F6A8FB9C05923D6D6871AB8782D0ABFBFCD766D0D58)
+was explicitly launched in portrait at font scale 2. All four focused inputs,
+their complete borders and their persistent labels were visually inspected above
+the keyboard:
+[setup password](visual-evidence/accessibility-mfa-setup-password-current-portrait-200.png),
+[setup code](visual-evidence/accessibility-mfa-setup-code-current-portrait-200.png),
+[management password](visual-evidence/accessibility-mfa-manage-password-current-portrait-200.png)
+and [management code](visual-evidence/accessibility-mfa-manage-code-current-portrait-200.png).
+[Native observations](native-mfa-current-portrait-results.json) retain exact
+bounds, focus flags and mInputShown=true for every capture. No code was entered
+or verified. This completes the pending current-source portrait regression.
+
+## Signed production packaging
+
+The signed production APK now contains the label-position and landscape
+corrections. Its dedicated signature, manifest, all four architectures, API 35
+update with existing data, unlocked screen protection and Home relocking passed.
+See [exact release artifact and scope](release-signing.md#complete-mfa-keyboard-update).
+The original demo and emulator settings were restored after portrait testing.
+Authenticated production MFA remains unverified; this release check used the
+existing local synthetic vault.
