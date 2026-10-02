@@ -8,7 +8,7 @@ import { LifecycleLock } from '../src/vault/lifecycle';
 import { VaultSession } from '../src/vault/session';
 import { sessionDependencies } from '../src/vault/session-runtime';
 
-const password = 'DemoCaptureMaster9';
+const password = 'OfflineMatrixMaster9';
 
 function deferred() {
   let resolve!: () => void;
@@ -173,12 +173,69 @@ async function unlockRace() {
   return { phase: 'unlock', cancelledUnlock: true, returnedKeyCleared: true };
 }
 
-async function probe() {
+async function authenticationRace(phase: 'preview' | 'restore' | 'synced-restore' | 'rewrap') {
+  const reached = deferred();
+  const release = deferred();
+  let armed = false;
+  let transientKey: Uint8Array | undefined;
+  const session = new VaultSession({
+    ...sessionDependencies,
+    v2: {
+      ...sessionDependencies.v2,
+      open: async (envelope, master) => {
+        const opened = await sessionDependencies.v2.open(envelope, master);
+        if (armed && phase !== 'rewrap') {
+          transientKey = opened.key;
+          reached.resolve();
+          await release.promise;
+        }
+        return opened;
+      },
+      rewrap: async (envelope, key, master, params) => {
+        const replacement = await sessionDependencies.v2.rewrap(envelope, key, master, params);
+        if (armed) {
+          transientKey = key;
+          reached.resolve();
+          await release.promise;
+        }
+        return replacement;
+      },
+    },
+  });
+  await session.start();
+  await session.unlock(password);
+  const original = await session.exportBackup();
+  armed = true;
+  const operation = outcome(phase === 'preview' ? session.previewBackup(password, original).then(() => undefined)
+    : phase === 'restore' ? session.restoreBackup(password, original)
+      : phase === 'synced-restore' ? session.restoreSyncedSnapshot(password, original, original)
+        : session.changePassword(password, 'CancelledReplacementMaster9', 'CancelledReplacementMaster9'));
+  try {
+    await bounded(reached.promise);
+    session.lock();
+  } finally {
+    release.resolve();
+  }
+  check(await bounded(operation) === 'operation cancelled', `${phase} stale callback completed`);
+  check(session.snapshot().status === 'locked', `${phase} stale callback reopened vault`);
+  check(transientKey?.every((byte) => byte === 0), `${phase} transient key not cleared`);
+  armed = false;
+  await session.unlock(password);
+  const recovered = await session.exportBackup();
+  check(original.length === recovered.length && original.every((byte, index) => byte === recovered[index]), `${phase} changed committed vault`);
+  session.lock();
+  return { phase, cancelled: true, transientKeyCleared: true, committedVaultUnchanged: true };
+}
+
+async function probe(extendedOnly = false) {
   check(PasswordCryptoModule.isSyntheticDemo?.() === true, 'probe requires isolated synthetic demo package');
   const results = [];
-  for (const phase of ['encrypt', 'commit', 'readback'] as const) results.push(await saveRace(phase));
-  results.push(await unlockRace());
-  for (const phase of ['home-encrypt', 'home-commit'] as const) results.push(await saveRace(phase));
+  if (!extendedOnly) {
+    for (const phase of ['encrypt', 'commit', 'readback'] as const) results.push(await saveRace(phase));
+    results.push(await unlockRace());
+    for (const phase of ['home-encrypt', 'home-commit'] as const) results.push(await saveRace(phase));
+  }
+  for (const phase of ['preview', 'restore', 'synced-restore', 'rewrap'] as const) results.push(await authenticationRace(phase));
   return results;
 }
 
@@ -186,9 +243,9 @@ export default function NativeLifecycleProbe() {
   usePreventScreenCapture();
   const [status, setStatus] = useState('Native lifecycle probe running');
   useEffect(() => {
-    void probe().then((results) => {
+    void probe(true).then((results) => {
       console.info(`PPA_NATIVE_LIFECYCLE ${JSON.stringify({ passed: true, results })}`);
-      setStatus('Native lifecycle probe PASS: 6 cases');
+      setStatus(`Native lifecycle probe PASS: ${results.length} cases`);
     }).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : 'unknown error';
       console.error(`PPA_NATIVE_LIFECYCLE ${JSON.stringify({ passed: false, message })}`);

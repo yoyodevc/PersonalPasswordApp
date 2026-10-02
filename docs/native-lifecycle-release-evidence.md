@@ -85,6 +85,36 @@ to the foreground and its locked screen confirmed. The clean-built APK still
 hashed to `6FF119C8912821B20178A4A002834B54B8C9A868B721DAC246D073356F42D345`;
 the canonical production APK and its vault were not replaced.
 
+## Native backup and password-change cancellation on 2026-10-02
+
+The isolated probe exercised four additional cases on API 35: backup preview,
+backup restore, synced-snapshot restore and master-password rewrapping. Each
+used real native crypto and storage. Its successful native crypto result was
+held before returning to the production session, the session was explicitly
+locked, and the held callback was released. The operation rejected with
+`operation cancelled`, remained locked and cleared its returned or copied
+JavaScript key buffer. Normal unlock with the original master password then
+recovered byte-identical committed ciphertext. All four cases passed in process
+5241, and the native hierarchy independently reported `PASS: 4 cases`.
+
+- Probe APK SHA-256: `FE8D15A007400B3548C9F3B117D2B4DE77B40E5E007A007CD291F52A96F2E834`.
+- [Captured four-case result](native-lifecycle-auth-results.json).
+- The probe selected only the four new cases; the six previously passing cases
+  were not rerun. It reused the existing synthetic vault without clearing data.
+- Session, session-runtime and file-store sources matched the current project
+  under Git's line-ending normalization. Raw hashes differed due to line endings.
+- The first build failed to locate the installed SDK. One retry with its path
+  supplied passed. The clean checkout's original configuration and APK were
+  restored, with original APK hash `6FF119C8912821B20178A4A002834B54B8C9A868B721DAC246D073356F42D345`.
+- The original synthetic demo APK was reinstalled, preserving data; production
+  was returned to the foreground and its locked screen was confirmed.
+
+These cases use an explicit session lock, not an Android Home event. Key
+clearing is measured on JavaScript buffers, not every native/runtime copy.
+They establish additional stale-callback boundaries but do not establish every
+asynchronous boundary, actual multi-window behavior or physical-phone behavior.
+The lifecycle checklist item remains open.
+
 ## Home while a save is pending
 
 The probe was extended to six cases. The two added cases subscribed to real

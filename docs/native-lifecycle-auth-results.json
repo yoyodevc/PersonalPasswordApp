@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-02",
+  "androidApi": 35,
+  "device": "emulator-5558",
+  "package": "com.yoyodev.personalpasswordapp.demo",
+  "appPid": 5241,
+  "apkSha256": "FE8D15A007400B3548C9F3B117D2B4DE77B40E5E007A007CD291F52A96F2E834",
+  "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+  "nativeUi": "Native lifecycle probe PASS: 4 cases",
+  "normalizedRuntimeSourcesMatchCurrent": true,
+  "passed": true,
+  "results": [
+    {
+      "phase": "preview",
+      "cancelled": true,
+      "transientKeyCleared": true,
+      "committedVaultUnchanged": true
+    },
+    {
+      "phase": "restore",
+      "cancelled": true,
+      "transientKeyCleared": true,
+      "committedVaultUnchanged": true
+    },
+    {
+      "phase": "synced-restore",
+      "cancelled": true,
+      "transientKeyCleared": true,
+      "committedVaultUnchanged": true
+    },
+    {
+      "phase": "rewrap",
+      "cancelled": true,
+      "transientKeyCleared": true,
+      "committedVaultUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Explicit session lock after a real native crypto result is held; no Android Home event in these four cases.",
+    "Transient-key clearing checks the returned or copied JavaScript buffer, not all native runtime memory.",
+    "Multi-window, physical phones and remaining asynchronous boundaries are not established."
+  ]
+}
