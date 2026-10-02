@@ -1,0 +1,403 @@
+[
+  {
+    "scenario": "Signed-in account",
+    "fontScale": 1,
+    "orientation": "portrait",
+    "texts": [
+      "Account",
+      "Your account password is separate from your vault master password. Account sign-in cannot unlock or recover your vault.",
+      "Signed in as fixture@example.invalid",
+      "Account authenticator",
+      "Account devices",
+      "Sign out and lock vault",
+      "Back to vault"
+    ],
+    "controls": [
+      {
+        "label": "Account authenticator",
+        "bounds": "[63,619][1017,749]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      },
+      {
+        "label": "Account devices",
+        "bounds": "[63,781][1017,911]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign out and lock vault",
+        "bounds": "[63,943][1017,1073]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,1115][1017,1246]",
+        "widthDp": 363.4,
+        "heightDp": 49.9,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Signed-out account",
+    "fontScale": 1,
+    "orientation": "portrait",
+    "texts": [
+      "Account",
+      "Your account password is separate from your vault master password. Account sign-in cannot unlock or recover your vault.",
+      "Account email",
+      "Account email",
+      "Account password (not your master password)",
+      "Account password",
+      "Sign in",
+      "Create account",
+      "Back to vault"
+    ],
+    "controls": [
+      {
+        "label": "Account emailAccount email",
+        "bounds": "[63,618][1017,755]",
+        "widthDp": 363.4,
+        "heightDp": 52.2,
+        "enabled": "true"
+      },
+      {
+        "label": "Account passwordAccount password",
+        "bounds": "[63,875][1017,1012]",
+        "widthDp": 363.4,
+        "heightDp": 52.2,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign in to account",
+        "bounds": "[63,1043][1017,1174]",
+        "widthDp": 363.4,
+        "heightDp": 49.9,
+        "enabled": "false"
+      },
+      {
+        "label": "Create account",
+        "bounds": "[63,1205][1017,1336]",
+        "widthDp": 363.4,
+        "heightDp": 49.9,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,1378][1017,1508]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Authenticator setup",
+    "fontScale": 1,
+    "orientation": "portrait",
+    "texts": [
+      "Account authenticator",
+      "Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.",
+      "Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app.",
+      "Confirm your account password to start setup. This replaces any incomplete, unverified setup.",
+      "Account password",
+      "Account password",
+      "Set up authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Account password for MFA setupAccount password",
+        "bounds": "[63,992][1017,1129]",
+        "widthDp": 363.4,
+        "heightDp": 52.2,
+        "enabled": "true"
+      },
+      {
+        "label": "Set up authenticator",
+        "bounds": "[63,1176][1017,1307]",
+        "widthDp": 363.4,
+        "heightDp": 49.9,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[63,1354][1017,1484]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Verified authenticator",
+    "fontScale": 1,
+    "orientation": "portrait",
+    "texts": [
+      "Account authenticator",
+      "Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.",
+      "Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app.",
+      "Selected: Synthetic primary authenticator",
+      "Use Synthetic primary authenticator",
+      "Use Synthetic secondary authenticator",
+      "MFA is verified for this account session.",
+      "Open encrypted sync",
+      "To remove or replace your authenticator, confirm your account password and current code again.",
+      "Account password",
+      "Current authenticator code",
+      "Remove authenticator"
+    ],
+    "controls": [
+      {
+        "label": "Use Synthetic primary authenticator",
+        "bounds": "[63,839][1017,970]",
+        "widthDp": 363.4,
+        "heightDp": 49.9,
+        "enabled": "false"
+      },
+      {
+        "label": "Use Synthetic secondary authenticator",
+        "bounds": "[63,1017][1017,1147]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      },
+      {
+        "label": "Open encrypted sync",
+        "bounds": "[63,1299][1017,1429]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      },
+      {
+        "label": "Account password for authenticator changes",
+        "bounds": "[63,1734][1017,1871]",
+        "widthDp": 363.4,
+        "heightDp": 52.2,
+        "enabled": "true"
+      },
+      {
+        "label": "Current authenticator code for changes",
+        "bounds": "[63,2022][1017,2159]",
+        "widthDp": 363.4,
+        "heightDp": 52.2,
+        "enabled": "true"
+      },
+      {
+        "label": "Remove authenticator",
+        "bounds": "[63,2206][1017,2336]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "false"
+      },
+      {
+        "label": "Replace authenticator",
+        "bounds": "[63,2384][1017,2337]",
+        "widthDp": 363.4,
+        "heightDp": -17.9,
+        "enabled": "false"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "fontScale": 1,
+    "orientation": "portrait",
+    "texts": [
+      "Account devices",
+      "These are your active account sessions. Last activity reflects sign-in or token refresh, and may not show the last time a device was used.",
+      "Signing out does not erase encrypted vault copies stored on a device.",
+      "Load devices",
+      "Account authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Load account devices",
+        "bounds": "[63,678][1017,809]",
+        "widthDp": 363.4,
+        "heightDp": 49.9,
+        "enabled": "true"
+      },
+      {
+        "label": "Account authenticator",
+        "bounds": "[63,851][1017,981]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[63,1023][1017,1154]",
+        "widthDp": 363.4,
+        "heightDp": 49.9,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Remote vault inspection",
+    "fontScale": 1,
+    "orientation": "portrait",
+    "texts": [
+      "Encrypted vault sync",
+      "Your master password stays on this device. Sync sends only your saved encrypted vault.",
+      "Account authenticator",
+      "Local: 1 records · 10/2/2026, 8:00:00 AM",
+      "Check sync",
+      "Back to vault"
+    ],
+    "controls": [
+      {
+        "label": "Account authenticator",
+        "bounds": "[63,484][1017,614]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      },
+      {
+        "label": "Check sync",
+        "bounds": "[63,766][1017,896]",
+        "widthDp": 363.4,
+        "heightDp": 49.5,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,943][1017,1074]",
+        "widthDp": 363.4,
+        "heightDp": 49.9,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Empty vault",
+    "fontScale": 1,
+    "orientation": "portrait",
+    "texts": [
+      "Your vault",
+      "Account",
+      "Sync encrypted vault",
+      "0 records · All changes saved",
+      "Search records",
+      "Favorites only",
+      "Password checks",
+      "No credential passwords to analyze.",
+      "Folders and tags",
+      "Create labels in the record editor. Rename or remove them here, then save changes.",
+      "No matching records.",
+      "Add login",
+      "Secure note",
+      "Title",
+      "Title"
+    ],
+    "controls": [
+      {
+        "label": "Account",
+        "bounds": "[53,365][1028,492]",
+        "widthDp": 371.4,
+        "heightDp": 48.4,
+        "enabled": "true"
+      },
+      {
+        "label": "Sync encrypted vault",
+        "bounds": "[53,534][1028,662]",
+        "widthDp": 371.4,
+        "heightDp": 48.8,
+        "enabled": "true"
+      },
+      {
+        "label": "Search recordsSearch records",
+        "bounds": "[53,802][1028,939]",
+        "widthDp": 371.4,
+        "heightDp": 52.2,
+        "enabled": "true"
+      },
+      {
+        "label": "Show favorite records only",
+        "bounds": "[902,960][1028,1086]",
+        "widthDp": 48.0,
+        "heightDp": 48.0,
+        "enabled": "true"
+      },
+      {
+        "label": "Create a secure note",
+        "bounds": "[846,2136][972,2262]",
+        "widthDp": 48.0,
+        "heightDp": 48.0,
+        "enabled": "true"
+      },
+      {
+        "label": "titleTitle",
+        "bounds": "[108,2376][974,2337]",
+        "widthDp": 329.9,
+        "heightDp": -14.9,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Populated vault",
+    "fontScale": 1,
+    "orientation": "portrait",
+    "texts": [
+      "Your vault",
+      "Account",
+      "Sync encrypted vault",
+      "1 records · All changes saved",
+      "Search records",
+      "Favorites only",
+      "Password checks",
+      "Weak estimates: 0",
+      "Reused passwords: 0 logins in 0 groups",
+      "Estimates below Good need attention. These local estimates do not include breach data or guarantee safety.",
+      "Known breach checks (optional)",
+      "Have I Been Pwned and its network provider receive the first five characters of a password hash and your IP address. Your password and full hash stay on this device. Nothing is sent until you confirm a check.",
+      "Synthetic accessibility login: Not checked",
+      "Check Synthetic accessibility login"
+    ],
+    "controls": [
+      {
+        "label": "Account",
+        "bounds": "[53,365][1028,492]",
+        "widthDp": 371.4,
+        "heightDp": 48.4,
+        "enabled": "true"
+      },
+      {
+        "label": "Sync encrypted vault",
+        "bounds": "[53,534][1028,662]",
+        "widthDp": 371.4,
+        "heightDp": 48.8,
+        "enabled": "true"
+      },
+      {
+        "label": "Search recordsSearch records",
+        "bounds": "[53,802][1028,939]",
+        "widthDp": 371.4,
+        "heightDp": 52.2,
+        "enabled": "true"
+      },
+      {
+        "label": "Show favorite records only",
+        "bounds": "[902,960][1028,1086]",
+        "widthDp": 48.0,
+        "heightDp": 48.0,
+        "enabled": "true"
+      },
+      {
+        "label": "Check breaches for Synthetic accessibility login",
+        "bounds": "[95,2129][986,2255]",
+        "widthDp": 339.4,
+        "heightDp": 48.0,
+        "enabled": "true"
+      }
+    ]
+  }
+]

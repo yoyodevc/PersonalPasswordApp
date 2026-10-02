@@ -1,0 +1,43 @@
+[
+  {
+    "scenario": "Account devices",
+    "action": "Load devices",
+    "texts": [
+      "Account devices",
+      "These are your active account sessions. Last activity reflects sign-in or token refresh, and may not show the last time a device was used.",
+      "Signing out does not erase encrypted vault copies stored on a device.",
+      "Refresh devices",
+      "Synthetic current phone · Current session",
+      "Last activity: 10/2/2026, 8:00:00 AM",
+      "Sign out this device",
+      "Synthetic second phone",
+      "Last activity: Unavailable",
+      "Sign out session",
+      "To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.",
+      "Synthetic primary authenticator · Selected",
+      "Synthetic secondary authenticator",
+      "Account password",
+      "Account password",
+      "Current authenticator code"
+    ]
+  },
+  {
+    "scenario": "Remote vault inspection",
+    "action": "Check sync",
+    "texts": [
+      "Encrypted vault sync",
+      "Your master password stays on this device. Sync sends only your saved encrypted vault.",
+      "Account authenticator",
+      "Local: 1 records · 10/2/2026, 8:00:00 AM",
+      "Check sync",
+      "Remote revision 2 · 10/2/2026, 8:00:00 AM",
+      "Remote vault master password",
+      "Remote vault master password",
+      "Inspect remote vault locally",
+      "Use inspected remote vault",
+      "Use this device’s saved vault",
+      "Both versions are preserved. Inspect the remote vault before choosing which version to keep.",
+      "Back to vault"
+    ]
+  }
+]
