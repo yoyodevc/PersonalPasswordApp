@@ -38,3 +38,9 @@ The isolated checkout's original source/configuration was restored. Its cleanup 
 Emulator settings were restored and read back: font scale 1.0, automatic rotation 1, user rotation 0, touch exploration 0, enabled accessibility services null, accessibility enabled 0. TalkBack remained disabled throughout. Production was brought to the foreground and its locked state was checked separately.
 
 The all-screen accessibility gate remains open. Remaining evidence includes TalkBack traversal/announcements, fully visible target measurements throughout scrolled and interactive states, 200% portrait/landscape beyond signed-in Account, keyboard paths and production-root inset checks.
+
+## TalkBack readiness attempt
+
+TalkBack 15.0.0.639625893 was activated on user 0 with the guarded fixture installed. Its original diagnostic level was observed as ERROR, then temporarily changed to VERBOSE through the developer preferences. [Filtered native diagnostics](native-talkback-readiness.txt) reported `Bad TextToSpeech instance detected. Re-creating.`, selected `com.google.android.tts`, and repeatedly reported `TTS is not ready. Attempted to speak before TTS was initialized.` An optional notification permission dialog remained foregrounded during the attempted navigation. These observations do not identify the engine's initialization failure or establish app announcements, focus order or completed speech.
+
+The first cleanup command was rejected by automatic approval review because it omitted explicit restoration of ERROR logging. A complete cleanup then succeeded: ERROR was selected and verified in the native preferences; enabled services read back null, accessibility enabled 0 and touch exploration 0. The original demo was reinstalled and production was confirmed locked. No credentials were entered during diagnostic logging. Further TalkBack acceptance requires a ready speech engine and an unobstructed fixture screen; this attempt is not a pass.
