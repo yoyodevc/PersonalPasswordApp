@@ -1,0 +1,1188 @@
+[
+  {
+    "scenario": "Verified authenticator",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 0,
+    "texts": [
+      "Account authenticator",
+      "Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.",
+      "Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app.",
+      "Selected: Synthetic primary authenticator",
+      "Use Synthetic primary authenticator",
+      "Use Synthetic secondary authenticator",
+      "MFA is verified for this account session."
+    ],
+    "controls": [
+      {
+        "label": "Use Synthetic primary authenticator",
+        "bounds": "[63,1707][1017,1968]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use Synthetic secondary authenticator",
+        "bounds": "[63,2015][1017,2275]",
+        "widthDp": 363.4,
+        "heightDp": 99.0,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Verified authenticator",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 1,
+    "texts": [
+      "Selected: Synthetic primary authenticator",
+      "Use Synthetic primary authenticator",
+      "Use Synthetic secondary authenticator",
+      "MFA is verified for this account session.",
+      "Open encrypted sync",
+      "To remove or replace your authenticator, confirm your account password and current code again.",
+      "Account password",
+      "Current authenticator code"
+    ],
+    "controls": [
+      {
+        "label": "Use Synthetic primary authenticator",
+        "bounds": "[63,203][1017,464]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use Synthetic secondary authenticator",
+        "bounds": "[63,511][1017,771]",
+        "widthDp": 363.4,
+        "heightDp": 99.0,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Open encrypted sync",
+        "bounds": "[63,1053][1017,1226]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Account password for authenticator changes",
+        "bounds": "[63,1828][1017,1998]",
+        "widthDp": 363.4,
+        "heightDp": 64.8,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Current authenticator code for changes",
+        "bounds": "[63,2191][1017,2337]",
+        "widthDp": 363.4,
+        "heightDp": 55.6,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Verified authenticator",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 2,
+    "texts": [
+      "MFA is verified for this account session.",
+      "Open encrypted sync",
+      "To remove or replace your authenticator, confirm your account password and current code again.",
+      "Account password",
+      "Current authenticator code",
+      "Remove authenticator",
+      "Replace authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Use Synthetic secondary authenticator",
+        "bounds": "[63,128][1017,23]",
+        "widthDp": 363.4,
+        "heightDp": -40.0,
+        "fullyWithinViewport": false,
+        "enabled": "true"
+      },
+      {
+        "label": "Open encrypted sync",
+        "bounds": "[63,305][1017,478]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Account password for authenticator changes",
+        "bounds": "[63,1080][1017,1250]",
+        "widthDp": 363.4,
+        "heightDp": 64.8,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Current authenticator code for changes",
+        "bounds": "[63,1443][1017,1612]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Remove authenticator",
+        "bounds": "[63,1659][1017,1833]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Replace authenticator",
+        "bounds": "[63,1880][1017,2053]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[63,2101][1017,2274]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Verified authenticator",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 3,
+    "texts": [
+      "MFA is verified for this account session.",
+      "Open encrypted sync",
+      "To remove or replace your authenticator, confirm your account password and current code again.",
+      "Account password",
+      "Current authenticator code",
+      "Remove authenticator",
+      "Replace authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Use Synthetic secondary authenticator",
+        "bounds": "[63,128][1017,23]",
+        "widthDp": 363.4,
+        "heightDp": -40.0,
+        "fullyWithinViewport": false,
+        "enabled": "true"
+      },
+      {
+        "label": "Open encrypted sync",
+        "bounds": "[63,305][1017,478]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Account password for authenticator changes",
+        "bounds": "[63,1080][1017,1250]",
+        "widthDp": 363.4,
+        "heightDp": 64.8,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Current authenticator code for changes",
+        "bounds": "[63,1443][1017,1612]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Remove authenticator",
+        "bounds": "[63,1659][1017,1833]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Replace authenticator",
+        "bounds": "[63,1880][1017,2053]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[63,2101][1017,2274]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Verified authenticator",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 0,
+    "texts": [
+      "Current authenticator code",
+      "Remove authenticator",
+      "Replace authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Account password for authenticator changes",
+        "bounds": "[191,63][2337,27]",
+        "widthDp": 817.5,
+        "heightDp": -13.7,
+        "fullyWithinViewport": false,
+        "enabled": "true"
+      },
+      {
+        "label": "Current authenticator code for changes",
+        "bounds": "[191,220][2337,389]",
+        "widthDp": 817.5,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Remove authenticator",
+        "bounds": "[191,436][2337,610]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Replace authenticator",
+        "bounds": "[191,657][2337,830]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[191,878][2337,1017]",
+        "widthDp": 817.5,
+        "heightDp": 53.0,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Verified authenticator",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 1,
+    "texts": [
+      "Current authenticator code",
+      "Remove authenticator",
+      "Replace authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Current authenticator code for changes",
+        "bounds": "[191,123][2337,292]",
+        "widthDp": 817.5,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Remove authenticator",
+        "bounds": "[191,339][2337,513]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Replace authenticator",
+        "bounds": "[191,560][2337,733]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[191,781][2337,954]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Verified authenticator",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 2,
+    "texts": [
+      "Current authenticator code",
+      "Remove authenticator",
+      "Replace authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Current authenticator code for changes",
+        "bounds": "[191,123][2337,292]",
+        "widthDp": 817.5,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Remove authenticator",
+        "bounds": "[191,339][2337,513]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Replace authenticator",
+        "bounds": "[191,560][2337,733]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[191,781][2337,954]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 0,
+    "texts": [
+      "Account devices",
+      "These are your active account sessions. Last activity reflects sign-in or token refresh, and may not show the last time a device was used.",
+      "Signing out does not erase encrypted vault copies stored on a device.",
+      "Refresh devices",
+      "Synthetic current phone · Current session",
+      "Last activity: 10/2/2026, 8:00:00 AM",
+      "Sign out this device",
+      "Synthetic second phone",
+      "Last activity: Unavailable"
+    ],
+    "controls": [
+      {
+        "label": "Load account devices",
+        "bounds": "[63,1257][1017,1431]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign out this device",
+        "bounds": "[63,1910][1017,2083]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 1,
+    "texts": [
+      "Synthetic current phone · Current session",
+      "Last activity: 10/2/2026, 8:00:00 AM",
+      "Sign out this device",
+      "Synthetic second phone",
+      "Last activity: Unavailable",
+      "Sign out session",
+      "To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.",
+      "Synthetic primary authenticator · Selected",
+      "Synthetic secondary authenticator",
+      "Account password",
+      "Account password"
+    ],
+    "controls": [
+      {
+        "label": "Sign out this device",
+        "bounds": "[63,360][1017,533]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Sign out Synthetic second phone session",
+        "bounds": "[63,859][1017,1033]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Synthetic primary authenticator · Selected",
+        "bounds": "[63,1673][1017,1933]",
+        "widthDp": 363.4,
+        "heightDp": 99.0,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Synthetic secondary authenticator",
+        "bounds": "[63,1955][1017,2216]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Device action account passwordAccount password",
+        "bounds": "[63,2357][1017,2337]",
+        "widthDp": 363.4,
+        "heightDp": -7.6,
+        "fullyWithinViewport": false,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 2,
+    "texts": [
+      "To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.",
+      "Synthetic primary authenticator · Selected",
+      "Synthetic secondary authenticator",
+      "Account password",
+      "Account password",
+      "Current authenticator code",
+      "Current authenticator code",
+      "Sign out other sessions",
+      "Account authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Synthetic primary authenticator · Selected",
+        "bounds": "[63,573][1017,833]",
+        "widthDp": 363.4,
+        "heightDp": 99.0,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Synthetic secondary authenticator",
+        "bounds": "[63,855][1017,1116]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Device action account passwordAccount password",
+        "bounds": "[63,1257][1017,1426]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Device action authenticator codeCurrent authenticator code",
+        "bounds": "[63,1567][1017,1736]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign out other account sessions",
+        "bounds": "[63,1756][1017,1930]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "busy",
+        "bounds": "[63,1993][1017,2166]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[63,2208][1017,2337]",
+        "widthDp": 363.4,
+        "heightDp": 49.1,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 3,
+    "texts": [
+      "To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.",
+      "Synthetic primary authenticator · Selected",
+      "Synthetic secondary authenticator",
+      "Account password",
+      "Account password",
+      "Current authenticator code",
+      "Current authenticator code",
+      "Sign out other sessions",
+      "Account authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Synthetic primary authenticator · Selected",
+        "bounds": "[63,465][1017,725]",
+        "widthDp": 363.4,
+        "heightDp": 99.0,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Synthetic secondary authenticator",
+        "bounds": "[63,747][1017,1008]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Device action account passwordAccount password",
+        "bounds": "[63,1149][1017,1318]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Device action authenticator codeCurrent authenticator code",
+        "bounds": "[63,1459][1017,1628]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign out other account sessions",
+        "bounds": "[63,1648][1017,1822]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "busy",
+        "bounds": "[63,1885][1017,2058]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[63,2100][1017,2274]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 4,
+    "texts": [
+      "To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.",
+      "Synthetic primary authenticator · Selected",
+      "Synthetic secondary authenticator",
+      "Account password",
+      "Account password",
+      "Current authenticator code",
+      "Current authenticator code",
+      "Sign out other sessions",
+      "Account authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Synthetic primary authenticator · Selected",
+        "bounds": "[63,465][1017,725]",
+        "widthDp": 363.4,
+        "heightDp": 99.0,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Synthetic secondary authenticator",
+        "bounds": "[63,747][1017,1008]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Device action account passwordAccount password",
+        "bounds": "[63,1149][1017,1318]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Device action authenticator codeCurrent authenticator code",
+        "bounds": "[63,1459][1017,1628]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign out other account sessions",
+        "bounds": "[63,1648][1017,1822]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "busy",
+        "bounds": "[63,1885][1017,2058]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[63,2100][1017,2274]",
+        "widthDp": 363.4,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 0,
+    "texts": [
+      "Account password",
+      "Account password",
+      "Current authenticator code",
+      "Current authenticator code",
+      "Sign out other sessions",
+      "Account authenticator"
+    ],
+    "controls": [
+      {
+        "label": "Device action account passwordAccount password",
+        "bounds": "[191,127][2337,296]",
+        "widthDp": 817.5,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Device action authenticator codeCurrent authenticator code",
+        "bounds": "[191,437][2337,607]",
+        "widthDp": 817.5,
+        "heightDp": 64.8,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign out other account sessions",
+        "bounds": "[191,627][2337,801]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "busy",
+        "bounds": "[191,863][2337,1017]",
+        "widthDp": 817.5,
+        "heightDp": 58.7,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[191,1078][2337,1017]",
+        "widthDp": 817.5,
+        "heightDp": -23.2,
+        "fullyWithinViewport": false,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 1,
+    "texts": [
+      "Current authenticator code",
+      "Current authenticator code",
+      "Sign out other sessions",
+      "Account authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Device action authenticator codeCurrent authenticator code",
+        "bounds": "[191,139][2337,309]",
+        "widthDp": 817.5,
+        "heightDp": 64.8,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign out other account sessions",
+        "bounds": "[191,329][2337,503]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "busy",
+        "bounds": "[191,565][2337,738]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[191,780][2337,954]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Account devices",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 2,
+    "texts": [
+      "Current authenticator code",
+      "Current authenticator code",
+      "Sign out other sessions",
+      "Account authenticator",
+      "Back to account"
+    ],
+    "controls": [
+      {
+        "label": "Device action authenticator codeCurrent authenticator code",
+        "bounds": "[191,139][2337,309]",
+        "widthDp": 817.5,
+        "heightDp": 64.8,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Sign out other account sessions",
+        "bounds": "[191,329][2337,503]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "busy",
+        "bounds": "[191,565][2337,738]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Back to account",
+        "bounds": "[191,780][2337,954]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Remote vault inspection",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 0,
+    "texts": [
+      "Encrypted vault sync",
+      "Your master password stays on this device. Sync sends only your saved encrypted vault.",
+      "Account authenticator",
+      "Local: 1 records · 10/2/2026, 8:00:00 AM",
+      "Check sync",
+      "Remote revision 2 · 10/2/2026, 8:00:00 AM",
+      "Remote vault master password",
+      "Remote vault master password",
+      "Inspect remote vault locally"
+    ],
+    "controls": [
+      {
+        "label": "Account authenticator",
+        "bounds": "[63,777][1017,950]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Check sync",
+        "bounds": "[63,1232][1017,1405]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Remote vault master passwordRemote vault master password",
+        "bounds": "[63,1920][1017,2089]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Inspect remote vault locally",
+        "bounds": "[63,2136][1017,2337]",
+        "widthDp": 363.4,
+        "heightDp": 76.6,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      }
+    ]
+  },
+  {
+    "scenario": "Remote vault inspection",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 1,
+    "texts": [
+      "Check sync",
+      "Remote revision 2 · 10/2/2026, 8:00:00 AM",
+      "Remote vault master password",
+      "Remote vault master password",
+      "Inspect remote vault locally",
+      "Use inspected remote vault",
+      "Use this device’s saved vault",
+      "Both versions are preserved. Inspect the remote vault before choosing which version to keep.",
+      "Back to vault"
+    ],
+    "controls": [
+      {
+        "label": "Check sync",
+        "bounds": "[63,128][1017,38]",
+        "widthDp": 363.4,
+        "heightDp": -34.3,
+        "fullyWithinViewport": false,
+        "enabled": "true"
+      },
+      {
+        "label": "Remote vault master passwordRemote vault master password",
+        "bounds": "[63,553][1017,722]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Inspect remote vault locally",
+        "bounds": "[63,769][1017,1030]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use inspected remote vault",
+        "bounds": "[63,1077][1017,1338]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use this device’s saved vault",
+        "bounds": "[63,1385][1017,1645]",
+        "widthDp": 363.4,
+        "heightDp": 99.0,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,2101][1017,2274]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Remote vault inspection",
+    "orientation": "portrait",
+    "fontScale": 2,
+    "page": 2,
+    "texts": [
+      "Check sync",
+      "Remote revision 2 · 10/2/2026, 8:00:00 AM",
+      "Remote vault master password",
+      "Remote vault master password",
+      "Inspect remote vault locally",
+      "Use inspected remote vault",
+      "Use this device’s saved vault",
+      "Both versions are preserved. Inspect the remote vault before choosing which version to keep.",
+      "Back to vault"
+    ],
+    "controls": [
+      {
+        "label": "Check sync",
+        "bounds": "[63,128][1017,38]",
+        "widthDp": 363.4,
+        "heightDp": -34.3,
+        "fullyWithinViewport": false,
+        "enabled": "true"
+      },
+      {
+        "label": "Remote vault master passwordRemote vault master password",
+        "bounds": "[63,553][1017,722]",
+        "widthDp": 363.4,
+        "heightDp": 64.4,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Inspect remote vault locally",
+        "bounds": "[63,769][1017,1030]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use inspected remote vault",
+        "bounds": "[63,1077][1017,1338]",
+        "widthDp": 363.4,
+        "heightDp": 99.4,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use this device’s saved vault",
+        "bounds": "[63,1385][1017,1645]",
+        "widthDp": 363.4,
+        "heightDp": 99.0,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[63,2101][1017,2274]",
+        "widthDp": 363.4,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Remote vault inspection",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 0,
+    "texts": [
+      "Remote vault master password",
+      "Remote vault master password",
+      "Inspect remote vault locally",
+      "Use inspected remote vault",
+      "Use this device’s saved vault",
+      "Both versions are preserved. Inspect the remote vault before choosing which version to keep."
+    ],
+    "controls": [
+      {
+        "label": "Remote vault master passwordRemote vault master password",
+        "bounds": "[191,63][2337,222]",
+        "widthDp": 817.5,
+        "heightDp": 60.6,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      },
+      {
+        "label": "Inspect remote vault locally",
+        "bounds": "[191,269][2337,443]",
+        "widthDp": 817.5,
+        "heightDp": 66.3,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use inspected remote vault",
+        "bounds": "[191,490][2337,663]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use this device’s saved vault",
+        "bounds": "[191,711][2337,884]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      }
+    ]
+  },
+  {
+    "scenario": "Remote vault inspection",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 1,
+    "texts": [
+      "Inspect remote vault locally",
+      "Use inspected remote vault",
+      "Use this device’s saved vault",
+      "Both versions are preserved. Inspect the remote vault before choosing which version to keep.",
+      "Back to vault"
+    ],
+    "controls": [
+      {
+        "label": "Inspect remote vault locally",
+        "bounds": "[191,63][2337,58]",
+        "widthDp": 817.5,
+        "heightDp": -1.9,
+        "fullyWithinViewport": false,
+        "enabled": "false"
+      },
+      {
+        "label": "Use inspected remote vault",
+        "bounds": "[191,105][2337,278]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use this device’s saved vault",
+        "bounds": "[191,326][2337,499]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[191,781][2337,954]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  },
+  {
+    "scenario": "Remote vault inspection",
+    "orientation": "landscape",
+    "fontScale": 2,
+    "page": 2,
+    "texts": [
+      "Inspect remote vault locally",
+      "Use inspected remote vault",
+      "Use this device’s saved vault",
+      "Both versions are preserved. Inspect the remote vault before choosing which version to keep.",
+      "Back to vault"
+    ],
+    "controls": [
+      {
+        "label": "Inspect remote vault locally",
+        "bounds": "[191,63][2337,58]",
+        "widthDp": 817.5,
+        "heightDp": -1.9,
+        "fullyWithinViewport": false,
+        "enabled": "false"
+      },
+      {
+        "label": "Use inspected remote vault",
+        "bounds": "[191,105][2337,278]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Use this device’s saved vault",
+        "bounds": "[191,326][2337,499]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "false"
+      },
+      {
+        "label": "Back to vault",
+        "bounds": "[191,781][2337,954]",
+        "widthDp": 817.5,
+        "heightDp": 65.9,
+        "fullyWithinViewport": true,
+        "enabled": "true"
+      }
+    ]
+  }
+]
