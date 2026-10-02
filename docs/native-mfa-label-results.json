@@ -1,0 +1,16 @@
+[
+  {
+    "name": "manage-password-label-200",
+    "fieldBounds": "[63,317][1017,487]",
+    "labelBounds": "[63,170][1017,270]",
+    "focused": "true",
+    "inputShown": true
+  },
+  {
+    "name": "manage-code-label-200",
+    "fieldBounds": "[63,623][1017,792]",
+    "labelBounds": "[63,476][1017,576]",
+    "focused": "true",
+    "inputShown": true
+  }
+]

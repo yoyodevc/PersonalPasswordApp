@@ -67,3 +67,35 @@ position instead of the input's position for all four MFA fields. This addresses
 the setup-code capture above, where scrolling to the input hid its label.
 TypeScript checking passed. A refreshed native fixture and production APK have
 not yet verified this correction; the accessibility gate remains open.
+
+## Native verification of label correction
+
+Source 6216de2 built successfully offline for the x86_64 synthetic fixture in
+3m40s. APK SHA-256:
+4FD1FE6EDB1D701F494F72DA70B469106C22F821AD9F95831ABA248A941A0738.
+
+At 200% font scale on API 35, all four focused MFA inputs and their persistent
+labels were visually inspected and fully visible above the portrait keyboard:
+[setup password](visual-evidence/accessibility-mfa-setup-password-label-200.png),
+[setup code](visual-evidence/accessibility-mfa-setup-code-label-200.png),
+[management password](visual-evidence/accessibility-mfa-manage-password-label-200.png)
+and [management code](visual-evidence/accessibility-mfa-manage-code-label-200.png).
+[Management observations](native-mfa-label-results.json) retain native bounds,
+focus flags and keyboard state. Setup observations were captured before a
+navigation script stopped at an offscreen management control; after scrolling,
+the two remaining management captures completed. No code was entered or verified.
+
+The first activity launch used the previous fixture's activity name and failed;
+the APK's declared demo.MainActivity was then launched successfully. Landscape
+rotation with the code field focused opened Android's fullscreen IME editor.
+Its screenshot hides the app label despite the underlying app hierarchy retaining
+label/input bounds. [Landscape limitation](visual-evidence/accessibility-mfa-manage-code-label-200-landscape.png).
+This is not a landscape pass; disabling fullscreen input extraction and native
+verification remain necessary.
+
+Portrait label visibility is resolved in this artifact. Real authentication,
+production-root behavior, all-screen accessibility and physical devices remain
+outside this synthetic fixture. The original demo, font scale and rotation
+settings were restored; production was confirmed locked. The isolated checkout's
+original clean APK hash was also verified unchanged. Production still contains
+the earlier input-position fix, not this label-position correction.
