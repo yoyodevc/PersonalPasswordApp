@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-02",
+  "device": "emulator-5558",
+  "androidApi": 35,
+  "androidUser": 0,
+  "userSetupComplete": 1,
+  "clipboardOverlayEnabledDeviceConfig": null,
+  "roBootQemu": 1,
+  "controlApp": "Android Settings search",
+  "syntheticMarker": "PreviewControlOctober2",
+  "controlMarkerConfirmedBeforeCopy": true,
+  "ordinaryCopyAndPasteConfirmed": true,
+  "immediateHierarchySystemUiOverlayNodes": 0,
+  "immediateScreenshotInspected": true,
+  "ordinaryPreviewVisibleInScreenshot": false,
+  "clipboardListenerDiagnosticMessagesObserved": false,
+  "syntheticSearchCleared": true,
+  "productionFinishedLocked": true,
+  "conclusion": "Sensitive-preview redaction remains unverified because the ordinary control has no visible preview either. The cause is unidentified.",
+  "attemptScope": "The initial input was truncated and captured after Back; it is not counted. One corrected control verified its marker and captured before Back. Copy/paste and a separate immediate visual capture confirmed the control and the observation."
+}
