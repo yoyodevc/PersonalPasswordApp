@@ -17,10 +17,25 @@ The correction did not resolve automatic focus visibility:
 
 [Recorded focused-field observations](native-mfa-keyboard-attempt-results.json) retain the native focus flags, bounds and `mInputShown=true` values. UIAutomator omitted the keyboard window, and the filtered window dump returned no matching IME inset frame. The JSON's empty inset arrays are missing measurements, not evidence that the keyboard was absent. The inspected screenshots establish the visible failure.
 
-The unsuccessful source change was reverted. No production source fix is retained, and this is not a keyboard pass. Under the project's one-correction limit, further correction attempts require an override.
+The unsuccessful source change was reverted. At that point no production source fix was retained and no keyboard pass was claimed. The user subsequently approved overriding the correction limit.
 
 ## Cleanup and scope
 
 No credential text was entered or MFA operation performed. TalkBack stayed disabled and its logging stayed at ERROR. The original demo APK was restored; font scale returned to 1.0 and production was confirmed locked. The isolated source/configuration and preserved clean APK were restored; the latter retained SHA-256 `6FF119C8912821B20178A4A002834B54B8C9A868B721DAC246D073356F42D345`. A Windows file lock during cleanup cleared after build exit, and one baseline prebuild retry succeeded.
 
 The fixture uses a simplified root and controlled account services. This directly demonstrates the route's keyboard behavior in that artifact; production-root and physical-device behavior still need separate verification. All-screen accessibility remains open.
+
+## Focused correction verified after override
+
+The MFA screen now records each input's content position, scrolls the focused Android input into view, and repeats that positioning when the keyboard changes the ScrollView layout. Android also uses height adjustment. This uses the documented [ScrollView scrolling API](https://reactnative.dev/docs/scrollview#scrollto) and [native layout callback](https://reactnative.dev/docs/view#onlayout).
+
+TypeScript checking passed. The isolated offline x86_64 build succeeded in 3m50s; corrected fixture APK SHA-256 is `2C21C3C19DA65E1B13C6FA3E88EF653BFC2D43C8349F1713ECB7662DBF6E5608`. The disconnected emulator was restarted using its existing API 35 AVD, and boot/package readiness was confirmed before testing.
+
+Both formerly failing verified-MFA fields were focused at 200% fonts with Android reporting `mInputShown=true`:
+
+| Field | Corrected bounds | Inspected capture |
+| --- | --- | --- |
+| Account password | `[63,260][1017,430]` | [Above alphabetic keyboard](visual-evidence/accessibility-mfa-password-keyboard-200-fixed.png) |
+| Authenticator code | `[63,739][1017,908]` | [Above numeric keyboard](visual-evidence/accessibility-mfa-code-keyboard-200-fixed.png) |
+
+Both fields and their labels are fully visible above the keyboard in these captures. [Native observations](native-mfa-keyboard-fixed-results.json) retain bounds, focus and input-method state. No credential text was entered and no factor was changed. This resolves the recorded two-field portrait defect in the tested native route; setup/re-enrollment fields, landscape keyboard paths, TalkBack, the authenticated production root and physical devices retain their separate verification requirements. The installed production APK has not been rebuilt for this source change.

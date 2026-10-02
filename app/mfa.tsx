@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useColorScheme } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useColorScheme, type LayoutChangeEvent } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
 import Button from '../src/ui/action-button';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +22,18 @@ export default function MfaScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const generation = useRef(0);
   const pending = useRef(false);
+  const scroll = useRef<ScrollView>(null);
+  const inputTops = useRef<Record<string, number>>({});
+  const focusedInput = useRef<string | null>(null);
+  const scrollToInput = () => {
+    const top = focusedInput.current ? inputTops.current[focusedInput.current] : undefined;
+    if (Platform.OS === 'android' && top !== undefined) scroll.current?.scrollTo({ y: Math.max(0, top - 16), animated: false });
+  };
+  const inputVisibility = (name: string) => ({
+    onLayout: (event: LayoutChangeEvent) => { inputTops.current[name] = event.nativeEvent.layout.y; },
+    onFocus: () => { focusedInput.current = name; scrollToInput(); },
+    onBlur: () => { focusedInput.current = null; },
+  });
   const owner = useRef(user?.id);
   owner.current = user?.id;
   const dark = useColorScheme() === 'dark';
@@ -111,8 +123,8 @@ export default function MfaScreen() {
 
   const text = [styles.text, dark && styles.darkText];
   return <SafeAreaView style={[styles.safe, dark && styles.dark]}>
-    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <ScrollView ref={scroll} onLayout={scrollToInput} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[...text, styles.heading]}>Account authenticator</Text>
       <Text style={text}>Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.</Text>
       <Text style={text}>Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app.</Text>
@@ -123,22 +135,22 @@ export default function MfaScreen() {
         {!factorId && !setup ? <>
           <Text style={text}>Confirm your account password to start setup. This replaces any incomplete, unverified setup.</Text>
           <Text style={text}>Account password</Text>
-          <TextInput accessibilityLabel="Account password for MFA setup" placeholder="Account password" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput {...inputVisibility("Account password for MFA setup")} accessibilityLabel="Account password for MFA setup" placeholder="Account password" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Set up authenticator" disabled={busy || !password} onPress={enroll} />
         </> : null}
         {setup ? <><Text style={text}>Manually add this setup key to your authenticator app:</Text><Text selectable style={text}>{setup.secret}</Text></> : null}
         {(setup || factorId) && !verified ? <>
           <Text style={text}>Authenticator code</Text>
-          <TextInput accessibilityLabel="Authenticator code" placeholder="Six-digit code" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput {...inputVisibility("Authenticator code")} accessibilityLabel="Authenticator code" placeholder="Six-digit code" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Verify authenticator code" disabled={busy || code.length !== 6} onPress={verify} />
         </> : null}
         {verified ? <>
           <Button title="Open encrypted sync" onPress={() => router.replace('/sync')} />
           <Text style={text}>To remove or replace your authenticator, confirm your account password and current code again.</Text>
           <Text style={text}>Account password</Text>
-          <TextInput accessibilityLabel="Account password for authenticator changes" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput {...inputVisibility("Account password for authenticator changes")} accessibilityLabel="Account password for authenticator changes" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
           <Text style={text}>Current authenticator code</Text>
-          <TextInput accessibilityLabel="Current authenticator code for changes" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
+          <TextInput {...inputVisibility("Current authenticator code for changes")} accessibilityLabel="Current authenticator code for changes" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
           <Button title="Remove authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('remove')} />
           <Button title="Replace authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('replace')} />
         </> : null}

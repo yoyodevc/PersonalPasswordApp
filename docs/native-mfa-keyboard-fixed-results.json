@@ -1,0 +1,20 @@
+[
+  {
+    "label": "Account password for authenticator changes",
+    "fontScale": 2,
+    "fieldBounds": "[63,260][1017,430]",
+    "fieldFocused": "true",
+    "inputMethod": [
+      "mInputShown=true"
+    ]
+  },
+  {
+    "label": "Current authenticator code for changes",
+    "fontScale": 2,
+    "fieldBounds": "[63,739][1017,908]",
+    "fieldFocused": "true",
+    "inputMethod": [
+      "mInputShown=true"
+    ]
+  }
+]
