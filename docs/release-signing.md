@@ -167,3 +167,32 @@ native behavior of the new artifact. The canonical APK and installed emulator
 app were preserved; prior native evidence retains its original artifact scope.
 The isolated APK remains at
 `C:\ppa-clean-1001\android\app\build\outputs\apk\release\app-release.apk`.
+
+## Production update on 2026-10-02
+
+Production source `3dcc8a9` includes the focused MFA keyboard correction.
+Tracked runtime and build inputs were compared by canonical Git hashes with the
+existing isolated checkout; its three differing files were updated for this
+build and restored afterward. Existing dependencies were reused without
+installation. Expo prebuild and offline release assembly succeeded in 8m 25s.
+
+- APK SHA-256: `595701D30778CC23C314FA84603F3417B0920FF1B3AF0C35649791BF48385238`.
+- Verified v2 signing certificate SHA-256: `8F81A5384DCB171461E2DAC29E2A29C0A1ADBEA6B7DD5D1C3467E71AEA0BAB74`.
+- Package: `com.yoyodev.personalpasswordapp`, version 1.1.1/code 2.
+- Minimum API 24, target API 36; backup disabled and no debuggable attribute.
+- Architectures: arm64-v8a, armeabi-v7a, x86 and x86_64.
+- No signing keystore or password.dpapi entries were embedded in the APK.
+
+The signed update installed without clearing data on API 35 emulator-5558.
+The app started locked, unlocked the existing synthetic vault and retained its
+single Signed35Fixture record. An unlocked screen capture was visually inspected
+and was entirely black. Home followed by reopening returned to Vault locked.
+The app was left locked. No factor, account or vault record was changed.
+
+The canonical release APK was replaced only after verification. Its predecessor
+was preserved in the temporary production-build stage. The isolated checkout's
+original APK was restored and its hash matched the recorded clean-source build.
+
+This verifies packaging and a local-vault update regression. It does not establish
+authenticated production MFA keyboard behavior, physical-phone acceptance,
+clean-machine or byte-identical reproducibility, or signing-key recovery.
