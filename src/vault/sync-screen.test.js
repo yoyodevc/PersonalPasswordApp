@@ -1,6 +1,8 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { theme } from '../ui/theme';
 import SyncScreen from '../../app/sync';
 import { useAccount } from './account-context';
 import { useVaultSession } from './session-context';
@@ -55,6 +57,40 @@ async function inspect(root) {
   await enter(root, 'SyntheticRemoteMaster19!');
   await press(root, 'Inspect remote vault locally');
 }
+
+it.each(['light', 'dark'])('renders sync loading, empty, error and recovery states in %s mode', async (scheme) => {
+  const appearance = jest.spyOn(require('react-native'), 'useColorScheme').mockReturnValue(scheme);
+  const palette = theme[scheme];
+  let resolve;
+  readRemoteSnapshot.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+  const root = await mount();
+  try {
+    expect(StyleSheet.flatten(root.root.findByType(SafeAreaView).props.style).backgroundColor).toBe(palette.background);
+    await press(root, 'Check sync');
+    expect(root.root.findByProps({ accessibilityLabel: 'Sync in progress' }).props.color).toBe(palette.progress);
+    await act(async () => { resolve(null); });
+    const empty = root.root.findByProps({ children: 'No remote snapshot exists. You can upload your saved encrypted vault.' });
+    expect(StyleSheet.flatten(empty.props.style).color).toBe(palette.text);
+    expect(root.root.findAllByProps({ accessibilityLabel: 'Sync in progress' })).toHaveLength(0);
+
+    readRemoteSnapshot.mockRejectedValueOnce(new Error('Synthetic offline failure'));
+    await press(root, 'Check sync');
+    const error = root.root.findByProps({ children: 'Sync could not be completed. Your local saved vault is preserved. Check sync before retrying an upload.' });
+    expect(error.props.accessibilityRole).toBe('alert');
+    expect(StyleSheet.flatten(error.props.style).color).toBe(palette.text);
+
+    readRemoteSnapshot.mockResolvedValueOnce({ ...remote, envelope: local });
+    await press(root, 'Check sync');
+    const recovered = root.root.findByProps({ children: 'Your saved vault matches the remote encrypted snapshot.' });
+    expect(StyleSheet.flatten(recovered.props.style).color).toBe(palette.text);
+    expect(root.root.findAllByProps({ children: 'Sync could not be completed. Your local saved vault is preserved. Check sync before retrying an upload.' })).toHaveLength(0);
+    expect(vault.restoreSyncedSnapshot).not.toHaveBeenCalled();
+    expect(writeRemoteSnapshot).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => { root.unmount(); });
+    appearance.mockRestore();
+  }
+});
 
 it('shows how to complete account MFA when sync is denied', async () => {
   readRemoteSnapshot.mockRejectedValue(new SnapshotMfaError());
