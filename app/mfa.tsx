@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useColorScheme, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useColorScheme, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
 import Button from '../src/ui/action-button';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,12 +24,15 @@ export default function MfaScreen() {
   const pending = useRef(false);
   const scroll = useRef<ScrollView>(null);
   const inputTops = useRef<Record<string, number>>({});
+  const { width, height } = useWindowDimensions();
+  const landscape = width > height;
   const focusedInput = useRef<string | null>(null);
   const scrollToInput = () => {
     const top = focusedInput.current ? inputTops.current[focusedInput.current] : undefined;
-    if (Platform.OS === 'android' && top !== undefined) scroll.current?.scrollTo({ y: Math.max(0, top - 16), animated: false });
+    if (Platform.OS === 'android' && top !== undefined) scroll.current?.scrollTo({ y: Math.max(0, top - (landscape ? 0 : 16)), animated: false });
   };
   const inputVisibility = (name: string) => ({
+    disableFullscreenUI: true,
     onFocus: () => { focusedInput.current = name; scrollToInput(); },
     onBlur: () => { focusedInput.current = null; },
   });
@@ -124,7 +127,7 @@ export default function MfaScreen() {
   const text = [styles.text, dark && styles.darkText];
   return <SafeAreaView style={[styles.safe, dark && styles.dark]}>
     <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <ScrollView ref={scroll} onLayout={scrollToInput} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroll} onLayout={scrollToInput} contentContainerStyle={[styles.content, landscape && { gap: 4 }]} keyboardShouldPersistTaps="handled">
       <Text accessibilityRole="header" style={[...text, styles.heading]}>Account authenticator</Text>
       <Text style={text}>Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.</Text>
       <Text style={text}>Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app.</Text>

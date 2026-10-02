@@ -99,3 +99,35 @@ outside this synthetic fixture. The original demo, font scale and rotation
 settings were restored; production was confirmed locked. The isolated checkout's
 original clean APK hash was also verified unchanged. Production still contains
 the earlier input-position fix, not this label-position correction.
+
+## Landscape keyboard correction and verification
+
+MFA inputs now disable Android fullscreen input extraction. Landscape uses a
+4dp content gap and scrolls the label directly to the visible content top.
+Portrait retains its existing spacing and scroll offset. Type checking passed.
+
+Disabling fullscreen extraction alone built successfully, but inspected captures
+still showed clipped inputs at 200% fonts. The targeted spacing correction then
+built successfully offline in 3m39s. Final fixture APK SHA-256:
+DE8099F0944F24B753C67F6A8FB9C05923D6D6871AB8782D0ABFBFCD766D0D58.
+
+All four focused fields and their labels were fully visible in the final API 35
+landscape captures, including the complete input borders and placeholder text:
+[setup password](visual-evidence/accessibility-mfa-setup-password-landscape-200-fixed.png),
+[setup code](visual-evidence/accessibility-mfa-setup-code-landscape-200-fixed.png),
+[management password](visual-evidence/accessibility-mfa-manage-password-landscape-200-fixed.png)
+and [management code](visual-evidence/accessibility-mfa-manage-code-landscape-200-fixed.png).
+[Native observations](native-mfa-landscape-fixed-results.json) retain focus,
+keyboard state and bounds. Labels occupied y=63–163; complete inputs occupied
+y=173–343. No authenticator code was entered or verified.
+
+The attempted immediate return-to-portrait capture still showed landscape,
+so it is not counted as a portrait regression check. The previously verified
+portrait evidence retains its earlier artifact scope. Current-source portrait
+verification and production packaging remain pending.
+
+This resolves the recorded fullscreen-editor and clipped-field landscape defects
+in the synthetic fixture. It does not close all-screen accessibility, real MFA,
+production insets or physical-device gates. Normal font and rotation settings
+and the original demo were restored; production was confirmed locked. The
+isolated clean APK hash remained unchanged.

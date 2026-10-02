@@ -1,0 +1,30 @@
+[
+  {
+    "name": "setup-password-landscape-200",
+    "fieldBounds": "[191,173][2337,342]",
+    "labelBounds": "[191,63][2337,163]",
+    "focused": "true",
+    "inputShown": true
+  },
+  {
+    "name": "setup-code-landscape-200",
+    "fieldBounds": "[191,174][2337,343]",
+    "labelBounds": "[191,63][2337,163]",
+    "focused": "true",
+    "inputShown": true
+  },
+  {
+    "name": "manage-password-landscape-200",
+    "fieldBounds": "[191,173][2337,342]",
+    "labelBounds": "[191,63][2337,163]",
+    "focused": "true",
+    "inputShown": true
+  },
+  {
+    "name": "manage-code-landscape-200",
+    "fieldBounds": "[191,173][2337,342]",
+    "labelBounds": "[191,63][2337,163]",
+    "focused": "true",
+    "inputShown": true
+  }
+]
