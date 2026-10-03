@@ -264,3 +264,32 @@ The next diagnostic is signing-block metadata. AGP can store encrypted library
 dependency information in that block, according to the
 [official dependency documentation](https://developer.android.com/build/dependencies#dependency-information-for-play-console).
 That is a candidate explanation, not a verified cause for these APKs.
+
+## Signing-block difference confirmed on 2026-10-03
+
+The SDK-based [metadata comparator](../scripts/ApkSigningMetadata.java) compared
+the canonical APK with the regenerated payload-equivalent APK. SHA-256 hashes
+of the bytes before and after the signing block matched. The v2 signature block
+and verity padding also matched. Only block `0x504b4453` differed.
+See [exact comparison](release-signing-metadata-comparison.txt).
+
+Android's [signflinger source](https://android.googlesource.com/platform/tools/base/+/refs/heads/studio-master-dev/signflinger/src/com/android/signflinger/SignedApk.java)
+identifies that block as SDK dependency information. The
+[official Gradle dependency documentation](https://developer.android.com/build/dependencies#dependency-information-for-play-console)
+describes its encrypted contents and the supported `dependenciesInfo` opt-out.
+This confirms the remaining difference is dependency metadata, not application
+code, resources, the certificate or the v2 signature.
+
+A targeted APK-only opt-out was prepared in the signing plugin, leaving bundle
+metadata unchanged. Its isolated regeneration failed on a locked intermediate
+`classes3.dex`. Gradle reported its sole 9.3.1 daemon idle; stopping that daemon
+and retrying once hit the same lock. The daemon subsequently exited. No new APK
+was produced, and the unverified plugin change was reverted.
+
+The failed regeneration partially cleared the isolated Android directory; its
+Gradle wrapper is now absent. That disposable directory requires recovery
+before further builds. The copied app configuration, screens and signing plugin
+were restored to their original isolated-checkout contents. The primary
+repository's canonical APK retains hash `279060CE8A3ED43A49DFC7AE57FDC96D3C5979E73B11C3D7CF9BB866645129E4`.
+Private signing files and installed apps were not changed. Reproducibility,
+clean-machine and signing recovery acceptance remain open.
