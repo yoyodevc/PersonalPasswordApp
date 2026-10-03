@@ -110,3 +110,25 @@ The observer compiled with the installed SDK. The original demo was restored,
 the temporary observer package removed, accessibility services restored to null,
 and accessibility/touch exploration restored to 0. Production was confirmed
 locked. Natural traversal and the broader accessibility gate remain unverified.
+
+## Hardware-keyboard retry
+
+TalkBack's visible Keyboard shortcuts settings showed Default keymap and
+Navigate to next item = Alt + Arrow Right. The AVD configuration had
+`hw.keyboard=no`. Its original configuration was preserved outside the repository
+in the temporary `ppa-talkback-keyboard-20261003` directory, hardware keyboard
+support was enabled, and the same AVD was restarted without loading snapshots.
+Hardware keyboard support remains enabled on this test AVD.
+
+The final observer source was packaged with the existing SDK. Twelve Alt+Right
+sequences were issued through the emulator console, with separate modifier and
+arrow presses followed by key releases. No console rejection was reported.
+The observer again timed out before focus reached Account devices.
+[Exact native result](native-talkback-hardware-keyboard-result.txt).
+This rules out an incorrect configured shortcut as the explanation; it does
+not establish that TalkBack received these input events or prove an app defect.
+Repeating this event method does not provide acceptance evidence.
+
+The original demo was reinstalled and the observer uninstalled. Accessibility
+services, accessibility and touch exploration were restored to null, 0 and 0.
+Production was confirmed locked. The accessibility checklist remains open.
