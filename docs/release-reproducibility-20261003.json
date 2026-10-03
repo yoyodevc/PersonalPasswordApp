@@ -1,0 +1,12 @@
+{
+  "PreviousCanonicalSha256": "279060CE8A3ED43A49DFC7AE57FDC96D3C5979E73B11C3D7CF9BB866645129E4",
+  "FirstPackagingSha256": "C8DDE62C05AC5FB3240CF9FEAB952B3C3FE203CC76F59CDF78304809F4C7D754",
+  "SecondPackagingSha256": "C8DDE62C05AC5FB3240CF9FEAB952B3C3FE203CC76F59CDF78304809F4C7D754",
+  "IdenticalPackaging": true,
+  "PayloadDifferentCount": 0,
+  "PayloadDifferentEntries": [],
+  "DependencyMetadataBlockPresent": false,
+  "V2SignatureVerified": true,
+  "CertificateSha256": "8F81A5384DCB171461E2DAC29E2A29C0A1ADBEA6B7DD5D1C3467E71AEA0BAB74",
+  "SourceRevisionBeforeChange": "4b67cb8d7f70900de2a9ac5ab7c08abfa87f5ced"
+}

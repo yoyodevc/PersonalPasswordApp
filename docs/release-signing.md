@@ -293,3 +293,43 @@ were restored to their original isolated-checkout contents. The primary
 repository's canonical APK retains hash `279060CE8A3ED43A49DFC7AE57FDC96D3C5979E73B11C3D7CF9BB866645129E4`.
 Private signing files and installed apps were not changed. Reproducibility,
 clean-machine and signing recovery acceptance remain open.
+
+## Byte-identical local APK packaging on 2026-10-03
+
+The locked temporary Android directory was moved intact to
+`C:\ppa-clean-1001\android-lock-preserved-20261003` after both paths were checked
+to remain inside the isolated checkout. Fresh Android generation at the original
+path then succeeded without installing dependencies or deleting the locked tree.
+
+The persistent release-signing plugin now sets `dependenciesInfo.includeInApk`
+to false. This excludes the encrypted dependency-information block responsible
+for the differing APK hashes. Bundle dependency metadata is unchanged. APK
+uploads consequently do not carry that optional Play Console dependency report;
+the application's dependencies, code and resources are unchanged.
+
+Current app configuration and screens plus the modified signing plugin were
+supplied to the isolated checkout. Expo Android prebuild used offline mode and
+`--no-install`. Gradle ran
+`:app:packageRelease --rerun :app:assembleRelease --offline --no-configuration-cache --no-build-cache --quiet`
+twice. The first invocation compiled the freshly generated Android project;
+the second independently forced packaging without forcing compilation again.
+Both APK files have SHA-256
+`C8DDE62C05AC5FB3240CF9FEAB952B3C3FE203CC76F59CDF78304809F4C7D754`.
+This proves byte-identical local packaging, not two independent clean-machine
+compilations.
+
+All archive entries match the previously verified canonical APK exactly. SDK
+metadata inspection confirms the dependency-information block is absent.
+Apksigner verified v2 signing and the existing dedicated certificate. The
+previous canonical APK was preserved outside the repository before replacement.
+The new canonical artifact remains at
+`android/app/build/outputs/apk/release/app-release.apk`.
+
+The signed update installed on the existing API 35 emulator without resetting
+data and opened at Vault locked. No additional account or physical-device
+acceptance is inferred. The isolated source inputs were restored afterward.
+See [exact comparison](release-reproducibility-20261003.json) and
+[signing-block inspection](release-reproducibility-signing-blocks.txt).
+The local whole-file hash discrepancy is resolved. Independent clean-machine
+reproduction and signing-key recovery remain unverified, so the broader release
+gate stays open.
