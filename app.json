@@ -2,6 +2,7 @@
   "expo": {
     "name": "Personal Password",
     "slug": "personal-password-app",
+    "scheme": "personal-password-app",
     "version": "1.1.1",
     "orientation": "default",
     "icon": "./assets/personal-password-icon.png",

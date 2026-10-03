@@ -95,6 +95,8 @@ production was confirmed locked. No production application source changed.
 
 ### Swipe attempt on 2026-10-03
 
+Source correction: production `app.json` also lacked a custom scheme. Added `personal-password-app`, matching the existing slug, as required by [Expo Router configuration](https://docs.expo.dev/router/installation/#modify-project-configuration). Expo's resolved config confirmed that scheme and the unchanged Android package. This source check does not establish a rebuilt artifact or passing native navigation; regeneration, APK build and the guarded navigation retry remain required.
+
 The existing observer APK `35F08F2323671D23B24FCB5564F5F4E517B9BA4EDE5E20EF6EC6802DDA66A86F` reported `navigation=ready` with the guarded compact fixture `DE8099F0944F24B753C67F6A8FB9C05923D6D6871AB8782D0ABFBFCD766D0D58`. Three rightward input swipes were issued. It observed an empty focused-control description, then reported `shortMsg=Process crashed.` AndroidRuntime identified the demo package and the JavaScript error `Cannot make a deep link into a standalone app with no custom scheme defined`. TalkBack retained PID 7516. This does not establish natural traversal or a production navigation defect; the synthetic fixture crashed during the attempt.
 
 One retry substituted the older accessibility fixture `D7C3C39B6B676601C28B5E99B5DFC405A989039A385AE79D471CBD3234D1C668`. The observer failed before navigation because its expected `com.yoyodev.personalpasswordapp.demo.MainActivity` was unavailable in that artifact. That retry is incompatible fixture evidence, not a traversal result. No further swipe retry was performed. The immediate prerequisite is a fixture with compatible launch metadata and a defined deep-link scheme before interpreting gesture behavior.
