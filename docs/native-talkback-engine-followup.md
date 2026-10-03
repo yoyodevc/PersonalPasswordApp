@@ -1,0 +1,35 @@
+# TalkBack engine follow-up — 2026-10-03
+
+The API 35 emulator ran the guarded synthetic fixture APK
+`DE8099F0944F24B753C67F6A8FB9C05923D6D6871AB8782D0ABFBFCD766D0D58`.
+The synthetic Account route was verified before TalkBack activation. TalkBack
+bound successfully and touch exploration became enabled. Diagnostic verbosity
+was not changed and no credential text was entered.
+
+Initial speech requests reported that TTS was not initialized. Later native logs
+recorded English/US synthesis requests and AudioTrack delivery of audio frames.
+[Filtered pipeline observations](native-talkback-engine-followup-log.txt).
+This contradicts a persistent speech-engine initialization failure; it does not
+establish the exact spoken words or audible output from the headless emulator.
+
+Activation and inspection did not retain the expected foreground route. One
+capture showed the fixture menu; a later native window check identified locked
+production. Those observations were not counted as synthetic Account acceptance.
+An explicit fixture launch followed by Tab/Enter reached the synthetic Account
+again. Native foreground identity and the synthetic email were verified.
+[The inspected capture](visual-evidence/accessibility-talkback-account-heading.png)
+shows TalkBack's green focus rectangle on the Account heading.
+
+Injected swipes and a keyboard shortcut did not establish focus advancement.
+Complete focus order, action activation and spoken announcements remain open.
+Android's [UiAutomation documentation](https://developer.android.com/reference/android/app/UiAutomation#FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+states that accessibility services are suppressed by default, with an explicit
+flag available to preserve them. Interference from hierarchy inspection is a
+plausible explanation, not a demonstrated cause for the installed dump command.
+The next check should preserve TalkBack during inspection rather than repeat
+the same mixed inspection/gesture sequence.
+
+Cleanup restored enabled services to null, accessibility to 0 and touch
+exploration to 0. The original demo APK was restored and production was verified
+locked. This resolves the assumed persistent engine blocker, not the all-screen
+accessibility checklist requirement.
