@@ -1,0 +1,66 @@
+[
+  {
+    "state": "landscape-200-editor-title-focused",
+    "control": "Reveal",
+    "widthDp": 116.95,
+    "heightDp": 64.38,
+    "viewportWidthPx": 2400,
+    "viewportHeightPx": 1080
+  },
+  {
+    "state": "landscape-200-editor-title-focused",
+    "control": "Edit",
+    "widthDp": 82.67,
+    "heightDp": 64.38,
+    "viewportWidthPx": 2400,
+    "viewportHeightPx": 1080
+  },
+  {
+    "state": "landscape-200-editor-title-focused",
+    "control": "Delete",
+    "widthDp": 113.52,
+    "heightDp": 64.38,
+    "viewportWidthPx": 2400,
+    "viewportHeightPx": 1080
+  },
+  {
+    "state": "landscape-200-editor-title-focused",
+    "control": "title",
+    "widthDp": 558.48,
+    "heightDp": 64.76,
+    "viewportWidthPx": 2400,
+    "viewportHeightPx": 1080
+  },
+  {
+    "state": "landscape-200-editor-after-ime-dismissal-request",
+    "control": "Reveal",
+    "widthDp": 116.95,
+    "heightDp": 64.38,
+    "viewportWidthPx": 2400,
+    "viewportHeightPx": 1080
+  },
+  {
+    "state": "landscape-200-editor-after-ime-dismissal-request",
+    "control": "Edit",
+    "widthDp": 82.67,
+    "heightDp": 64.38,
+    "viewportWidthPx": 2400,
+    "viewportHeightPx": 1080
+  },
+  {
+    "state": "landscape-200-editor-after-ime-dismissal-request",
+    "control": "Delete",
+    "widthDp": 113.52,
+    "heightDp": 64.38,
+    "viewportWidthPx": 2400,
+    "viewportHeightPx": 1080
+  },
+  {
+    "state": "landscape-200-editor-after-ime-dismissal-request",
+    "control": "title",
+    "widthDp": 558.48,
+    "heightDp": 64.76,
+    "viewportWidthPx": 2400,
+    "viewportHeightPx": 1080
+  }
+]

@@ -10,3 +10,8 @@ These measurements establish native bounds and reachability for the named states
 
 The API 35 emulator was subsequently restarted with host audio enabled and its existing data preserved. The canonical app initially showed the locked vault; entering the synthetic master password opened the saved vault and retained the final test record. This confirms restart preservation, not audible TalkBack verification. Windows screenshot capture timed out again after the restart, so visual capture remains a host-tool limitation and is not counted as an app failure.
 
+
+The canonical API 35 editor was opened at 200% text in landscape; its title field was scroll-reachable and received focus, and Cancel edit was reached without saving a record change. Eight visible button/input measurements were at least 48 dp high. The editor measurement did not independently record IME visibility, so its focused/dismissal-request states are not a keyboard-open proof. See `native-editor-keyboard-geometry-20261003.json`.
+
+A separate locked-screen check explicitly verified the master field's focus and Android mInputShown=true at 200% text in landscape. After keyboard dismissal, mInputShown=false and the Unlock control was scroll-reachable. No password was entered or vault data modified in that check. Settings were restored and the app concealed. See `native-locked-large-text-keyboard-20261003.json`.
+
