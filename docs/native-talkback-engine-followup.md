@@ -95,6 +95,14 @@ production was confirmed locked. No production application source changed.
 
 ### Swipe attempt on 2026-10-03
 
+### Scheme-corrected fixture follow-up
+
+Current source `687a339` was exported into an isolated short-path checkout with the existing native accessibility provider/menu and synthetic hook wrappers. The demo config used package `com.yoyodev.personalpasswordapp.demo`, scheme `personal-password-app-demo` and matching MainActivity. Regeneration succeeded. Compilation passed, initial packaging lacked signing credentials, and one credential correction completed packaging. The temporary fixture was then signed with the existing demo test certificate to preserve update/instrumentation compatibility. SDK inspection confirmed the demo package, scheme and observer activity. Fixture APK SHA-256: `9473BBCAD0C4AF47E013EA4D013DF950783F80402E3254903EBF58EF555D5682`.
+
+The existing observer reached `navigation=ready` with TalkBack active. Three injected rightward swipes produced an empty focused description followed by `Vault record list and editor`, then `FAIL: Natural navigation did not reach: Account devices`. This differs from the earlier immediate missing-scheme crash, but does not prove natural traversal. The input sequence changed the displayed route instead of establishing the requested focus sequence. No further injected-swipe retry was performed. TalkBack retained PID 7516. This fixture supplies controlled synthetic behavior, not authenticated account acceptance or production-root accessibility coverage.
+
+The observer was removed, the original demo restored, and the original disabled accessibility/touch-exploration settings restored. Production was confirmed locked. The broader accessibility gate remains open; another identical injected-swipe attempt is not justified by this result.
+
 Source correction: production `app.json` also lacked a custom scheme. Added `personal-password-app`, matching the existing slug, as required by [Expo Router configuration](https://docs.expo.dev/router/installation/#modify-project-configuration). Expo's resolved config confirmed that scheme and the unchanged Android package. This source check does not establish a rebuilt artifact or passing native navigation; regeneration, APK build and the guarded navigation retry remain required.
 
 The existing observer APK `35F08F2323671D23B24FCB5564F5F4E517B9BA4EDE5E20EF6EC6802DDA66A86F` reported `navigation=ready` with the guarded compact fixture `DE8099F0944F24B753C67F6A8FB9C05923D6D6871AB8782D0ABFBFCD766D0D58`. Three rightward input swipes were issued. It observed an empty focused-control description, then reported `shortMsg=Process crashed.` AndroidRuntime identified the demo package and the JavaScript error `Cannot make a deep link into a standalone app with no custom scheme defined`. TalkBack retained PID 7516. This does not establish natural traversal or a production navigation defect; the synthetic fixture crashed during the attempt.

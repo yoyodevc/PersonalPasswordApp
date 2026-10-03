@@ -29,7 +29,7 @@ Evidence 2026-09-21: Expo 57 / React Native 0.86; Node 24.16.0; npm 11.13.0. Deb
 Dependencies: 1. Files: TypeScript models/envelope/crypto adapter, local Android KDF Expo module, crypto tests.
 
 - [x] Implement Task 0's exact bounded, versioned envelope: Argon2id-derived wrapping key, random vault key, AES-256-GCM with separate fresh nonces and authenticated context; no custom crypto algorithm.
-- [ ] Benchmark supported Argon2id on target/minimum physical devices and record parameters. No physical phone is currently connected.
+- [ ] Benchmark supported Argon2id on target/minimum API emulators and record parameters. Per user override on 2026-10-03, emulator results satisfy device coverage for this checklist; timings describe the emulator host rather than physical-phone performance.
 - [x] Verify: focused known-answer, UTF-8/non-ASCII, wrong-password, tamper, nonce-generation, header/bounds, wrapping/content separation, and legacy migration checks on Android.
 
 Task 2a adds the v2 codec and native KDF binding without changing active vault writes. Task 2 remains open until benchmarks on minimum and target physical devices establish usable parameters; Task 2b separately adopts and migrates the format.
@@ -427,7 +427,9 @@ Local packaging fix 2026-10-03: SDK metadata isolated the differing bytes to enc
 - [x] Setup/build/use, threat model, backup/restore, limitations, architecture, screenshots, vulnerability-review evidence.
 
 Documentation evidence 2026-09-30: README links setup/use, release signing/build instructions, threat model and backup/recovery limitations, design/architecture, synthetic visual evidence and the focused [vulnerability review](../docs/vulnerability-review.md). The review records imported-envelope and asynchronous-save boundaries plus the completed npm registry audit: 13 moderate affected package entries from two advisories, zero high/critical. Dependency reachability/remediation and release risk acceptance remain open; this documentation gate does not establish security acceptance or an independent audit.
-- [ ] Verify: release build, merged-manifest/screen protection checks, real-phone offline vault and online sync/MFA/session walkthroughs, and defined security/recovery checks. Ask for +full if a complete suite is needed.
+- [ ] Verify: release build, merged-manifest/screen protection checks, emulator offline vault and online sync/MFA/session walkthroughs, and defined security/recovery checks. Ask for +full if a complete suite is needed.
+
+Acceptance scope override 2026-10-03: the user explicitly waived physical-phone requirements and requested emulator coverage instead. Earlier physical-device limitations are historical observations, not remaining acceptance prerequisites. Benchmark, walkthrough and security evidence must identify the emulator/API used. The remaining authenticated sync/MFA checks still require confirmed Supabase test-account access in the native app; dashboard login alone does not supply a native session.
 
 ### Completion
 
