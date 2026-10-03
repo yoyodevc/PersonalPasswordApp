@@ -301,7 +301,9 @@ Evidence: eleven focused tests passed across transport, sync screen, and VaultSe
 
 ### Checkpoint E
 
-- [ ] Demonstrate one synthetic record on two clients and ciphertext-only server storage; record cross-account denial and conflict-preservation evidence.
+- [x] Demonstrate one synthetic record on two clients and ciphertext-only server storage; record cross-account denial and conflict-preservation evidence.
+
+Acceptance 2026-10-03: API 35 and API 24 opened the same durably restored synthetic record, then saved independent edits using the canonical release. A pending revision-1 upload was rejected after the second client uploaded its winning edit; the first local edit remained intact and the second client's saved bytes matched the remote snapshot. Actual uploaded ciphertext inspection and account B's denied owner query are recorded alongside the native results. The restore operation itself used a temporary build with diagnostic error reporting; canonical-release restore acceptance remains open in the broader walkthrough. See [native sync evidence](../docs/native-sync-20261003.md#two-client-restore-and-concurrent-edits).
 
 Additional live transport evidence: 29 checks passed through the production snapshot adapter using real password/TOTP sessions and genuine encrypted records. The adapter denied AAL1, validated/downloaded/decrypted owner bytes, mapped stale revisions to conflicts, preserved winning ciphertext, denied cross-account access, and mapped the next revoked-session read/write to its revocation error after supported provider logout. See `docs/task19-live-adapter-evidence.md`. Native bridges, UI consent and durable local restore were not exercised; the actual app walkthrough remains open.
 

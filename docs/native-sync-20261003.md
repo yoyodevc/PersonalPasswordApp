@@ -20,4 +20,12 @@ A separate, genuine password/TOTP API session inspected the snapshot uploaded by
 
 Before upgrading the temporary account A session with TOTP, Supabase rejected removal of its verified authenticator with HTTP 422 and `insufficient_aal`. The factor remained available for successful verification. Only the temporary API sessions were signed out with explicit local scope; native sessions were preserved. See `native-upload-server-inspection-20261003.json`, which contains aliases and nonsensitive results only.
 
-Two-client restore, native cross-account denial and conflict preservation remain unverified by this walkthrough. The combined checklist requirement remains open.
+## Two-client restore and concurrent edits
+
+The API 24 client authenticated and durably restored the revision-1 snapshot through the native UI using a temporary build that exposed restore errors without changing the restore success path. The canonical release was then reinstalled over the same data and successfully unlocked the restored synthetic record. Earlier canonical restore attempts reported a generic failure; their cause remains unexplained. This evidence does not establish a successful canonical-release restore operation.
+
+Both clients then used the canonical release, SHA-256 `4C46D151E8EFBC36FBA2E9A82C29CFFDFB91B7D501DC6FC66353E60F2FF552DD`. Each edited and saved the single synthetic record independently. API 35 saved `Signed35FixtureClientA`; API 24 saved `Signed35FixtureClientB`. Both inspected remote revision 1 locally. API 35 opened its upload confirmation and left it pending. API 24 confirmed its upload and received `Encrypted vault uploaded.` The pending API 35 confirmation then received `The remote vault changed. Both saved versions remain intact. Check sync and inspect again.`
+
+Returning to API 35's vault confirmed its saved local title remained `Signed35FixtureClientA`. API 24's subsequent Check sync reported `Your saved vault matches the remote encrypted snapshot.`, confirming the winning saved bytes were retained remotely. An earlier transient API 24 sync failure preserved its local saved edit and a subsequent Check sync succeeded.
+
+Checkpoint E now has an actual two-client record demonstration, ciphertext inspection, cross-account API denial and native conflict-preservation evidence. Native cross-account UI coverage, canonical-release restore acceptance and the broader release walkthrough remain outside this result.
