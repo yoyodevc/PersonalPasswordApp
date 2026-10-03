@@ -141,7 +141,9 @@ Dependencies: 6. Files: ClipboardController, detail state/UI, Android checks.
 
 - [x] Timed reveal; hide on navigation/pause; sensitive copy flag.
 - [x] Best-effort conditional expiry preserves newer clips and allows app-switch paste; document platform limits.
-- [ ] Verify: API 29 and API 33+ preview, expiry, newer clip, background paste, process-death behavior.
+- [x] Verify: API 29 and API 33+ preview, expiry, newer clip, background paste, process-death behavior.
+
+Production preview acceptance 2026-10-03: after confirming unlock and locating Signed35Fixture, Reveal and Copy were activated through the actual signed production app. An inspected one-second capture over the temporary native activity's launch screen showed the system clipboard preview masked with dots. Together with the working ordinary control and previously recorded API 29/API 35 expiry, newer-clip, external-paste and termination behavior, this closes the clipboard verification gate. Android's system clipboard preview starts at API 33; API 29 has no equivalent system preview to redact. The documented process-death limitation remains unchanged, and physical-device checks remain separate. See [production capture and acceptance matrix](../docs/clipboard-native-preview-20261003.md#production-copy-acceptance).
 
 Native preview controls 2026-10-03: API 35 user 0 displayed the ordinary synthetic clipboard text and masked a clip carrying EXTRA_IS_SENSITIVE with dots in inspected one-second captures. Actual production-copy preview remains unverified: the first capture showed no preview and a retry failed its record guard before copying. The clipboard was cleared, the temporary fixture removed, and production restored locked. See [native preview controls and limits](../docs/clipboard-native-preview-20261003.md).
 
