@@ -33,3 +33,30 @@ Cleanup restored enabled services to null, accessibility to 0 and touch
 exploration to 0. The original demo APK was restored and production was verified
 locked. This resolves the assumed persistent engine blocker, not the all-screen
 accessibility checklist requirement.
+
+## Service-preserving instrumentation attempt
+
+A focused synthetic-only native check was added in
+scripts/TalkBackFocusInstrumentation.java. It uses
+FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES and is designed to verify four
+programmatic focus actions while retaining the TalkBack process. It intentionally
+does not represent natural reading order or exact announcements.
+
+The source compiled and was packaged using the installed Android SDK and the
+existing synthetic debug identity, with no dependency installation. Compilation
+required qualifying the Activity result constants. The first native run failed
+its synthetic foreground-root guard. One targeted correction launched the demo
+activity and navigated the synthetic menu inside instrumentation; the second run
+still failed that guard before attempting any focus action.
+[Exact native result](native-talkback-preserved-focus-result.txt).
+
+No focus pass, retained-service pass or all-screen acceptance is claimed from
+these runs. The root returned under service-preserving automation must be
+diagnosed before this method is used again; it may differ from the foreground
+application window. Fixed startup waits also do not prove UI readiness.
+The existing screenshot and speech-engine evidence above retain their own scope.
+
+Cleanup restored services=null, accessibility=0 and touch exploration=0.
+The original demo APK was restored, the temporary instrumentation app removed,
+and production was confirmed locked. No production source or account state
+was changed.
