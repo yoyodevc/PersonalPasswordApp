@@ -93,6 +93,14 @@ production was confirmed locked. No production application source changed.
 
 ## Emulator keyboard navigation check
 
+### Swipe attempt on 2026-10-03
+
+The existing observer APK `35F08F2323671D23B24FCB5564F5F4E517B9BA4EDE5E20EF6EC6802DDA66A86F` reported `navigation=ready` with the guarded compact fixture `DE8099F0944F24B753C67F6A8FB9C05923D6D6871AB8782D0ABFBFCD766D0D58`. Three rightward input swipes were issued. It observed an empty focused-control description, then reported `shortMsg=Process crashed.` AndroidRuntime identified the demo package and the JavaScript error `Cannot make a deep link into a standalone app with no custom scheme defined`. TalkBack retained PID 7516. This does not establish natural traversal or a production navigation defect; the synthetic fixture crashed during the attempt.
+
+One retry substituted the older accessibility fixture `D7C3C39B6B676601C28B5E99B5DFC405A989039A385AE79D471CBD3234D1C668`. The observer failed before navigation because its expected `com.yoyodev.personalpasswordapp.demo.MainActivity` was unavailable in that artifact. That retry is incompatible fixture evidence, not a traversal result. No further swipe retry was performed. The immediate prerequisite is a fixture with compatible launch metadata and a defined deep-link scheme before interpreting gesture behavior.
+
+The temporary observer was removed, the original demo restored, and accessibility services, accessibility enablement and touch exploration restored to their original disabled values. Production was confirmed locked. The broader accessibility gate remains open.
+
 The observer now accepts `-e naturalNavigation true`. It assigns initial focus
 to Account authenticator, then watches for Account devices, Sign out and lock
 vault, and Back to vault in order for up to 30 seconds. It does not assign focus
