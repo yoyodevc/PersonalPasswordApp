@@ -60,3 +60,33 @@ Cleanup restored services=null, accessibility=0 and touch exploration=0.
 The original demo APK was restored, the temporary instrumentation app removed,
 and production was confirmed locked. No production source or account state
 was changed.
+
+## Service-preserving inspection resolved
+
+The native check now enables interactive-window retrieval and selects the window
+whose root package is the guarded synthetic demo. It waits up to ten seconds
+for the fixture menu or synthetic Account content instead of assuming the first
+app window already contains React Native controls.
+
+The first window-aware run reached the synthetic window but failed its Account
+content guard. [Initial result](native-talkback-window-focus-result.txt).
+One targeted content-readiness correction then passed:
+[Final native result](native-talkback-ready-focus-result.txt).
+
+All four Account controls accepted ACTION_ACCESSIBILITY_FOCUS and were confirmed
+as the focused node: Account authenticator, Account devices, Sign out and lock
+vault, and Back to vault. TalkBack's process identifier remained unchanged during
+inspection and its service was still bound at the end. No control was clicked
+other than the guarded synthetic menu navigation; no account mutation occurred.
+
+This resolves the prior inspection/foreground guard limitation for this API 35
+fixture and establishes programmatic focusability of those four controls while
+TalkBack is active. The controls were selected explicitly in a test-defined order;
+natural TalkBack traversal, exact announcements, audible intelligibility and
+all-screen accessibility are not established. The result must not close those
+broader acceptance requirements.
+
+The check used existing Android SDK tools and the synthetic-debug identity.
+Afterward services=null, accessibility=0 and touch exploration=0 were restored.
+The original demo was reinstalled, the temporary check app removed, and
+production was confirmed locked. No production application source changed.

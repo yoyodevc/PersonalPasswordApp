@@ -2,10 +2,12 @@ package com.yoyodev.checklist;
 
 import android.app.Instrumentation;
 import android.app.UiAutomation;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -20,30 +22,42 @@ public class TalkBackFocusInstrumentation extends Instrumentation {
     UiAutomation automation = null;
     try {
       automation = getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
+      AccessibilityServiceInfo info = automation.getServiceInfo();
+      info.flags |= AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+      automation.setServiceInfo(info);
       String pid = shell(automation, "pidof com.google.android.marvin.talkback").trim();
       require(!pid.isEmpty(), "TalkBack is not running");
       android.content.Intent launch = new android.content.Intent();
       launch.setClassName("com.yoyodev.personalpasswordapp.demo", "com.yoyodev.personalpasswordapp.demo.MainActivity");
       launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
       getTargetContext().startActivity(launch);
-      SystemClock.sleep(2000);
-      AccessibilityNodeInfo root = automation.getRootInActiveWindow();
+      AccessibilityNodeInfo root = demoRoot(automation);
       require(root != null && "com.yoyodev.personalpasswordapp.demo".contentEquals(root.getPackageName()), "Synthetic demo must be foreground");
       AccessibilityNodeInfo menu = find(root, "Signed-in account", true);
+      long readyDeadline = SystemClock.uptimeMillis() + 10000;
+      while (menu == null && find(root, "Signed in as fixture@example.invalid", false) == null && SystemClock.uptimeMillis() < readyDeadline) {
+        SystemClock.sleep(100);
+        root = demoRoot(automation);
+        menu = find(root, "Signed-in account", true);
+      }
       if (menu != null) {
         require(menu.performAction(AccessibilityNodeInfo.ACTION_CLICK), "Synthetic Account navigation rejected");
-        SystemClock.sleep(1500);
-        root = automation.getRootInActiveWindow();
+        long deadline = SystemClock.uptimeMillis() + 10000;
+        do {
+          root = demoRoot(automation);
+          if (find(root, "Signed in as fixture@example.invalid", false) != null) break;
+          SystemClock.sleep(100);
+        } while (SystemClock.uptimeMillis() < deadline);
       }
       require(find(root, "Signed in as fixture@example.invalid", false) != null, "Synthetic Account must be visible");
       String[] controls = {"Account authenticator", "Account devices", "Sign out and lock vault", "Back to vault"};
       for (String label : controls) {
-        root = automation.getRootInActiveWindow();
+        root = demoRoot(automation);
         AccessibilityNodeInfo node = find(root, label, true);
         require(node != null, "Missing synthetic control: " + label);
         require(node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS), "Focus action rejected: " + label);
         SystemClock.sleep(500);
-        AccessibilityNodeInfo focused = automation.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+        AccessibilityNodeInfo focused = demoRoot(automation).findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
         require(focused != null && label.contentEquals(focused.getContentDescription()), "Focus did not reach: " + label);
         Bundle observation = new Bundle();
         observation.putString("focusedControl", label);
@@ -68,6 +82,18 @@ public class TalkBackFocusInstrumentation extends Instrumentation {
       if (found != null) return found;
     }
     return null;
+  }
+
+  private AccessibilityNodeInfo demoRoot(UiAutomation automation) {
+    long deadline = SystemClock.uptimeMillis() + 10000;
+    do {
+      for (AccessibilityWindowInfo window : automation.getWindows()) {
+        AccessibilityNodeInfo root = window.getRoot();
+        if (root != null && "com.yoyodev.personalpasswordapp.demo".contentEquals(root.getPackageName())) return root;
+      }
+      SystemClock.sleep(100);
+    } while (SystemClock.uptimeMillis() < deadline);
+    throw new AssertionError("Synthetic app window unavailable");
   }
 
   private String shell(UiAutomation automation, String command) throws Exception {

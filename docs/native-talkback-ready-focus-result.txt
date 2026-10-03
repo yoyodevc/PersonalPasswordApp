@@ -1,0 +1,10 @@
+INSTRUMENTATION_STATUS: focusedControl=Account authenticator
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: focusedControl=Account devices
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: focusedControl=Sign out and lock vault
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: focusedControl=Back to vault
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: result=PASS: four programmatic focus actions; TalkBack process retained
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: result=FAIL: Synthetic Account must be visible
+INSTRUMENTATION_CODE: 0
