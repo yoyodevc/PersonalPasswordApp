@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-03",
+  "device": "emulator-5558",
+  "api": 35,
+  "userSetupComplete": 1,
+  "originalOverlayFlag": null,
+  "testedOverlayFlag": "true",
+  "ordinaryCopiedAndPastedText": "reviewControlOcto",
+  "requestedInput": "PreviewControlOctober3",
+  "inputFullyDelivered": false,
+  "previewObserved": false,
+  "flagRecognizedByThisSystemUI": null,
+  "restoredOverlayFlag": null,
+  "finalProductionLocked": true,
+  "scope": "Ordinary Settings search control; not sensitive-preview redaction acceptance"
+}
