@@ -28,4 +28,10 @@ Both clients then used the canonical release, SHA-256 `4C46D151E8EFBC36FBA2E9A82
 
 Returning to API 35's vault confirmed its saved local title remained `Signed35FixtureClientA`. API 24's subsequent Check sync reported `Your saved vault matches the remote encrypted snapshot.`, confirming the winning saved bytes were retained remotely. An earlier transient API 24 sync failure preserved its local saved edit and a subsequent Check sync succeeded.
 
-Checkpoint E now has an actual two-client record demonstration, ciphertext inspection, cross-account API denial and native conflict-preservation evidence. Native cross-account UI coverage, canonical-release restore acceptance and the broader release walkthrough remain outside this result.
+Checkpoint E now has an actual two-client record demonstration, ciphertext inspection, cross-account API denial and native conflict-preservation evidence. Native cross-account UI coverage and the broader release walkthrough remain outside this result.
+
+## Canonical-release restore follow-up
+
+The unchanged canonical release on API 35 subsequently checked the winning remote version, authenticated its preview, required the master password again for selection, and confirmed replacement through the native dialog. Restore returned to the locked state. Normal unlock recovered `Signed35FixtureClientB`, replacing that client's earlier `Signed35FixtureClientA` title. This establishes a successful canonical-release restore on API 35. The earlier generic API 24 failures were not reproduced by this follow-up, which does not establish their cause or an API 24 canonical restore pass.
+
+The canonical API 35 client then saved and uploaded `Signed35FixtureFinal` as revision 3. The canonical API 24 client downloaded that revision, authenticated its preview, entered the master password again and explicitly selected the remote version. Restore finished locked. Normal unlock recovered `Signed35FixtureFinal`, replacing its previously saved `Signed35FixtureClientB`. Canonical-release restore is therefore verified on both emulators. The earlier transient failures remain historical observations with an unexplained cause; no additional restore-code change was needed for these successful runs.

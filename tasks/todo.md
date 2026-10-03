@@ -327,7 +327,9 @@ Dependencies: 20. Likely files: account security UI, recovery adapter, auth test
 
 - [x] Require an AAL2 session and recent primary authentication before removing a TOTP factor; use Supabase's supported unenroll flow.
 - [x] Re-enrollment creates and verifies a new factor. Explain that account/MFA recovery cannot recover the vault master password; recovery codes are outside this roadmap.
-- [ ] Verify: AAL1 removal denial, interrupted re-enrollment, old-factor denial after replacement, and account recovery never unlocks the vault.
+- [x] Verify: AAL1 removal denial, interrupted re-enrollment, old-factor denial after replacement, and account recovery never unlocks the vault.
+
+Acceptance 2026-10-03: real Supabase AAL1 removal was denied, interrupted native replacement preserved the original verified factor, and a completed API 35 native replacement removed the old factor. A genuine account session could no longer challenge the removed factor. After explicitly locking the vault, the verified replacement account session left it locked; the separate account password did not unlock it, and the original vault master reopened the preserved record. This verifies the account/vault recovery boundary; no email recovery delivery or email-reset UI is claimed. See [native MFA evidence](../docs/native-mfa-enrollment-20261003.md) and [sanitized replacement result](../docs/native-mfa-replacement-20261003.json).
 
 Implementation evidence: five focused management checks passed for AAL1/failed-primary denial, explicit confirmation and sign-out, replacement retaining the old factor until the new factor verifies, controlled old-factor challenge denial after deletion, and reauthentication expiry before removal. Verified removal locks the vault and clears local account credentials inside the serialized account operation even if the screen becomes stale. Replacement refreshes and checks account assurance after deleting the selected old factor; other verified factors are preserved and selectable. Typecheck and Android export passed. SDK responses are controlled in these adapter tests.
 
