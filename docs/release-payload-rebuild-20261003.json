@@ -1,0 +1,31 @@
+{
+  "SourceRevision": "508b058cc8d8ebc353873d09162a4ed83cdf2f80",
+  "Toolchain": "Existing isolated Windows checkout and cached Android SDK",
+  "FirstCleanRebuild": {
+    "CanonicalSha256": "279060CE8A3ED43A49DFC7AE57FDC96D3C5979E73B11C3D7CF9BB866645129E4",
+    "CleanSha256": "0BBE1E0960A13F297096FF4EF54D4BF49DCBF735AF0CC1FAA560FC354FE606E9",
+    "DifferentCount": 2,
+    "DifferentEntries": [
+      "assets/dexopt/baseline.prof",
+      "classes3.dex"
+    ],
+    "NativeDifferentCount": 0,
+    "BundleMatches": true,
+    "ManifestMatches": true,
+    "DexMatches": false
+  },
+  "AfterNativeRegeneration": {
+    "CanonicalSha256": "279060CE8A3ED43A49DFC7AE57FDC96D3C5979E73B11C3D7CF9BB866645129E4",
+    "RegeneratedSha256": "F7C9E5494E69805D8616795A0F6F421FBA7D8719D5C071B5439063EC02B8009A",
+    "DifferentCount": 0,
+    "DifferentEntries": [],
+    "ZipMetadataDifferentCount": 0,
+    "NativeDifferentCount": 0,
+    "BundleMatches": true,
+    "ManifestMatches": true,
+    "DexMatches": true
+  },
+  "CertificateSha256": "8F81A5384DCB171461E2DAC29E2A29C0A1ADBEA6B7DD5D1C3467E71AEA0BAB74",
+  "CanonicalPreserved": true,
+  "ByteIdentical": false
+}

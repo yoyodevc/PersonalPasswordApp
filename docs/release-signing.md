@@ -225,3 +225,42 @@ and persistent labels above portrait and landscape keyboards at 200% fonts.
 This APK packages those corrections, but authenticated production MFA keyboard
 behavior remains outside the local-vault regression. Signing recovery,
 clean-machine reproducibility, TalkBack and physical-device gates remain open.
+
+## Clean payload rebuild on 2026-10-03
+
+The canonical APK remained unchanged at SHA-256
+`279060CE8A3ED43A49DFC7AE57FDC96D3C5979E73B11C3D7CF9BB866645129E4`.
+An offline rebuild in the existing isolated checkout used current `app.json`,
+`app/index.tsx` and `app/mfa.tsx`, the installed toolchain and the approved
+dedicated signing key. The original source inputs were preserved and restored.
+No dependencies were installed and no APK was installed or published.
+
+The first build ran `:app:clean :password-crypto:clean :app:assembleRelease`
+with `--offline --no-configuration-cache --no-build-cache --rerun-tasks --quiet`.
+It produced APK `0BBE1E0960A13F297096FF4EF54D4BF49DCBF735AF0CC1FAA560FC354FE606E9`.
+All 96 native libraries matched the canonical APK, as did the JavaScript bundle
+and manifest. Only `classes3.dex` and `assets/dexopt/baseline.prof` differed.
+SDK package metadata showed one fewer MainActivity method in that rebuild.
+This attempt skipped native regeneration and was not a complete reproduction
+of the configured native inputs.
+
+One targeted correction ran Expo prebuild for Android with `--no-install` and
+offline mode, then assembled release with the same build flags. Native
+regeneration changed MainActivity's source hash. The resulting APK was
+`F7C9E5494E69805D8616795A0F6F421FBA7D8719D5C071B5439063EC02B8009A`.
+Every archive entry matched the canonical APK byte for byte. Compared ZIP entry
+timestamps, compressed lengths and external attributes also matched.
+Apksigner verified the dedicated certificate on both rebuilt APKs.
+See [exact archive comparison](release-payload-rebuild-20261003.json).
+
+This establishes a clean local rebuild of the packaged payload after native
+regeneration, including all four ABIs. The signed APK hashes still differ;
+the remaining container difference has not been localized. It does not prove
+byte-identical APK or clean-machine reproducibility, or signing-key recovery.
+The release gate remains open. Native regeneration must precede assembly;
+compiling an existing generated Android directory alone is insufficient.
+
+The next diagnostic is signing-block metadata. AGP can store encrypted library
+dependency information in that block, according to the
+[official dependency documentation](https://developer.android.com/build/dependencies#dependency-information-for-play-console).
+That is a candidate explanation, not a verified cause for these APKs.
