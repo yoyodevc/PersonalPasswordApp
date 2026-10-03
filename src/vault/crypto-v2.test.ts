@@ -50,6 +50,47 @@ const payload: VaultPayload = {
 
 describe('v2 vault crypto with real AES-GCM and a KDF stand-in', () => {
   beforeEach(() => jest.clearAllMocks());
+  it('accepts authenticated provider slack and still rejects tampering', async () => {
+    const crypto = require('expo-crypto');
+    const decrypt = crypto.aesDecryptAsync;
+    const buffers: Uint8Array[] = [];
+    const spy = jest.spyOn(crypto, 'aesDecryptAsync').mockImplementation(async (...args) => {
+      const plaintext = await decrypt(...args);
+      const padded = new Uint8Array(plaintext.length + 16);
+      padded.set(plaintext);
+      buffers.push(padded);
+      return padded;
+    });
+    try {
+      const bytes = await encryptVaultV2(payload, 'password', params);
+      expect(await decryptVaultV2(bytes, 'password')).toEqual(payload);
+      expect(buffers).toHaveLength(2);
+      expect(buffers.every((buffer) => buffer.every((byte) => byte === 0))).toBe(true);
+      bytes[bytes.length - 1] ^= 1;
+      await expect(decryptVaultV2(bytes, 'password')).rejects.toThrow();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+  it('rejects nonzero provider slack and clears the returned buffer', async () => {
+    const crypto = require('expo-crypto');
+    const decrypt = crypto.aesDecryptAsync;
+    let padded: Uint8Array | undefined;
+    const spy = jest.spyOn(crypto, 'aesDecryptAsync').mockImplementation(async (...args) => {
+      const plaintext = await decrypt(...args);
+      padded = new Uint8Array(plaintext.length + 1);
+      padded.set(plaintext);
+      padded[padded.length - 1] = 1;
+      return padded;
+    });
+    try {
+      const bytes = await encryptVaultV2(payload, 'password', params);
+      await expect(decryptVaultV2(bytes, 'password')).rejects.toThrow('invalid decrypted payload');
+      expect(padded?.every((byte) => byte === 0)).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+  });
   it('round-trips a secure note inside authenticated encrypted content', async () => {
     const note: VaultPayload = { ...payload, entries: [{ id: payload.vaultId, kind: 'note', title: 'Private note', username: '', password: '', url: '', notes: 'PrivateBodySentinel', folder: 'Personal', tags: ['Paper'], favorite: false, createdUtc: payload.createdUtc, updatedUtc: payload.updatedUtc }] };
     const bytes = await encryptVaultV2(note, 'password', params);

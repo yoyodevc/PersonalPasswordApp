@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-03",
+  "accountAliases": [
+    "A",
+    "B"
+  ],
+  "aal1RemovalDenied": true,
+  "snapshotCount": 1,
+  "revision": 1,
+  "envelopeBytes": 610,
+  "envelopeSha256": "0aa8349c189e7df44a6056d75137972d7d7f13bc24590fbcb2a5666a4d7b5108",
+  "syntheticPlaintextMarkersAbsent": true,
+  "crossAccountReadReturnedNoRows": true,
+  "nativeCiphertextInspectionOnly": true
+}

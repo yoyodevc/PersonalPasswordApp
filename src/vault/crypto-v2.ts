@@ -168,6 +168,16 @@ async function open(sealedBytes: Uint8Array, keyBytes: Uint8Array, nonce: Uint8A
   const sealed = AESSealedData.fromParts(nonce, sealedBytes.subarray(0, -V2_TAG_BYTES), sealedBytes.subarray(-V2_TAG_BYTES));
   const plaintext = await aesDecryptAsync(sealed, key, { additionalData: aad, output: 'bytes' });
   if (!(plaintext instanceof Uint8Array)) throw new Error('invalid decrypted payload');
+  const expectedLength = sealedBytes.byteLength - V2_TAG_BYTES;
+  if (plaintext.byteLength < expectedLength || plaintext.subarray(expectedLength).some((byte) => byte !== 0)) {
+    plaintext.fill(0);
+    throw new Error('invalid decrypted payload');
+  }
+  if (plaintext.byteLength > expectedLength) {
+    const trimmed = plaintext.slice(0, expectedLength);
+    plaintext.fill(0);
+    return trimmed;
+  }
   return plaintext;
 }
 
