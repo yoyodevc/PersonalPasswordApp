@@ -30,14 +30,30 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
 
+      - name: Configure verification signing
+        shell: bash
+        run: |
+          ci_key_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$ci_key_password"
+          export PPA_RELEASE_STORE_PASSWORD="$ci_key_password"
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/verification-release.jks" \
+            -alias personal-password-app -keyalg RSA -keysize 3072 -validity 30 \
+            -dname "CN=PersonalPasswordApp CI verification" \
+            -storepass:env PPA_RELEASE_STORE_PASSWORD -keypass:env PPA_RELEASE_STORE_PASSWORD
+          {
+            printf 'PPA_RELEASE_STORE_FILE=%s\n' "$RUNNER_TEMP/verification-release.jks"
+            printf 'PPA_RELEASE_STORE_PASSWORD=%s\n' "$ci_key_password"
+            printf 'PPA_RELEASE_KEY_PASSWORD=%s\n' "$ci_key_password"
+          } >> "$GITHUB_ENV"
+
       - name: Build release APK
         run: ./android/gradlew -p android app:assembleRelease --no-daemon
 
       - name: Name APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk PersonalPasswordApp.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk PersonalPasswordApp-verification.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PersonalPasswordApp-${{ github.sha }}
-          path: PersonalPasswordApp.apk
+          name: PersonalPasswordApp-verification-${{ github.sha }}
+          path: PersonalPasswordApp-verification.apk
           if-no-files-found: error

@@ -1,0 +1,14 @@
+{
+  "date": "2026-10-03",
+  "encryptedBackupOnUsb": true,
+  "passwordKeptOffUsb": true,
+  "authenticatedRecoveryRoundTrip": true,
+  "recoveredKeySignedApk": true,
+  "originalSigningCertificateMatched": true,
+  "certificateSha256": "8F81A5384DCB171461E2DAC29E2A29C0A1ADBEA6B7DD5D1C3467E71AEA0BAB74",
+  "backupSha256": "908CA18461EB5617E3D2236E886BA8B5392ECE65D0470E0101CF58EA5C78889D",
+  "algorithm": "AES-256-GCM",
+  "kdf": "PBKDF2-HMAC-SHA256",
+  "iterations": 600000,
+  "independentMachineRecovery": false
+}

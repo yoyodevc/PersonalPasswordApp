@@ -1,0 +1,56 @@
+[
+  {
+    "screen": "Account authenticator",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Open encrypted sync",
+    "widthDp": 817.52,
+    "heightDp": 51.05,
+    "secureInput": "false"
+  },
+  {
+    "screen": "Account authenticator",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Account password for authenticator changes",
+    "widthDp": 817.52,
+    "heightDp": 64.38,
+    "secureInput": "true"
+  },
+  {
+    "screen": "Account authenticator",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Current authenticator code for changes",
+    "widthDp": 817.52,
+    "heightDp": 60.57,
+    "secureInput": "true"
+  },
+  {
+    "screen": "Account authenticator",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Remove authenticator",
+    "widthDp": 817.52,
+    "heightDp": 65.9,
+    "secureInput": "false"
+  },
+  {
+    "screen": "Account authenticator",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Replace authenticator",
+    "widthDp": 817.52,
+    "heightDp": 66.29,
+    "secureInput": "false"
+  },
+  {
+    "screen": "Account authenticator",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Back to account",
+    "widthDp": 817.52,
+    "heightDp": 66.29,
+    "secureInput": "false"
+  }
+]

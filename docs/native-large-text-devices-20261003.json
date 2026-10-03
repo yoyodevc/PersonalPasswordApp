@@ -1,0 +1,26 @@
+[
+  {
+    "screen": "Account devices",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Load account devices",
+    "widthDp": 817.52,
+    "heightDp": 65.9
+  },
+  {
+    "screen": "Account devices",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Account authenticator",
+    "widthDp": 817.52,
+    "heightDp": 65.9
+  },
+  {
+    "screen": "Account devices",
+    "fontScale": 2,
+    "orientation": "landscape",
+    "control": "Back to account",
+    "widthDp": 817.52,
+    "heightDp": 66.29
+  }
+]

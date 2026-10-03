@@ -336,3 +336,19 @@ gate stays open.
 # Latest canonical artifact: linking correction
 
 The canonical APK was updated on 2026-10-03 after source `a5913ce` was regenerated, built offline, verified with the existing release certificate and exercised on API 35. SHA-256: `B6290DE872060E35359A488453236237024D7B8820FE126B24D488817FEA80E6`. The packaged linking scheme resolves Account and its Back to vault action returns locked. Earlier hashes below are historical artifacts. See [signed linking correction and limits](release-linking-20261003.md).
+
+## USB signing recovery verified on 2026-10-03
+
+With the user's approved USB destination, an authenticated encrypted backup of the existing release keystore and recoverable signing password was written outside the repository. The generated 256-bit recovery password was retained in a separate private local file, not on the USB or in Git. Backup encryption uses AES-256-GCM with a random nonce and PBKDF2-HMAC-SHA256 (600,000 iterations, random salt).
+
+Recovery from the USB backup reproduced the keystore and password. The recovered key signed a temporary copy of the canonical APK; Android SDK verification confirmed the original dedicated signing certificate. The self-contained recovery helper and instructions were also copied to the USB and verified against the same recovered keystore. Temporary plaintext signing-password files were deleted after use. The canonical APK and production signing files were preserved. See [sanitized recovery result](signing-recovery-20261003.json).
+
+This verifies local recovery from an external encrypted backup. The recovery password must also be retained securely somewhere separate from the USB and original PC for disaster recovery. No independent second-machine recovery is claimed.
+
+## Independent build runner blocked on 2026-10-03
+
+The latest GitHub Actions run for source `01947be` failed before any build step ran. GitHub's check annotation states that the job was not started because recent account payments failed or the spending limit needs to be increased. This is a runner/account blocker, not evidence of a project compilation failure. No billing settings were changed. The prior byte-identical local packaging result remains valid; independent clean-machine reproduction remains unverified. See [blocked build run](https://github.com/yoyodevc/PersonalPasswordApp/actions/runs/37122066130).
+
+## Verification signing for the hosted build
+
+The existing GitHub workflow now creates a temporary 3072-bit RSA verification key on the runner and supplies its masked password through the job environment. Production signing material is not uploaded. Artifact names explicitly identify verification APKs; their temporary certificate differs from the production identity, so they cannot update a production-key installation. Workflow YAML and environment wiring checks passed, and the same environment-based keytool command passed locally. A hosted run remains unverified because GitHub rejected the runner before any step started.
