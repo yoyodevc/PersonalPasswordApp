@@ -333,3 +333,6 @@ See [exact comparison](release-reproducibility-20261003.json) and
 The local whole-file hash discrepancy is resolved. Independent clean-machine
 reproduction and signing-key recovery remain unverified, so the broader release
 gate stays open.
+# Latest canonical artifact: linking correction
+
+The canonical APK was updated on 2026-10-03 after source `a5913ce` was regenerated, built offline, verified with the existing release certificate and exercised on API 35. SHA-256: `B6290DE872060E35359A488453236237024D7B8820FE126B24D488817FEA80E6`. The packaged linking scheme resolves Account and its Back to vault action returns locked. Earlier hashes below are historical artifacts. See [signed linking correction and limits](release-linking-20261003.md).

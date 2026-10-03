@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "a5913ce",
+  "apkSha256": "B6290DE872060E35359A488453236237024D7B8820FE126B24D488817FEA80E6",
+  "certificateSha256": "8F81A5384DCB171461E2DAC29E2A29C0A1ADBEA6B7DD5D1C3467E71AEA0BAB74",
+  "package": "com.yoyodev.personalpasswordapp",
+  "scheme": "personal-password-app",
+  "allowBackup": false,
+  "device": "emulator-5558",
+  "api": 35,
+  "accountDeepLinkRendered": true,
+  "backReturnedLocked": true,
+  "talkBackTraversalVerified": false
+}
