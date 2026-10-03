@@ -1,0 +1,8 @@
+--------- beginning of main
+--------- beginning of system
+10-03 12:59:39.825  2792  2807 I Argon2Benchmark: m=32768KiB t=2 p=1 n=5 median=113.8ms slowest=122.8ms
+10-03 12:59:40.797  2792  2807 I Argon2Benchmark: m=32768KiB t=3 p=1 n=5 median=153.5ms slowest=210.4ms
+10-03 12:59:42.131  2792  2807 I Argon2Benchmark: m=65536KiB t=2 p=1 n=5 median=220.1ms slowest=223.7ms
+10-03 12:59:44.037  2792  2807 I Argon2Benchmark: m=65536KiB t=3 p=1 n=5 median=312.1ms slowest=326.9ms
+10-03 12:59:46.249  2792  2807 I Argon2Benchmark: m=98304KiB t=2 p=1 n=5 median=339.0ms slowest=351.8ms
+10-03 12:59:49.116  2792  2807 I Argon2Benchmark: m=98304KiB t=3 p=1 n=5 median=478.3ms slowest=487.5ms

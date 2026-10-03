@@ -1,0 +1,23 @@
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+expo.modules.passwordcrypto.Argon2KnownAnswerTest:
+INSTRUMENTATION_STATUS: id=InstrumentationTestRunner
+INSTRUMENTATION_STATUS: test=testArgon2idParameterTimings
+INSTRUMENTATION_STATUS: class=expo.modules.passwordcrypto.Argon2KnownAnswerTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=InstrumentationTestRunner
+INSTRUMENTATION_STATUS: test=testArgon2idParameterTimings
+INSTRUMENTATION_STATUS: class=expo.modules.passwordcrypto.Argon2KnownAnswerTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+Test results for InstrumentationTestRunner=.
+Time: 10.03
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1

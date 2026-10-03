@@ -29,7 +29,9 @@ Evidence 2026-09-21: Expo 57 / React Native 0.86; Node 24.16.0; npm 11.13.0. Deb
 Dependencies: 1. Files: TypeScript models/envelope/crypto adapter, local Android KDF Expo module, crypto tests.
 
 - [x] Implement Task 0's exact bounded, versioned envelope: Argon2id-derived wrapping key, random vault key, AES-256-GCM with separate fresh nonces and authenticated context; no custom crypto algorithm.
-- [ ] Benchmark supported Argon2id on target/minimum API emulators and record parameters. Per user override on 2026-10-03, emulator results satisfy device coverage for this checklist; timings describe the emulator host rather than physical-phone performance.
+- [x] Benchmark supported Argon2id on target/minimum API emulators and record parameters. Per user override on 2026-10-03, emulator results satisfy device coverage for this checklist; timings describe the emulator host rather than physical-phone performance.
+
+Emulator benchmark acceptance 2026-10-03: the shared native benchmark passed on minimum-supported API 24 with one warmup plus five samples for each of six parameter settings. At the configured 64 MiB / three-pass / one-lane setting, median/slowest were 312.1/326.9 ms. The existing passing API 35 target-verification run recorded 181.5/198.3 ms for the same setting. With the user's emulator-only override, this closes the benchmark gate; earlier physical-device limitations below are historical. No KDF parameters changed. See [comparison, native results and scope](../docs/argon2-emulator-benchmarks-20261003.md).
 - [x] Verify: focused known-answer, UTF-8/non-ASCII, wrong-password, tamper, nonce-generation, header/bounds, wrapping/content separation, and legacy migration checks on Android.
 
 Task 2a adds the v2 codec and native KDF binding without changing active vault writes. Task 2 remains open until benchmarks on minimum and target physical devices establish usable parameters; Task 2b separately adopts and migrates the format.

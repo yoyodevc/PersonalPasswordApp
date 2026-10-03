@@ -1,0 +1,55 @@
+{
+  "date": "2026-10-03",
+  "api": 24,
+  "avd": "ChecklistMinApi24_20261003",
+  "serial": "emulator-5560",
+  "abi": "x86_64",
+  "memoryAllocatedMiB": 2048,
+  "test": "expo.modules.passwordcrypto.Argon2KnownAnswerTest#testArgon2idParameterTimings",
+  "runner": "android.test.InstrumentationTestRunner",
+  "result": "OK (1 test)",
+  "warmupsPerSetting": 1,
+  "samplesPerSetting": 5,
+  "parallelism": 1,
+  "derivedKeyBytes": 32,
+  "clock": "SystemClock.elapsedRealtimeNanos",
+  "results": [
+    {
+      "medianMs": 113.8,
+      "memoryKiB": 32768,
+      "iterations": 2,
+      "slowestMs": 122.8
+    },
+    {
+      "medianMs": 153.5,
+      "memoryKiB": 32768,
+      "iterations": 3,
+      "slowestMs": 210.4
+    },
+    {
+      "medianMs": 220.1,
+      "memoryKiB": 65536,
+      "iterations": 2,
+      "slowestMs": 223.7
+    },
+    {
+      "medianMs": 312.1,
+      "memoryKiB": 65536,
+      "iterations": 3,
+      "slowestMs": 326.9
+    },
+    {
+      "medianMs": 339.0,
+      "memoryKiB": 98304,
+      "iterations": 2,
+      "slowestMs": 351.8
+    },
+    {
+      "medianMs": 478.3,
+      "memoryKiB": 98304,
+      "iterations": 3,
+      "slowestMs": 487.5
+    }
+  ],
+  "scope": "Native shared Argon2id derivation on this emulator host; not physical-phone or full JavaScript unlock latency"
+}
