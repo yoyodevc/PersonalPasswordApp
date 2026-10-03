@@ -1,0 +1,4 @@
+INSTRUMENTATION_STATUS: navigation=ready
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: result=FAIL: Natural navigation did not reach: Account devices
+INSTRUMENTATION_CODE: 0

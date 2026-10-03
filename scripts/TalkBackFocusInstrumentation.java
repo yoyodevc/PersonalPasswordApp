@@ -12,8 +12,11 @@ import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
 
 public class TalkBackFocusInstrumentation extends Instrumentation {
+  private boolean naturalNavigation;
+
   @Override public void onCreate(Bundle arguments) {
     super.onCreate(arguments);
+    naturalNavigation = arguments != null && "true".equals(arguments.getString("naturalNavigation"));
     start();
   }
 
@@ -51,21 +54,47 @@ public class TalkBackFocusInstrumentation extends Instrumentation {
       }
       require(find(root, "Signed in as fixture@example.invalid", false) != null, "Synthetic Account must be visible");
       String[] controls = {"Account authenticator", "Account devices", "Sign out and lock vault", "Back to vault"};
-      for (String label : controls) {
-        root = demoRoot(automation);
-        AccessibilityNodeInfo node = find(root, label, true);
-        require(node != null, "Missing synthetic control: " + label);
-        require(node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS), "Focus action rejected: " + label);
-        SystemClock.sleep(500);
-        AccessibilityNodeInfo focused = demoRoot(automation).findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
-        require(focused != null && label.contentEquals(focused.getContentDescription()), "Focus did not reach: " + label);
-        Bundle observation = new Bundle();
-        observation.putString("focusedControl", label);
-        sendStatus(0, observation);
+      if (naturalNavigation) {
+        AccessibilityNodeInfo initial = find(root, controls[0], true);
+        require(initial != null, "Missing synthetic control: " + controls[0]);
+        require(initial.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS), "Initial focus rejected");
+        Bundle ready = new Bundle();
+        ready.putString("navigation", "ready");
+        sendStatus(0, ready);
+        int next = 1;
+        String previous = controls[0];
+        long deadline = SystemClock.uptimeMillis() + 30000;
+        while (next < controls.length && SystemClock.uptimeMillis() < deadline) {
+          AccessibilityNodeInfo focused = demoRoot(automation).findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+          CharSequence description = focused == null ? null : focused.getContentDescription();
+          String label = description == null ? "" : description.toString();
+          if (!label.equals(previous)) {
+            Bundle observation = new Bundle();
+            observation.putString("navigationFocus", label);
+            sendStatus(0, observation);
+            previous = label;
+          }
+          if (controls[next].equals(label)) next++;
+          SystemClock.sleep(100);
+        }
+        if (next < controls.length) throw new AssertionError("Natural navigation did not reach: " + controls[next]);
+      } else {
+        for (String label : controls) {
+          root = demoRoot(automation);
+          AccessibilityNodeInfo node = find(root, label, true);
+          require(node != null, "Missing synthetic control: " + label);
+          require(node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS), "Focus action rejected: " + label);
+          SystemClock.sleep(500);
+          AccessibilityNodeInfo focused = demoRoot(automation).findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+          require(focused != null && label.contentEquals(focused.getContentDescription()), "Focus did not reach: " + label);
+          Bundle observation = new Bundle();
+          observation.putString("focusedControl", label);
+          sendStatus(0, observation);
+        }
       }
       require(pid.equals(shell(automation, "pidof com.google.android.marvin.talkback").trim()), "TalkBack restarted during inspection");
       require(shell(automation, "dumpsys accessibility").contains("Bound services:{Service[label=TalkBack"), "TalkBack is not bound");
-      result.putString("result", "PASS: four programmatic focus actions; TalkBack process retained");
+      result.putString("result", naturalNavigation ? "PASS: natural navigation reached Account controls in order; TalkBack process retained" : "PASS: four programmatic focus actions; TalkBack process retained");
       finish(android.app.Activity.RESULT_OK, result);
     } catch (Throwable error) {
       result.putString("result", "FAIL: " + error.getMessage());

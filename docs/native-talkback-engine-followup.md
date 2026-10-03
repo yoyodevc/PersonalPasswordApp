@@ -90,3 +90,23 @@ The check used existing Android SDK tools and the synthetic-debug identity.
 Afterward services=null, accessibility=0 and touch exploration=0 were restored.
 The original demo was reinstalled, the temporary check app removed, and
 production was confirmed locked. No production application source changed.
+
+## Emulator keyboard navigation check
+
+The observer now accepts `-e naturalNavigation true`. It assigns initial focus
+to Account authenticator, then watches for Account devices, Sign out and lock
+vault, and Back to vault in order for up to 30 seconds. It does not assign focus
+to those subsequent controls. The synthetic account guard remains required.
+
+The emulator console authentication mismatch occurred inside the sandbox;
+the same console connection succeeded outside it without changing or disabling
+console authentication. Emulator Alt+Right key press/release events were issued
+while the observer was active. Focus did not reach Account devices before the
+timeout. [Exact native result](native-talkback-natural-navigation-result.txt).
+This does not establish whether the configured TalkBack keymap handled the
+events, and does not prove a defect in the app's reading order.
+
+The observer compiled with the installed SDK. The original demo was restored,
+the temporary observer package removed, accessibility services restored to null,
+and accessibility/touch exploration restored to 0. Production was confirmed
+locked. Natural traversal and the broader accessibility gate remain unverified.
