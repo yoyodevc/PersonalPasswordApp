@@ -1,0 +1,13 @@
+# Native accessibility activation boundary — 2026-10-03
+
+On the protected canonical API 35 app, actual Windows keyboard next-item commands moved TalkBack focus through Vault locked, its explanation and Account. The focused Account target measured 363 by 49 dp. The temporary observer preserved the accessibility service and recorded only whitelisted public labels.
+
+The Alt+Enter keyboard attempt did not establish activation: a subsequent native hierarchy still showed Vault locked and lacked the Account email field. Google's [Default keymap documentation](https://support.google.com/accessibility/android/answer/6110948?hl=en) identifies the TalkBack modifier plus Enter as Perform click. The cause of the unsuccessful keyboard attempt remains unresolved.
+
+To isolate the boundary, the observer performed Android's standard ACTION_CLICK once on the naturally focused Account node. The action returned true, Account opened, TalkBack focused Account email, and an independent native hierarchy confirmed the Account email input. This proves application support for that standard accessibility action, not successful keyboard-shortcut delivery or every control's behavior.
+
+The observer's heuristic route labels briefly oscillated during layout updates; those labels alone are not acceptance evidence. The explicit field check supplied the navigation confirmation. The observer was stopped after the check, and TalkBack/touch-exploration preferences were restored. Intentional observer termination is not a production-app crash. No production screen-protection setting or account credential was changed by this check. Full all-screen TalkBack traversal and audible intelligibility remain unverified.
+
+The installed TalkBack version was 15.0.0.639625893. Its actual Keyboard shortcuts settings showed Default keymap and Perform click = Alt + ENTER, matching the documented shortcut. The binding was read without modification. A direct Android key-combination injection also did not supply a verified activation result. Service/touch-exploration preferences were restored to disabled, and the protected app was concealed.
+
+A subsequent standard touch check succeeded with TalkBack and touch exploration enabled: one tap focused Account, recorded by the passive observer, then two taps opened Account. After stopping the observer and restoring accessibility preferences, a newly generated native hierarchy contained Account email and no Vault locked heading. This confirms touch activation of this control. The observer did not record a subsequent Account email focus transition during this attempt; all-screen focus order and audible output remain unverified.

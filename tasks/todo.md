@@ -419,7 +419,9 @@ Revealed-state recording evidence 2026-10-01: native inspection confirmed the kn
 
 Dependencies: 24. Files: release configuration, README, SECURITY, verification record, demo assets.
 
-- [ ] Reproducible APK build and user-approved signing setup; no keys in repository; no unsolicited publishing.
+- [x] Reproducible APK build and user-approved signing setup; no keys in repository; no unsolicited publishing.
+
+Reproduction evidence 2026-10-03: two fresh Linux containers with separate empty build workspaces/caches produced identical payloads and, after host-only signing with the approved original key, byte-identical complete APKs. In-place updates preserved vault unlocking on API 24 and API 35. The frozen environment runs on the same physical PC; neither second-machine nor Windows/Linux byte identity is claimed. Original key recovery was already verified. See [recipe, exact scope and hashes](../docs/android-reproducibility-20261003.md).
 
 Clean-source build evidence 2026-10-01: committed source `600c03e` was exported into an isolated folder, installed with lifecycle scripts disabled, regenerated and signed with the existing private key. The long-path build failed; one fresh short-path retry passed. The new APK has the same verified certificate and package/version/API/backup settings. Its bundle, manifest and DEX entries match the previously verified APK, but 36 native libraries differ and the APK hash is not identical. This proves a fresh-source build on the existing computer, not clean-machine or byte-for-byte reproducibility; the gate remains open. The canonical APK and emulator installation were preserved. See [clean-source rebuild evidence](../docs/release-signing.md#clean-source-rebuild-on-2026-10-01).
 

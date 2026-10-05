@@ -1,0 +1,8 @@
+{
+  "firstSignedSha256": "CD2BFA0B02440A78C56E1530751071CAA89B50FDA73DACFFC1ABE93128EAED13",
+  "secondSignedSha256": "CD2BFA0B02440A78C56E1530751071CAA89B50FDA73DACFFC1ABE93128EAED13",
+  "signedApksByteIdentical": true,
+  "productionKeyMountedInContainer": false,
+  "samePhysicalHost": true,
+  "separateEmptyBuildWorkspaces": true
+}
