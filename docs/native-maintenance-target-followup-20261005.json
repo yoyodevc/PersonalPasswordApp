@@ -1,0 +1,53 @@
+{
+  "fontScale": 2,
+  "orientation": "landscape",
+  "label": "New master password",
+  "bounds": [
+    108,
+    2016,
+    974,
+    2153
+  ],
+  "widthDp": 329.9047619047619,
+  "heightDp": 52.19047619047619,
+  "systemBars": [
+    {
+      "type": "statusBars",
+      "bounds": [
+        0,
+        0,
+        1080,
+        128
+      ]
+    },
+    {
+      "type": "navigationBars",
+      "bounds": [
+        0,
+        2337,
+        1080,
+        2400
+      ]
+    },
+    {
+      "type": "navigationBars",
+      "bounds": [
+        0,
+        2337,
+        1080,
+        2400
+      ]
+    },
+    {
+      "type": "statusBars",
+      "bounds": [
+        0,
+        0,
+        1080,
+        128
+      ]
+    }
+  ],
+  "intersectsSystemBar": false,
+  "meets48Dp": true
+}

@@ -1,0 +1,26 @@
+{
+  "route": "authenticated-native-sync",
+  "fontScale": 1,
+  "method": "Natural Windows Alt+Right traversal with service-preserving instrumentation",
+  "syncHeadingRetainedAfterTalkBackEnable": true,
+  "controls": [
+    {
+      "label": "Account authenticator",
+      "widthDp": 363,
+      "heightDp": 50
+    },
+    {
+      "label": "Check sync",
+      "widthDp": 363,
+      "heightDp": 50
+    },
+    {
+      "label": "Back to vault",
+      "widthDp": 363,
+      "heightDp": 50
+    }
+  ],
+  "mutationsInvoked": false,
+  "scope": "Observed accessibility focus, not independent audio recording or all conditional sync states",
+  "cleanup": "TalkBack and touch exploration disabled, app concealed"
+}

@@ -1,0 +1,14 @@
+{
+  "talkBackVersion": "15.0.0.639625893",
+  "method": "Natural Windows Alt+Right traversal, matched native focus events and TalkBack SpeechControllerImpl fragment logs from its process",
+  "scope": "Logged text dispatched toward TTS, not an independent recording or assessment of audible clarity",
+  "phrases": [
+    "Personal Password",
+    "Vault locked. Heading",
+    "Enter master password to open saved logins.",
+    "Account. Button",
+    "Master password",
+    "Master password. Edit box",
+    "Unlock. Button"
+  ]
+}

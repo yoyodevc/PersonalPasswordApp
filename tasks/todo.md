@@ -392,7 +392,9 @@ Sync screen-state follow-up 2026-10-02: two focused rendered-component cases pas
 MFA screen-state follow-up 2026-10-02: two focused rendered-component cases passed in light and dark mode. They cover initial loading, no configured authenticator, accessible setup failure, retry with the synthetic setup key, code entry and successful verification. Background, indicator, text and input colors match each theme; stale errors and the setup key disappear at the expected transitions. MFA services are controlled; the live native management/recovery gate remains open. See `src/vault/mfa-screen.test.js` (`renders MFA loading`).
 
 Account screen-state follow-up 2026-10-02: two focused rendered-component cases passed in light and dark mode through starting, unconfigured, signed-out, busy, accessible error and signed-in states. Background, indicators, text, input and placeholder colors match each theme; sign-in is disabled while busy, and the stale error, indicator and password field disappear on recovery. Account context is controlled; this does not demonstrate a live native login. See `src/vault/account-screen.test.js` (`renders account loading`). Vault state coverage remains before auditing the full theme/state gate.
-- [ ] TalkBack, 48dp targets, 200% fonts, landscape, insets and keyboard behavior.
+- [x] TalkBack, 48dp targets, 200% fonts, landscape, insets and keyboard behavior.
+
+Acceptance 2026-10-05: representative native coverage now spans all five routes. Recorded evidence includes natural TalkBack traversal and public speech-fragment wording, 72 touch-target/inset cases at 200% in both orientations, twelve management/maintenance keyboard cases, actual protected fullscreen IME editors and resolved scroll-position measurements. Existing focused native fixtures and component tests cover conditional screen states. This is bounded emulator acceptance, not exhaustive state permutations or an independent audio/security audit. See [final evidence matrix and release scope](../docs/final-mvp-acceptance-20261005.md).
 
 TalkBack follow-up 2026-10-03: the guarded synthetic Account route displayed native TalkBack focus, and the engine produced synthesis requests and delivered audio frames after initialization. Persistent TTS failure is no longer supported by the evidence. Service-preserving instrumentation subsequently passed focus actions on all four Account controls while retaining TalkBack's process and binding. Exact spoken content, natural focus order and all-screen coverage remain unverified. See [engine and focus evidence](../docs/native-talkback-engine-followup.md#service-preserving-inspection-resolved).
 
@@ -443,5 +445,7 @@ Acceptance scope override 2026-10-03: the user explicitly waived physical-phone 
 
 ### Completion
 
-- [ ] MVP acceptance has evidence; unresolved security/data-loss defects block release.
+- [x] MVP acceptance has evidence; unresolved security/data-loss defects block release.
+
+Acceptance 2026-10-05: the named checklist gates have linked evidence, and no confirmed unresolved security or data-loss defect remains in the recorded verification results. The signed, reproducible 1.1.1 artifact is packaged for local delivery; production code was unchanged during the final accessibility verification. Physical-phone coverage remains waived by the user's recorded scope override. See [final acceptance and exact limitations](../docs/final-mvp-acceptance-20261005.md).
 - [x] Portfolio claims distinguish demonstrated behavior from independent audit.

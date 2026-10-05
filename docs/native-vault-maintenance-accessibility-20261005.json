@@ -1,0 +1,886 @@
+{
+  "fontScale": 2,
+  "scope": "Production existing vault maintenance; no backup picker, export, restore or password change invoked; empty inputs",
+  "targets": [
+    {
+      "route": "vault-maintenance",
+      "orientation": "portrait",
+      "label": "Current master password",
+      "bounds": [
+        108,
+        1421,
+        974,
+        1559
+      ],
+      "widthDp": 329.9,
+      "heightDp": 52.57,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "portrait",
+      "label": "New master password",
+      "bounds": [
+        108,
+        1713,
+        974,
+        1850
+      ],
+      "widthDp": 329.9,
+      "heightDp": 52.19,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "portrait",
+      "label": "Confirm new master password",
+      "bounds": [
+        108,
+        2085,
+        974,
+        2223
+      ],
+      "widthDp": 329.9,
+      "heightDp": 52.57,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "portrait",
+      "label": "Change master password",
+      "bounds": [
+        108,
+        1689,
+        972,
+        1941
+      ],
+      "widthDp": 329.14,
+      "heightDp": 96.0,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "portrait",
+      "label": "Export backup",
+      "bounds": [
+        108,
+        2168,
+        972,
+        2337
+      ],
+      "widthDp": 329.14,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "portrait",
+      "label": "Backup master password",
+      "bounds": [
+        108,
+        1599,
+        974,
+        1737
+      ],
+      "widthDp": 329.9,
+      "heightDp": 52.57,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "portrait",
+      "label": "Choose backup",
+      "bounds": [
+        108,
+        1777,
+        972,
+        1946
+      ],
+      "widthDp": 329.14,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "landscape",
+      "label": "Current master password",
+      "bounds": [
+        532,
+        575,
+        1998,
+        745
+      ],
+      "widthDp": 558.48,
+      "heightDp": 64.76,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "landscape",
+      "label": "New master password",
+      "bounds": [
+        532,
+        898,
+        1998,
+        1017
+      ],
+      "widthDp": 558.48,
+      "heightDp": 45.33,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": false
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "landscape",
+      "label": "Confirm new master password",
+      "bounds": [
+        532,
+        643,
+        1998,
+        812
+      ],
+      "widthDp": 558.48,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "landscape",
+      "label": "Change master password",
+      "bounds": [
+        532,
+        863,
+        1996,
+        1017
+      ],
+      "widthDp": 557.71,
+      "heightDp": 58.67,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "landscape",
+      "label": "Export backup",
+      "bounds": [
+        532,
+        848,
+        1996,
+        1017
+      ],
+      "widthDp": 557.71,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "landscape",
+      "label": "Backup master password",
+      "bounds": [
+        532,
+        641,
+        1998,
+        811
+      ],
+      "widthDp": 558.48,
+      "heightDp": 64.76,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "vault-maintenance",
+      "orientation": "landscape",
+      "label": "Choose backup",
+      "bounds": [
+        532,
+        848,
+        1996,
+        1017
+      ],
+      "widthDp": 557.71,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    }
+  ],
+  "keyboard": [
+    {
+      "orientation": "portrait",
+      "input": "Current master password",
+      "bounds": [
+        108,
+        241,
+        974,
+        379
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": false,
+      "keyboardContentTop": 1428,
+      "aboveKeyboard": true,
+      "credentialEntered": false
+    },
+    {
+      "orientation": "portrait",
+      "input": "New master password",
+      "bounds": [
+        108,
+        533,
+        974,
+        670
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": false,
+      "keyboardContentTop": 1428,
+      "aboveKeyboard": true,
+      "credentialEntered": false
+    },
+    {
+      "orientation": "portrait",
+      "input": "Confirm new master password",
+      "bounds": [
+        108,
+        905,
+        974,
+        1043
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": false,
+      "keyboardContentTop": 1428,
+      "aboveKeyboard": true,
+      "credentialEntered": false
+    },
+    {
+      "orientation": "portrait",
+      "input": "Backup master password",
+      "bounds": [
+        108,
+        1290,
+        974,
+        1428
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": false,
+      "keyboardContentTop": 1428,
+      "aboveKeyboard": true,
+      "credentialEntered": false
+    },
+    {
+      "orientation": "landscape",
+      "input": "Current master password",
+      "bounds": [
+        532,
+        176,
+        1998,
+        346
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": true,
+      "keyboardContentTop": 1080,
+      "credentialEntered": false,
+      "legacyContentBoundaryContainsAppInput": true,
+      "appInputAboveKeyboardVisibilityEstablished": false
+    },
+    {
+      "orientation": "landscape",
+      "input": "New master password",
+      "bounds": [
+        532,
+        499,
+        1998,
+        668
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": true,
+      "keyboardContentTop": 1080,
+      "credentialEntered": false,
+      "legacyContentBoundaryContainsAppInput": true,
+      "appInputAboveKeyboardVisibilityEstablished": false
+    },
+    {
+      "orientation": "landscape",
+      "input": "Confirm new master password",
+      "bounds": [
+        532,
+        823,
+        1998,
+        992
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": true,
+      "keyboardContentTop": 1080,
+      "credentialEntered": false,
+      "legacyContentBoundaryContainsAppInput": true,
+      "appInputAboveKeyboardVisibilityEstablished": false
+    },
+    {
+      "orientation": "landscape",
+      "input": "Backup master password",
+      "bounds": [
+        532,
+        247,
+        1998,
+        417
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": true,
+      "keyboardContentTop": 1080,
+      "credentialEntered": false,
+      "legacyContentBoundaryContainsAppInput": true,
+      "appInputAboveKeyboardVisibilityEstablished": false
+    }
+  ],
+  "initialPartiallyVisibleTargetCount": 1,
+  "fullscreenCasesRequiringSeparateInspection": 4,
+  "followupTargets": "native-maintenance-target-followup-20261005.json",
+  "followupFullscreenEditors": "native-maintenance-fullscreen-keyboard-20261005.json"
+}

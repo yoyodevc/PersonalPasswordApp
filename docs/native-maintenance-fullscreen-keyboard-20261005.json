@@ -1,0 +1,106 @@
+{
+  "scope": "Standard Gboard fullscreen extraction: actual focused visible password editor verified. Underlying app rectangles do not establish above-keyboard visibility in this mode.",
+  "observations": [
+    {
+      "input": "New master password",
+      "orientation": "landscape",
+      "fontScale": 2,
+      "appInputFocused": true,
+      "appInputPassword": true,
+      "keyboardWindows": [
+        {
+          "rootAvailable": true,
+          "bounds": "128 63 2400 1080",
+          "package": "com.google.android.inputmethod.latin",
+          "editors": [
+            {
+              "class": "android.widget.EditText",
+              "focused": true,
+              "password": true,
+              "visible": true,
+              "bounds": "128 63 2119 305"
+            }
+          ]
+        }
+      ],
+      "focusedVisibleProtectedImeEditor": true,
+      "credentialsEntered": false
+    },
+    {
+      "input": "Current master password",
+      "orientation": "landscape",
+      "fontScale": 2,
+      "appInputFocused": true,
+      "appInputPassword": true,
+      "keyboardWindows": [
+        {
+          "rootAvailable": true,
+          "bounds": "128 63 2400 1080",
+          "package": "com.google.android.inputmethod.latin",
+          "editors": [
+            {
+              "class": "android.widget.EditText",
+              "focused": true,
+              "password": true,
+              "visible": true,
+              "bounds": "128 63 2119 305"
+            }
+          ]
+        }
+      ],
+      "focusedVisibleProtectedImeEditor": true,
+      "credentialsEntered": false
+    },
+    {
+      "input": "Confirm new master password",
+      "orientation": "landscape",
+      "fontScale": 2,
+      "appInputFocused": true,
+      "appInputPassword": true,
+      "keyboardWindows": [
+        {
+          "rootAvailable": true,
+          "bounds": "128 63 2400 1080",
+          "package": "com.google.android.inputmethod.latin",
+          "editors": [
+            {
+              "class": "android.widget.EditText",
+              "focused": true,
+              "password": true,
+              "visible": true,
+              "bounds": "128 63 2119 305"
+            }
+          ]
+        }
+      ],
+      "focusedVisibleProtectedImeEditor": true,
+      "credentialsEntered": false
+    },
+    {
+      "input": "Backup master password",
+      "orientation": "landscape",
+      "fontScale": 2,
+      "appInputFocused": true,
+      "appInputPassword": true,
+      "keyboardWindows": [
+        {
+          "rootAvailable": true,
+          "bounds": "128 63 2400 1080",
+          "package": "com.google.android.inputmethod.latin",
+          "editors": [
+            {
+              "class": "android.widget.EditText",
+              "focused": true,
+              "password": true,
+              "visible": true,
+              "bounds": "128 63 2119 305"
+            }
+          ]
+        }
+      ],
+      "focusedVisibleProtectedImeEditor": true,
+      "credentialsEntered": false
+    }
+  ],
+  "nonpassing": 0
+}
