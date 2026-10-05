@@ -1,0 +1,35 @@
+[
+  {
+    "text": "PERSONAL PASSWORD",
+    "orientation": "portrait",
+    "glyphLocationKeyAvailable": "true",
+    "glyphOutsideTextBounds": "0",
+    "glyphRectCount": "17",
+    "glyphRefreshSucceeded": "true",
+    "nonWhitespaceGlyphsMissing": "0",
+    "publicTextBounds": "63 581 1017 666",
+    "visibleNonWhitespaceGlyphs": "16"
+  },
+  {
+    "text": "To remove or replace your authenticator, confirm your account password and current code again.",
+    "orientation": "portrait",
+    "glyphLocationKeyAvailable": "true",
+    "glyphOutsideTextBounds": "0",
+    "glyphRectCount": "94",
+    "glyphRefreshSucceeded": "true",
+    "nonWhitespaceGlyphsMissing": "0",
+    "publicTextBounds": "63 1976 1017 2337",
+    "visibleNonWhitespaceGlyphs": "81"
+  },
+  {
+    "text": "Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.",
+    "orientation": "landscape",
+    "glyphLocationKeyAvailable": "true",
+    "glyphOutsideTextBounds": "0",
+    "glyphRectCount": "112",
+    "glyphRefreshSucceeded": "true",
+    "nonWhitespaceGlyphsMissing": "0",
+    "publicTextBounds": "191 80 2337 267",
+    "visibleNonWhitespaceGlyphs": "97"
+  }
+]
