@@ -1,0 +1,1179 @@
+{
+  "date": "2026-10-05",
+  "api": 35,
+  "fontScale": 2.0,
+  "density": 2.625,
+  "releaseSha256": "CD2BFA0B02440A78C56E1530751071CAA89B50FDA73DACFFC1ABE93128EAED13",
+  "keyboardHidden": true,
+  "recordEdited": false,
+  "measurements": [
+    {
+      "route": "populated-vault",
+      "orientation": "portrait",
+      "label": "Account",
+      "bounds": [
+        53,
+        396,
+        1028,
+        564
+      ],
+      "widthDp": 371.43,
+      "heightDp": 64.0,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "populated-vault",
+      "orientation": "portrait",
+      "label": "Sync encrypted vault",
+      "bounds": [
+        53,
+        606,
+        1028,
+        775
+      ],
+      "widthDp": 371.43,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "populated-vault",
+      "orientation": "portrait",
+      "label": "Search records",
+      "bounds": [
+        53,
+        950,
+        1028,
+        1119
+      ],
+      "widthDp": 371.43,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "populated-vault",
+      "orientation": "portrait",
+      "label": "Edit",
+      "bounds": [
+        437,
+        2168,
+        654,
+        2337
+      ],
+      "widthDp": 82.67,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "portrait",
+      "label": "title",
+      "bounds": [
+        108,
+        2167,
+        974,
+        2337
+      ],
+      "widthDp": 329.9,
+      "heightDp": 64.76,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "portrait",
+      "label": "username",
+      "bounds": [
+        108,
+        2168,
+        974,
+        2337
+      ],
+      "widthDp": 329.9,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "portrait",
+      "label": "password",
+      "bounds": [
+        108,
+        2168,
+        974,
+        2337
+      ],
+      "widthDp": 329.9,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "portrait",
+      "label": "url",
+      "bounds": [
+        108,
+        2168,
+        974,
+        2337
+      ],
+      "widthDp": 329.9,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "portrait",
+      "label": "notes",
+      "bounds": [
+        108,
+        2106,
+        974,
+        2337
+      ],
+      "widthDp": 329.9,
+      "heightDp": 88.0,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "portrait",
+      "label": "Update login",
+      "bounds": [
+        108,
+        2169,
+        972,
+        2337
+      ],
+      "widthDp": 329.14,
+      "heightDp": 64.0,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "portrait",
+      "label": "Cancel edit",
+      "bounds": [
+        108,
+        2168,
+        972,
+        2337
+      ],
+      "widthDp": 329.14,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "populated-vault",
+      "orientation": "landscape",
+      "label": "Account",
+      "bounds": [
+        477,
+        331,
+        2052,
+        499
+      ],
+      "widthDp": 600.0,
+      "heightDp": 64.0,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "populated-vault",
+      "orientation": "landscape",
+      "label": "Sync encrypted vault",
+      "bounds": [
+        477,
+        541,
+        2052,
+        710
+      ],
+      "widthDp": 600.0,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "populated-vault",
+      "orientation": "landscape",
+      "label": "Search records",
+      "bounds": [
+        477,
+        848,
+        2052,
+        1017
+      ],
+      "widthDp": 600.0,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "populated-vault",
+      "orientation": "landscape",
+      "label": "Edit",
+      "bounds": [
+        861,
+        848,
+        1078,
+        1017
+      ],
+      "widthDp": 82.67,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "landscape",
+      "label": "title",
+      "bounds": [
+        532,
+        847,
+        1998,
+        1017
+      ],
+      "widthDp": 558.48,
+      "heightDp": 64.76,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "landscape",
+      "label": "username",
+      "bounds": [
+        532,
+        848,
+        1998,
+        1017
+      ],
+      "widthDp": 558.48,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "landscape",
+      "label": "password",
+      "bounds": [
+        532,
+        848,
+        1998,
+        1017
+      ],
+      "widthDp": 558.48,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "landscape",
+      "label": "url",
+      "bounds": [
+        532,
+        848,
+        1998,
+        1017
+      ],
+      "widthDp": 558.48,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "landscape",
+      "label": "notes",
+      "bounds": [
+        532,
+        786,
+        1998,
+        1017
+      ],
+      "widthDp": 558.48,
+      "heightDp": 88.0,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "landscape",
+      "label": "Update login",
+      "bounds": [
+        532,
+        849,
+        1996,
+        1017
+      ],
+      "widthDp": 557.71,
+      "heightDp": 64.0,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "editor",
+      "orientation": "landscape",
+      "label": "Cancel edit",
+      "bounds": [
+        532,
+        848,
+        1996,
+        1017
+      ],
+      "widthDp": 557.71,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    }
+  ],
+  "nonPassingVisibleMeasurements": 0,
+  "visualTextClippingNotEstablished": true
+}
