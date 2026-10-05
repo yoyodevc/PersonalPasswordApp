@@ -1,0 +1,1603 @@
+{
+  "date": "2026-10-05",
+  "api": 35,
+  "fontScale": 2.0,
+  "density": 2.625,
+  "releaseSha256": "CD2BFA0B02440A78C56E1530751071CAA89B50FDA73DACFFC1ABE93128EAED13",
+  "keyboardHidden": true,
+  "accountMutationInvoked": false,
+  "measurements": [
+    {
+      "route": "signed-in-account",
+      "orientation": "portrait",
+      "label": "Account authenticator",
+      "bounds": [
+        63,
+        1073,
+        1017,
+        1246
+      ],
+      "widthDp": 363.43,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "signed-in-account",
+      "orientation": "portrait",
+      "label": "Account devices",
+      "bounds": [
+        63,
+        1278,
+        1017,
+        1451
+      ],
+      "widthDp": 363.43,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "signed-in-account",
+      "orientation": "portrait",
+      "label": "Sign out and lock vault",
+      "bounds": [
+        63,
+        1483,
+        1017,
+        1656
+      ],
+      "widthDp": 363.43,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "signed-in-account",
+      "orientation": "portrait",
+      "label": "Back to vault",
+      "bounds": [
+        63,
+        1698,
+        1017,
+        1872
+      ],
+      "widthDp": 363.43,
+      "heightDp": 66.29,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "portrait",
+      "label": "Open encrypted sync",
+      "bounds": [
+        63,
+        1941,
+        1017,
+        2115
+      ],
+      "widthDp": 363.43,
+      "heightDp": 66.29,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "portrait",
+      "label": "Account password for authenticator changes",
+      "bounds": [
+        63,
+        2200,
+        1017,
+        2337
+      ],
+      "widthDp": 363.43,
+      "heightDp": 52.19,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "portrait",
+      "label": "Current authenticator code for changes",
+      "bounds": [
+        63,
+        2200,
+        1017,
+        2337
+      ],
+      "widthDp": 363.43,
+      "heightDp": 52.19,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "portrait",
+      "label": "Remove authenticator",
+      "bounds": [
+        63,
+        2163,
+        1017,
+        2337
+      ],
+      "widthDp": 363.43,
+      "heightDp": 66.29,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "portrait",
+      "label": "Replace authenticator",
+      "bounds": [
+        63,
+        2164,
+        1017,
+        2337
+      ],
+      "widthDp": 363.43,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "portrait",
+      "label": "Back to account",
+      "bounds": [
+        63,
+        2164,
+        1017,
+        2337
+      ],
+      "widthDp": 363.43,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "native-devices",
+      "orientation": "portrait",
+      "label": "Load account devices",
+      "bounds": [
+        63,
+        1257,
+        1017,
+        1431
+      ],
+      "widthDp": 363.43,
+      "heightDp": 66.29,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "loaded-native-devices",
+      "orientation": "portrait",
+      "label": "Device action account password",
+      "bounds": [
+        63,
+        2168,
+        1017,
+        2337
+      ],
+      "widthDp": 363.43,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "loaded-native-devices",
+      "orientation": "portrait",
+      "label": "Device action authenticator code",
+      "bounds": [
+        63,
+        2167,
+        1017,
+        2337
+      ],
+      "widthDp": 363.43,
+      "heightDp": 64.76,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "loaded-native-devices",
+      "orientation": "portrait",
+      "label": "Sign out this device",
+      "bounds": [
+        63,
+        336,
+        1017,
+        509
+      ],
+      "widthDp": 363.43,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "loaded-native-devices",
+      "orientation": "portrait",
+      "label": "Back to account",
+      "bounds": [
+        63,
+        2201,
+        1017,
+        2337
+      ],
+      "widthDp": 363.43,
+      "heightDp": 51.81,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            2337,
+            1080,
+            2400
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            1080,
+            128
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "signed-in-account",
+      "orientation": "landscape",
+      "label": "Account authenticator",
+      "bounds": [
+        191,
+        660,
+        2337,
+        833
+      ],
+      "widthDp": 817.52,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "signed-in-account",
+      "orientation": "landscape",
+      "label": "Account devices",
+      "bounds": [
+        191,
+        865,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 57.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "signed-in-account",
+      "orientation": "landscape",
+      "label": "Sign out and lock vault",
+      "bounds": [
+        191,
+        881,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 51.81,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "signed-in-account",
+      "orientation": "landscape",
+      "label": "Back to vault",
+      "bounds": [
+        191,
+        881,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 51.81,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "landscape",
+      "label": "Open encrypted sync",
+      "bounds": [
+        191,
+        844,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "landscape",
+      "label": "Account password for authenticator changes",
+      "bounds": [
+        191,
+        848,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "landscape",
+      "label": "Current authenticator code for changes",
+      "bounds": [
+        191,
+        848,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "landscape",
+      "label": "Remove authenticator",
+      "bounds": [
+        191,
+        844,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "landscape",
+      "label": "Replace authenticator",
+      "bounds": [
+        191,
+        843,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 66.29,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "verified-mfa",
+      "orientation": "landscape",
+      "label": "Back to account",
+      "bounds": [
+        191,
+        843,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 66.29,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "native-devices",
+      "orientation": "landscape",
+      "label": "Load account devices",
+      "bounds": [
+        191,
+        843,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 66.29,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "loaded-native-devices",
+      "orientation": "landscape",
+      "label": "Device action account password",
+      "bounds": [
+        191,
+        848,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "loaded-native-devices",
+      "orientation": "landscape",
+      "label": "Device action authenticator code",
+      "bounds": [
+        191,
+        848,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 64.38,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "loaded-native-devices",
+      "orientation": "landscape",
+      "label": "Sign out this device",
+      "bounds": [
+        191,
+        63,
+        2337,
+        236
+      ],
+      "widthDp": 817.52,
+      "heightDp": 65.9,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    },
+    {
+      "route": "loaded-native-devices",
+      "orientation": "landscape",
+      "label": "Back to account",
+      "bounds": [
+        191,
+        881,
+        2337,
+        1017
+      ],
+      "widthDp": 817.52,
+      "heightDp": 51.81,
+      "systemBars": [
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "navigationBars",
+          "bounds": [
+            0,
+            1017,
+            2400,
+            1080
+          ]
+        },
+        {
+          "type": "statusBars",
+          "bounds": [
+            0,
+            0,
+            2400,
+            63
+          ]
+        }
+      ],
+      "intersectsSystemBar": false,
+      "meets48Dp": true
+    }
+  ],
+  "nonPassingVisibleMeasurements": 0,
+  "visualTextClippingNotEstablished": true
+}
