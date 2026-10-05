@@ -1,0 +1,71 @@
+{
+  "fontScale": 2,
+  "scope": "Authenticated production verified-MFA management inputs, Android window geometry; no credentials entered or authenticator mutation",
+  "observations": [
+    {
+      "orientation": "portrait",
+      "input": "Account password for authenticator changes",
+      "bounds": [
+        63,
+        317,
+        1017,
+        454
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": false,
+      "keyboardContentTop": 1428,
+      "aboveKeyboard": true,
+      "credentialEntered": false
+    },
+    {
+      "orientation": "portrait",
+      "input": "Current authenticator code for changes",
+      "bounds": [
+        63,
+        655,
+        1017,
+        792
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": false,
+      "keyboardContentTop": 1517,
+      "aboveKeyboard": true,
+      "credentialEntered": false
+    },
+    {
+      "orientation": "landscape",
+      "input": "Account password for authenticator changes",
+      "bounds": [
+        191,
+        173,
+        2337,
+        342
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": false,
+      "keyboardContentTop": 344,
+      "aboveKeyboard": true,
+      "credentialEntered": false
+    },
+    {
+      "orientation": "landscape",
+      "input": "Current authenticator code for changes",
+      "bounds": [
+        191,
+        173,
+        2337,
+        342
+      ],
+      "focused": true,
+      "keyboardShown": true,
+      "keyboardFullscreen": false,
+      "keyboardContentTop": 394,
+      "aboveKeyboard": true,
+      "credentialEntered": false
+    }
+  ],
+  "nonpassing": 0
+}
