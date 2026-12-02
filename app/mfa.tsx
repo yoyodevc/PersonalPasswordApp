@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useColorScheme, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
-import Button from '../src/ui/action-button';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { theme } from '../src/ui/theme';
+import { Button, Card, FieldLabel, Notice, PageHeader, Screen, TopBar, useInputProps, usePalette } from '../src/ui/kit';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
@@ -39,7 +37,8 @@ export default function MfaScreen() {
   const labelLayout = (name: string) => (event: LayoutChangeEvent) => { inputTops.current[name] = event.nativeEvent.layout.y; };
   const owner = useRef(user?.id);
   owner.current = user?.id;
-  const dark = useColorScheme() === 'dark';
+  const { c, s } = usePalette();
+  const input = useInputProps();
 
   const run = async (operation: (ensure: () => void) => Promise<void>) => {
     if (!user || pending.current) return;
@@ -124,53 +123,50 @@ export default function MfaScreen() {
       ]);
   };
 
-  const text = [styles.text, dark && styles.darkText];
-  return <SafeAreaView style={[styles.safe, dark && styles.dark]}>
-    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <ScrollView ref={scroll} onLayout={scrollToInput} contentContainerStyle={[styles.content, landscape && { gap: 4 }]} keyboardShouldPersistTaps="handled">
-      <Text accessibilityRole="header" style={[...text, styles.heading]}>Account authenticator</Text>
-      <Text style={text}>Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password.</Text>
-      <Text style={text}>Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app.</Text>
-      {!user ? <Button title="Sign in to account" onPress={() => router.replace('/account')} /> : <>
-        {!setup && factors.length ? <Text style={text}>Selected: {factors.find((factor) => factor.id === factorId)?.name}</Text> : null}
+  const field = { ...input, autoCapitalize: 'none' as const, autoCorrect: false };
+  return <Screen scrollRef={scroll} keyboardBehavior="height" scrollProps={{ onLayout: scrollToInput }} contentStyle={landscape && { gap: 4 }} header={<TopBar backLabel="Back to account" onBack={() => router.replace('/account')} />}>
+      <PageHeader title="Account authenticator" description="Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password." />
+      <Notice>Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app.</Notice>
+      {!user ? <Button variant="primary" title="Sign in to account" onPress={() => router.replace('/account')} /> : <>
+        {!setup && factors.length ? <Text style={s.body}>Selected: {factors.find((factor) => factor.id === factorId)?.name}</Text> : null}
         {!setup && factors.length > 1 ? factors.map((factor) => <Button key={factor.id} title={`Use ${factor.name}`} disabled={busy || factor.id === factorId} onPress={() => { setFactorId(factor.id); setPassword(''); setCode(''); }} />) : null}
-        {verified ? <Text style={text}>MFA is verified for this account session.</Text> : null}
+        {verified ? <View style={[styles.verified, { backgroundColor: c.accentSoft, borderLeftColor: c.accent }]}><Text style={s.body}>MFA is verified for this account session.</Text></View> : null}
         {!factorId && !setup ? <>
-          <Text style={text}>Confirm your account password to start setup. This replaces any incomplete, unverified setup.</Text>
-          <Text onLayout={labelLayout("Account password for MFA setup")} style={text}>Account password</Text>
-          <TextInput {...inputVisibility("Account password for MFA setup")} accessibilityLabel="Account password for MFA setup" placeholder="Account password" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
-          <Button title="Set up authenticator" disabled={busy || !password} onPress={enroll} />
+          <Text style={s.body}>Confirm your account password to start setup. This replaces any incomplete, unverified setup.</Text>
+          <FieldLabel onLayout={labelLayout("Account password for MFA setup")}>Account password</FieldLabel>
+          <TextInput {...field} {...inputVisibility("Account password for MFA setup")} accessibilityLabel="Account password for MFA setup" placeholder="Account password" value={password} onChangeText={setPassword} secureTextEntry maxLength={1024} />
+          <Button variant="primary" title="Set up authenticator" disabled={busy || !password} onPress={enroll} />
         </> : null}
-        {setup ? <><Text style={text}>Manually add this setup key to your authenticator app:</Text><Text selectable style={text}>{setup.secret}</Text></> : null}
+        {setup ? <Card title="Setup key">
+          <Text style={s.muted}>Manually add this setup key to your authenticator app:</Text>
+          <View style={[styles.key, { backgroundColor: c.surfaceMuted, borderColor: c.hairline }]}><Text selectable style={[s.body, styles.mono]}>{setup.secret}</Text></View>
+        </Card> : null}
         {(setup || factorId) && !verified ? <>
-          <Text onLayout={labelLayout("Authenticator code")} style={text}>Authenticator code</Text>
-          <TextInput {...inputVisibility("Authenticator code")} accessibilityLabel="Authenticator code" placeholder="Six-digit code" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
-          <Button title="Verify authenticator code" disabled={busy || code.length !== 6} onPress={verify} />
+          <FieldLabel onLayout={labelLayout("Authenticator code")}>Authenticator code</FieldLabel>
+          <TextInput {...field} {...inputVisibility("Authenticator code")} accessibilityLabel="Authenticator code" placeholder="Six-digit code" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} />
+          <Button variant="primary" title="Verify authenticator code" disabled={busy || code.length !== 6} onPress={verify} />
         </> : null}
         {verified ? <>
-          <Button title="Open encrypted sync" onPress={() => router.replace('/sync')} />
-          <Text style={text}>To remove or replace your authenticator, confirm your account password and current code again.</Text>
-          <Text onLayout={labelLayout("Account password for authenticator changes")} style={text}>Account password</Text>
-          <TextInput {...inputVisibility("Account password for authenticator changes")} accessibilityLabel="Account password for authenticator changes" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
-          <Text onLayout={labelLayout("Current authenticator code for changes")} style={text}>Current authenticator code</Text>
-          <TextInput {...inputVisibility("Current authenticator code for changes")} accessibilityLabel="Current authenticator code for changes" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} style={[styles.input, dark && styles.darkInput]} />
-          <Button title="Remove authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('remove')} />
+          <Button variant="primary" title="Open encrypted sync" onPress={() => router.replace('/sync')} />
+          <Text style={[s.sectionLabel, styles.spaced]}>Manage authenticator</Text>
+          <Text style={s.muted}>To remove or replace your authenticator, confirm your account password and current code again.</Text>
+          <FieldLabel onLayout={labelLayout("Account password for authenticator changes")}>Account password</FieldLabel>
+          <TextInput {...field} {...inputVisibility("Account password for authenticator changes")} accessibilityLabel="Account password for authenticator changes" value={password} onChangeText={setPassword} secureTextEntry maxLength={1024} />
+          <FieldLabel onLayout={labelLayout("Current authenticator code for changes")}>Current authenticator code</FieldLabel>
+          <TextInput {...field} {...inputVisibility("Current authenticator code for changes")} accessibilityLabel="Current authenticator code for changes" value={code} onChangeText={(value) => setCode(value.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry maxLength={6} />
           <Button title="Replace authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('replace')} />
+          <Button variant="dangerSubtle" title="Remove authenticator" disabled={busy || !password || code.length !== 6} onPress={() => manage('remove')} />
         </> : null}
       </>}
-      {busy ? <ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Updating account MFA" /> : null}
-      {message ? <Text accessibilityRole="alert" style={text}>{message}</Text> : null}
-      <Button title="Back to account" onPress={() => router.replace('/account')} />
-    </ScrollView>
-    </KeyboardAvoidingView>
-  </SafeAreaView>;
+      {busy ? <ActivityIndicator color={c.progress} accessibilityLabel="Updating account MFA" /> : null}
+      {message ? <View style={[styles.banner, { backgroundColor: c.surface, borderColor: c.hairline }]}><Text accessibilityRole="alert" style={s.body}>{message}</Text></View> : null}
+  </Screen>;
 }
 
 const styles = StyleSheet.create({
-  keyboard: { flex: 1 },
-  safe: { flex: 1, backgroundColor: theme.light.background }, dark: { backgroundColor: theme.dark.background },
-  content: { padding: 24, gap: 18 }, text: { color: theme.light.text, fontSize: 16 }, darkText: { color: theme.dark.text },
-  heading: { fontSize: 26, fontWeight: '700' },
-  input: { minHeight: 52, fontSize: 16, borderWidth: 1, borderColor: theme.light.border, borderRadius: 8, padding: 12, color: theme.light.text },
-  darkInput: { color: theme.dark.text, borderColor: theme.dark.border, backgroundColor: theme.dark.input },
+  verified: { borderRadius: 12, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 12 },
+  key: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 12 },
+  mono: { fontFamily: Platform.OS === 'android' ? 'monospace' : 'Menlo', letterSpacing: 1 },
+  spaced: { marginTop: 8 },
+  banner: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12 },
 });

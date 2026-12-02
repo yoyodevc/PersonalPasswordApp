@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Button, Card, usePalette } from '../ui/kit';
 import { checkPwnedPassword, type BreachStatus } from './pwned-passwords';
 import type { SessionSnapshot } from './session';
 
@@ -7,8 +8,7 @@ const disclosure = 'Have I Been Pwned and its network provider receive the first
 const statusText: Record<BreachStatus, string> = { checking: 'Checking…', compromised: 'Found in known breaches. Change this password.', 'no-match': 'No match in this dataset. This does not guarantee safety.', unknown: 'Unknown: the check could not be completed. Try again.' };
 
 export function BreachChecks({ snapshot, onEdit }: { snapshot: SessionSnapshot; onEdit(id: string): void }) {
-  const dark = useColorScheme() === 'dark';
-  const textStyle = [styles.text, dark && styles.darkText];
+  const { c, s: kit } = usePalette();
   const currentSnapshot = useRef(snapshot);
   const generation = useRef(0);
   if (currentSnapshot.current !== snapshot) {
@@ -43,23 +43,22 @@ export function BreachChecks({ snapshot, onEdit }: { snapshot: SessionSnapshot; 
   };
   const entries = snapshot.payload.entries.filter((entry) => entry.kind !== 'note' && entry.password !== '');
   if (entries.length === 0) return null;
-  return <View style={styles.section}>
-    <Text accessibilityRole="header" style={textStyle}>Known breach checks (optional)</Text>
-    <Text style={textStyle}>{disclosure} Nothing is sent until you confirm a check.</Text>
-    {entries.map(({ id, title }) => <View key={id} style={styles.section}>
-      <Text style={textStyle}>{title}: {results[id] ? statusText[results[id]] : 'Not checked'}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Check breaches for ${title}`} disabled={results[id] === 'checking'} style={styles.button} onPress={() => Alert.alert('Check known breaches?', disclosure, [{ text: 'Cancel', style: 'cancel' }, { text: 'Check', onPress: () => { void check(id); } }])}>
-        <Text style={styles.buttonText}>{results[id] === 'checking' ? 'Checking…' : `Check ${title}`}</Text>
-      </Pressable>
-      {results[id] === 'compromised' ? <Pressable accessibilityRole="button" accessibilityLabel={`Change breached password for ${title}`} onPress={() => onEdit(id)} style={styles.button}><Text style={styles.buttonText}>Change password</Text></Pressable> : null}
+  return <Card title="Known breach checks (optional)" description={`${disclosure} Nothing is sent until you confirm a check.`}>
+    {entries.map(({ id, title }) => <View key={id} style={[styles.item, { borderColor: c.hairline }]}>
+      <View style={styles.grow}>
+        <Text style={kit.bodyStrong}>{title}</Text>
+        <Text style={[kit.small, results[id] === 'compromised' && { color: c.error }]}>{results[id] ? statusText[results[id]] : 'Not checked'}</Text>
+      </View>
+      <View style={styles.actions}>
+        <Button compact disabled={results[id] === 'checking'} title={results[id] === 'checking' ? 'Checking…' : 'Check'} label={`Check breaches for ${title}`} onPress={() => Alert.alert('Check known breaches?', disclosure, [{ text: 'Cancel', style: 'cancel' }, { text: 'Check', onPress: () => { void check(id); } }])} />
+        {results[id] === 'compromised' ? <Button compact variant="danger" title="Change password" label={`Change breached password for ${title}`} onPress={() => onEdit(id)} /> : null}
+      </View>
     </View>)}
-  </View>;
+  </Card>;
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 8, marginTop: 12 },
-  text: { color: '#203747', fontSize: 16 },
-  darkText: { color: '#E6EEF4' },
-  button: { minHeight: 48, justifyContent: 'center', padding: 12, backgroundColor: '#0F766E', borderRadius: 10 },
-  buttonText: { color: '#FFFFFF', fontWeight: '700' },
+  item: { gap: 10, borderTopWidth: 1, paddingTop: 12 },
+  grow: { flexShrink: 1 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

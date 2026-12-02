@@ -53,7 +53,7 @@ it.each(['light', 'dark'])('renders vault loading, first-run, locked, empty, err
     await refresh();
     expect(background()).toBe(palette.background);
     const empty = root.root.findByProps({ children: 'No matching records.' });
-    expect(StyleSheet.flatten(empty.props.style).color).toBe(scheme === 'dark' ? '#D5E2EC' : '#486581');
+    expect(StyleSheet.flatten(empty.props.style).color).toBe(palette.muted);
     expect(root.root.findAllByProps({ children: 'Synthetic unlock failure' })).toHaveLength(0);
     expect(root.root.findAllByProps({ accessibilityLabel: 'Working' })).toHaveLength(0);
     const search = root.root.findByProps({ accessibilityLabel: 'Search records' });

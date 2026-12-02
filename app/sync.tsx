@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useColorScheme } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
-import Button from '../src/ui/action-button';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { theme } from '../src/ui/theme';
+import { Button, Card, FieldLabel, Notice, PageHeader, Screen, TopBar, useInputProps, usePalette } from '../src/ui/kit';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
@@ -15,7 +13,8 @@ type Comparison = { local: Uint8Array; remote: RemoteSnapshot | null; preview: B
 export default function SyncScreen() {
   const account = useAccount();
   const vault = useVaultSession();
-  const dark = useColorScheme() === 'dark';
+  const { c, s } = usePalette();
+  const input = useInputProps();
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -137,33 +136,29 @@ export default function SyncScreen() {
       ]);
   };
 
-  const text = [styles.text, dark && styles.darkText];
-  return <SafeAreaView style={[styles.safe, dark && styles.dark]}>
-    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text accessibilityRole="header" style={[...text, styles.heading]}>Encrypted vault sync</Text>
-      <Text style={text}>Your master password stays on this device. Sync sends only your saved encrypted vault.</Text>
-      {account.user ? <Button title="Account authenticator" onPress={() => router.push('/mfa')} /> : null}
-      {!account.user ? <><Text style={text}>Sign in to your account to sync.</Text><Button title="Open account" onPress={() => router.push('/account')} /></> : !payload ? <Text style={text}>Unlock your local vault before syncing.</Text> : <>
-        <Text style={text}>Local: {payload.entries.length} records · {new Date(payload.updatedUtc).toLocaleString()}</Text>
-        {dirty ? <Text accessibilityRole="alert" style={text}>Save your changes in the vault before syncing. Offline edits remain available.</Text> : null}
-        <Button title="Check sync" disabled={!enabled || busy} onPress={() => { void check(); }} />
-        {comparison?.remote ? <>
-          <Text style={text}>Remote revision {comparison.remote.revision} · {new Date(comparison.remote.updatedUtc).toLocaleString()}</Text>
-          {comparison.preview ? <Text style={text}>Inspected remote: {comparison.preview.recordCount} records · {new Date(comparison.preview.updatedUtc).toLocaleString()}</Text> : null}
-          <Text style={text}>Remote vault master password</Text>
-          <TextInput accessibilityLabel="Remote vault master password" placeholder="Remote vault master password" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} style={[styles.input, dark && styles.darkInput]} />
-          <Button title="Inspect remote vault locally" disabled={!enabled || busy || !password} onPress={() => { void inspect(); }} />
-          <Button title="Use inspected remote vault" disabled={!enabled || busy || !comparison.preview || !password} onPress={() => choose('remote')} />
-        </> : null}
-        {comparison ? <Button title="Use this device’s saved vault" disabled={!enabled || busy || (!!comparison.remote && !comparison.preview)} onPress={() => choose('local')} /> : null}
-      </>}
-      {busy ? <ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Sync in progress" /> : null}
-      {message || vault.error ? <Text accessibilityRole="alert" style={text}>{message ?? vault.error}</Text> : null}
-      <Button title="Back to vault" onPress={() => router.replace('/')} />
-    </ScrollView>
-    </KeyboardAvoidingView>
-  </SafeAreaView>;
+  return <Screen header={<TopBar backLabel="Back to vault" onBack={() => router.replace('/')} right={account.user ? <Button variant="ghost" compact title="Account authenticator" onPress={() => router.push('/mfa')} /> : null} />}>
+    <PageHeader title="Encrypted vault sync" description="Your master password stays on this device. Sync sends only your saved encrypted vault." />
+    {!account.user ? <Card><Text style={s.body}>Sign in to your account to sync.</Text><Button variant="primary" title="Open account" onPress={() => router.push('/account')} /></Card> : !payload ? <Card><Text style={s.body}>Unlock your local vault before syncing.</Text></Card> : <>
+      <Card title="This device">
+        <Text style={s.body}>Local: {payload.entries.length} records · {new Date(payload.updatedUtc).toLocaleString()}</Text>
+        {dirty ? <Notice alert tone="warning">Save your changes in the vault before syncing. Offline edits remain available.</Notice> : null}
+        <Button variant="primary" title="Check sync" disabled={!enabled || busy} onPress={() => { void check(); }} />
+      </Card>
+      {comparison?.remote ? <Card title="Remote vault">
+        <Text style={s.body}>Remote revision {comparison.remote.revision} · {new Date(comparison.remote.updatedUtc).toLocaleString()}</Text>
+        {comparison.preview ? <Text style={s.body}>Inspected remote: {comparison.preview.recordCount} records · {new Date(comparison.preview.updatedUtc).toLocaleString()}</Text> : null}
+        <View style={styles.field}>
+          <FieldLabel>Remote vault master password</FieldLabel>
+          <TextInput {...input} accessibilityLabel="Remote vault master password" placeholder="Remote vault master password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} />
+        </View>
+        <Button title="Inspect remote vault locally" disabled={!enabled || busy || !password} onPress={() => { void inspect(); }} />
+        <Button variant="primary" title="Use inspected remote vault" disabled={!enabled || busy || !comparison.preview || !password} onPress={() => choose('remote')} />
+      </Card> : null}
+      {comparison ? <Button variant="primary" title="Use this device’s saved vault" disabled={!enabled || busy || (!!comparison.remote && !comparison.preview)} onPress={() => choose('local')} /> : null}
+    </>}
+    {busy ? <ActivityIndicator color={c.progress} accessibilityLabel="Sync in progress" /> : null}
+    {message || vault.error ? <View style={[styles.banner, { backgroundColor: c.surface, borderColor: c.hairline }]}><Text accessibilityRole="alert" style={s.body}>{message ?? vault.error}</Text></View> : null}
+  </Screen>;
 }
 
 function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
@@ -171,13 +166,6 @@ function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
 }
 
 const styles = StyleSheet.create({
-  keyboard: { flex: 1 },
-  safe: { flex: 1, backgroundColor: theme.light.background },
-  dark: { backgroundColor: theme.dark.background },
-  content: { padding: 24, gap: 18 },
-  text: { color: theme.light.text, fontSize: 16 },
-  darkText: { color: theme.dark.text },
-  heading: { fontSize: 26, fontWeight: '700' },
-  input: { minHeight: 52, fontSize: 16, borderWidth: 1, borderColor: theme.light.border, borderRadius: 8, padding: 12, color: theme.light.text },
-  darkInput: { color: theme.dark.text, borderColor: theme.dark.border, backgroundColor: theme.dark.input },
+  field: { gap: 8 },
+  banner: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12 },
 });
