@@ -88,7 +88,7 @@ it('exposes disabled and busy account actions and shows when sign-in becomes ava
   for (const button of actions()) {
     expect(button.props.accessibilityState).toEqual({ disabled: true, busy: false });
     expect(button.props.focusable).toBe(false);
-    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe('#526777');
+    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(theme.light.disabledContainer);
   }
   await act(async () => {
     root.root.findAllByProps({ accessibilityLabel: 'Account email' })[0].props.onChangeText('person@example.com');
@@ -97,14 +97,17 @@ it('exposes disabled and busy account actions and shows when sign-in becomes ava
   for (const button of actions()) {
     expect(button.props.disabled).toBe(false);
     expect(button.props.accessibilityState).toEqual({ disabled: false, busy: false });
-    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe('#0F766E');
+    expect(StyleSheet.flatten(button.props.style).backgroundColor).not.toBe(theme.light.disabledContainer);
   }
   for (const button of actions()) {
     expect(button.props.focusable).toBe(true);
+    const resting = StyleSheet.flatten(button.props.style).borderColor;
     await act(async () => { button.props.onFocus(); });
-    expect(StyleSheet.flatten(button.props.style).borderColor).toBe('#FFFFFF');
+    const focused = StyleSheet.flatten(button.props.style).borderColor;
+    expect(focused).not.toBe(resting);
+    expect([theme.light.onPrimary, theme.light.onSurface]).toContain(focused);
     await act(async () => { button.props.onBlur(); });
-    expect(StyleSheet.flatten(button.props.style).borderColor).toBe('transparent');
+    expect(StyleSheet.flatten(button.props.style).borderColor).toBe(resting);
   }
   account.busy = true;
   await act(async () => { root.update(<AccountScreen />); });
@@ -120,7 +123,7 @@ it('exposes disabled and busy account actions and shows when sign-in becomes ava
     expect(button.props.disabled).toBe(true);
     expect(button.props.accessibilityState).toEqual({ disabled: true, busy: true });
     expect(button.props.focusable).toBe(false);
-    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe('#526777');
+    expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(theme.light.disabledContainer);
   }
   await act(async () => { root.unmount(); });
 });

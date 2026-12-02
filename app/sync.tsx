@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
-import { Button, Card, FieldLabel, Notice, PageHeader, Screen, TopBar, useInputProps, usePalette } from '../src/ui/kit';
+import { AppBar, Banner, Button, Card, FieldLabel, PageHeader, Screen, StateView, themed, useInputProps, usePalette } from '../src/ui/kit';
+import { space } from '../src/ui/theme';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
 import { useVaultSession } from '../src/vault/session-context';
@@ -14,6 +15,7 @@ export default function SyncScreen() {
   const account = useAccount();
   const vault = useVaultSession();
   const { c, s } = usePalette();
+  const st = useStyles();
   const input = useInputProps();
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [password, setPassword] = useState('');
@@ -136,28 +138,31 @@ export default function SyncScreen() {
       ]);
   };
 
-  return <Screen header={<TopBar backLabel="Back to vault" onBack={() => router.replace('/')} right={account.user ? <Button variant="ghost" compact title="Account authenticator" onPress={() => router.push('/mfa')} /> : null} />}>
+  const feedback = message ?? vault.error;
+  const feedbackTone = !feedback ? 'info' : /matches|uploaded/.test(feedback) ? 'success' : /could not|changed|cancelled|Unable/.test(feedback) ? 'error' : 'info';
+  return <Screen header={<AppBar backLabel="Back to vault" onBack={() => router.replace('/')} />}>
     <PageHeader title="Encrypted vault sync" description="Your master password stays on this device. Sync sends only your saved encrypted vault." />
-    {!account.user ? <Card><Text style={s.body}>Sign in to your account to sync.</Text><Button variant="primary" title="Open account" onPress={() => router.push('/account')} /></Card> : !payload ? <Card><Text style={s.body}>Unlock your local vault before syncing.</Text></Card> : <>
-      <Card title="This device">
+    {!account.user ? <Card><StateView icon="cloud-lock-outline" title="Sign in to your account to sync." action={<Button variant="filled" title="Open account" onPress={() => router.push('/account')} />} /></Card> : !payload ? <Card><StateView icon="lock-outline" title="Unlock your local vault before syncing." /></Card> : <>
+      <Card icon="cellphone" title="This device">
         <Text style={s.body}>Local: {payload.entries.length} records · {new Date(payload.updatedUtc).toLocaleString()}</Text>
-        {dirty ? <Notice alert tone="warning">Save your changes in the vault before syncing. Offline edits remain available.</Notice> : null}
-        <Button variant="primary" title="Check sync" disabled={!enabled || busy} onPress={() => { void check(); }} />
+        {dirty ? <Banner alert tone="warning" text="Save your changes in the vault before syncing. Offline edits remain available." /> : null}
+        <Button variant={comparison ? 'outlined' : 'filled'} icon="sync" title="Check sync" disabled={!enabled || busy} onPress={() => { void check(); }} />
       </Card>
-      {comparison?.remote ? <Card title="Remote vault">
+      {comparison?.remote ? <Card icon="cloud-outline" title="Remote vault">
         <Text style={s.body}>Remote revision {comparison.remote.revision} · {new Date(comparison.remote.updatedUtc).toLocaleString()}</Text>
         {comparison.preview ? <Text style={s.body}>Inspected remote: {comparison.preview.recordCount} records · {new Date(comparison.preview.updatedUtc).toLocaleString()}</Text> : null}
-        <View style={styles.field}>
+        <View style={st.field}>
           <FieldLabel>Remote vault master password</FieldLabel>
           <TextInput {...input} accessibilityLabel="Remote vault master password" placeholder="Remote vault master password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} />
         </View>
-        <Button title="Inspect remote vault locally" disabled={!enabled || busy || !password} onPress={() => { void inspect(); }} />
-        <Button variant="primary" title="Use inspected remote vault" disabled={!enabled || busy || !comparison.preview || !password} onPress={() => choose('remote')} />
+        <Button icon="magnify" title="Inspect remote vault locally" disabled={!enabled || busy || !password} onPress={() => { void inspect(); }} />
+        <Button variant="filled" icon="cloud-download-outline" title="Use inspected remote vault" disabled={!enabled || busy || !comparison.preview || !password} onPress={() => choose('remote')} />
       </Card> : null}
-      {comparison ? <Button variant="primary" title="Use this device’s saved vault" disabled={!enabled || busy || (!!comparison.remote && !comparison.preview)} onPress={() => choose('local')} /> : null}
+      {comparison ? <Button variant={comparison.remote ? 'outlined' : 'filled'} icon="cloud-upload-outline" title="Use this device’s saved vault" disabled={!enabled || busy || (!!comparison.remote && !comparison.preview)} onPress={() => choose('local')} /> : null}
     </>}
-    {busy ? <ActivityIndicator color={c.progress} accessibilityLabel="Sync in progress" /> : null}
-    {message || vault.error ? <View style={[styles.banner, { backgroundColor: c.surface, borderColor: c.hairline }]}><Text accessibilityRole="alert" style={s.body}>{message ?? vault.error}</Text></View> : null}
+    {account.user ? <Button variant="text" icon="two-factor-authentication" title="Account authenticator" onPress={() => router.push('/mfa')} /> : null}
+    {busy ? <View style={st.busy}><ActivityIndicator color={c.progress} accessibilityLabel="Sync in progress" /><Text style={s.bodySmall}>Contacting sync service…</Text></View> : null}
+    {feedback ? <Banner alert tone={feedbackTone} text={feedback} /> : null}
   </Screen>;
 }
 
@@ -165,7 +170,7 @@ function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
   return left.length === right.length && left.every((byte, index) => byte === right[index]);
 }
 
-const styles = StyleSheet.create({
-  field: { gap: 8 },
-  banner: { borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12 },
-});
+const useStyles = themed(() => ({
+  field: { gap: space.sm },
+  busy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+}));

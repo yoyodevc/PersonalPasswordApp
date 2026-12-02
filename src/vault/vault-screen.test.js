@@ -41,7 +41,7 @@ it.each(['light', 'dark'])('renders vault loading, first-run, locked, empty, err
     expect(root.root.findByProps({ children: 'Vault locked' })).toBeDefined();
     const error = root.root.findByProps({ children: session.error });
     expect(error.props.accessibilityRole).toBe('alert');
-    expect(StyleSheet.flatten(error.props.style).color).toBe(scheme === 'dark' ? '#FFB4AB' : '#BA2525');
+    expect(StyleSheet.flatten(error.props.style).color).toBe(palette.error);
     session.busy = true;
     await refresh();
     expect(root.root.findByProps({ accessibilityLabel: 'Working' }).props.color).toBe(palette.progress);
@@ -53,7 +53,7 @@ it.each(['light', 'dark'])('renders vault loading, first-run, locked, empty, err
     await refresh();
     expect(background()).toBe(palette.background);
     const empty = root.root.findByProps({ children: 'No matching records.' });
-    expect(StyleSheet.flatten(empty.props.style).color).toBe(palette.muted);
+    expect(StyleSheet.flatten(empty.props.style).color).toBe(palette.text);
     expect(root.root.findAllByProps({ children: 'Synthetic unlock failure' })).toHaveLength(0);
     expect(root.root.findAllByProps({ accessibilityLabel: 'Working' })).toHaveLength(0);
     const search = root.root.findByProps({ accessibilityLabel: 'Search records' });

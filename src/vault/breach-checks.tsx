@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
-import { Button, Card, usePalette } from '../ui/kit';
+import { Alert, Text, View } from 'react-native';
+import { Badge, Button, Card, Divider, themed, usePalette } from '../ui/kit';
+import { space } from '../ui/theme';
 import { checkPwnedPassword, type BreachStatus } from './pwned-passwords';
 import type { SessionSnapshot } from './session';
 
@@ -9,6 +10,7 @@ const statusText: Record<BreachStatus, string> = { checking: 'Checking…', comp
 
 export function BreachChecks({ snapshot, onEdit }: { snapshot: SessionSnapshot; onEdit(id: string): void }) {
   const { c, s: kit } = usePalette();
+  const st = useStyles();
   const currentSnapshot = useRef(snapshot);
   const generation = useRef(0);
   if (currentSnapshot.current !== snapshot) {
@@ -43,22 +45,28 @@ export function BreachChecks({ snapshot, onEdit }: { snapshot: SessionSnapshot; 
   };
   const entries = snapshot.payload.entries.filter((entry) => entry.kind !== 'note' && entry.password !== '');
   if (entries.length === 0) return null;
-  return <Card title="Known breach checks (optional)" description={`${disclosure} Nothing is sent until you confirm a check.`}>
-    {entries.map(({ id, title }) => <View key={id} style={[styles.item, { borderColor: c.hairline }]}>
-      <View style={styles.grow}>
-        <Text style={kit.bodyStrong}>{title}</Text>
-        <Text style={[kit.small, results[id] === 'compromised' && { color: c.error }]}>{results[id] ? statusText[results[id]] : 'Not checked'}</Text>
-      </View>
-      <View style={styles.actions}>
-        <Button compact disabled={results[id] === 'checking'} title={results[id] === 'checking' ? 'Checking…' : 'Check'} label={`Check breaches for ${title}`} onPress={() => Alert.alert('Check known breaches?', disclosure, [{ text: 'Cancel', style: 'cancel' }, { text: 'Check', onPress: () => { void check(id); } }])} />
-        {results[id] === 'compromised' ? <Button compact variant="danger" title="Change password" label={`Change breached password for ${title}`} onPress={() => onEdit(id)} /> : null}
-      </View>
-    </View>)}
+  return <Card icon="database-search-outline" title="Known breach checks (optional)" description={`${disclosure} Nothing is sent until you confirm a check.`}>
+    {entries.map(({ id, title }, index) => {
+      const result = results[id];
+      const tone = result === 'compromised' ? 'error' : result === 'no-match' ? 'success' : result === 'unknown' ? 'warning' : 'neutral';
+      return <View key={id} style={st.gap}>
+        {index > 0 ? <Divider /> : null}
+        <View style={st.item}>
+          <View style={st.grow}>
+            <Text numberOfLines={1} style={kit.title}>{title}</Text>
+            <Badge tone={tone} icon={result === 'compromised' ? 'alert-circle-outline' : result === 'no-match' ? 'check' : result === 'unknown' ? 'help-circle-outline' : 'minus'}>{result === 'compromised' ? 'Breached' : result === 'no-match' ? 'No match' : result === 'unknown' ? 'Unknown' : result === 'checking' ? 'Checking' : 'Not checked'}</Badge>
+          </View>
+          <Button compact disabled={result === 'checking'} title={result === 'checking' ? 'Checking…' : 'Check'} label={`Check breaches for ${title}`} onPress={() => Alert.alert('Check known breaches?', disclosure, [{ text: 'Cancel', style: 'cancel' }, { text: 'Check', onPress: () => { void check(id); } }])} />
+        </View>
+        {result ? <Text style={[kit.bodySmall, result === 'compromised' && { color: c.error }]}>{statusText[result]}</Text> : null}
+        {result === 'compromised' ? <Button variant="danger" icon="key-change" title="Change password" label={`Change breached password for ${title}`} onPress={() => onEdit(id)} /> : null}
+      </View>;
+    })}
   </Card>;
 }
 
-const styles = StyleSheet.create({
-  item: { gap: 10, borderTopWidth: 1, paddingTop: 12 },
-  grow: { flexShrink: 1 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-});
+const useStyles = themed(() => ({
+  gap: { gap: space.sm },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  grow: { flexGrow: 1, flexShrink: 1, gap: space.xs },
+}));
