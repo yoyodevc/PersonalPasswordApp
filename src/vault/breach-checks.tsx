@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Alert, Text, View } from 'react-native';
+import { Badge, Button, Group, themed, usePalette } from '../ui/kit';
+import { space } from '../ui/theme';
 import { checkPwnedPassword, type BreachStatus } from './pwned-passwords';
 import type { SessionSnapshot } from './session';
 
@@ -7,8 +9,8 @@ const disclosure = 'Have I Been Pwned and its network provider receive the first
 const statusText: Record<BreachStatus, string> = { checking: 'Checking…', compromised: 'Found in known breaches. Change this password.', 'no-match': 'No match in this dataset. This does not guarantee safety.', unknown: 'Unknown: the check could not be completed. Try again.' };
 
 export function BreachChecks({ snapshot, onEdit }: { snapshot: SessionSnapshot; onEdit(id: string): void }) {
-  const dark = useColorScheme() === 'dark';
-  const textStyle = [styles.text, dark && styles.darkText];
+  const { c, s: kit } = usePalette();
+  const st = useStyles();
   const currentSnapshot = useRef(snapshot);
   const generation = useRef(0);
   if (currentSnapshot.current !== snapshot) {
@@ -43,23 +45,27 @@ export function BreachChecks({ snapshot, onEdit }: { snapshot: SessionSnapshot; 
   };
   const entries = snapshot.payload.entries.filter((entry) => entry.kind !== 'note' && entry.password !== '');
   if (entries.length === 0) return null;
-  return <View style={styles.section}>
-    <Text accessibilityRole="header" style={textStyle}>Known breach checks (optional)</Text>
-    <Text style={textStyle}>{disclosure} Nothing is sent until you confirm a check.</Text>
-    {entries.map(({ id, title }) => <View key={id} style={styles.section}>
-      <Text style={textStyle}>{title}: {results[id] ? statusText[results[id]] : 'Not checked'}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Check breaches for ${title}`} disabled={results[id] === 'checking'} style={styles.button} onPress={() => Alert.alert('Check known breaches?', disclosure, [{ text: 'Cancel', style: 'cancel' }, { text: 'Check', onPress: () => { void check(id); } }])}>
-        <Text style={styles.buttonText}>{results[id] === 'checking' ? 'Checking…' : `Check ${title}`}</Text>
-      </Pressable>
-      {results[id] === 'compromised' ? <Pressable accessibilityRole="button" accessibilityLabel={`Change breached password for ${title}`} onPress={() => onEdit(id)} style={styles.button}><Text style={styles.buttonText}>Change password</Text></Pressable> : null}
-    </View>)}
-  </View>;
+  return <Group header="Known breaches" footer={`Optional. ${disclosure} Nothing is sent until you confirm a check.`}>
+    {entries.map(({ id, title }) => {
+      const result = results[id];
+      const tone = result === 'compromised' ? 'error' : result === 'no-match' ? 'success' : result === 'unknown' ? 'warning' : 'neutral';
+      return <View key={id} style={st.row}>
+        <View style={st.item}>
+          <View style={st.grow}>
+            <Text numberOfLines={1} style={kit.bodyStrong}>{title}</Text>
+            <Badge tone={tone}>{result === 'compromised' ? 'Breached' : result === 'no-match' ? 'No match' : result === 'unknown' ? 'Unknown' : result === 'checking' ? 'Checking' : 'Not checked'}</Badge>
+          </View>
+          <Button compact variant="outlined" disabled={result === 'checking'} title={result === 'checking' ? 'Checking…' : 'Check'} label={`Check breaches for ${title}`} onPress={() => Alert.alert('Check known breaches?', disclosure, [{ text: 'Cancel', style: 'cancel' }, { text: 'Check', onPress: () => { void check(id); } }])} />
+        </View>
+        {result && result !== 'checking' ? <Text style={[kit.footnote, result === 'compromised' && { color: c.error }]}>{statusText[result]}</Text> : null}
+        {result === 'compromised' ? <Button variant="danger" icon="key-change" title="Change password" label={`Change breached password for ${title}`} onPress={() => onEdit(id)} /> : null}
+      </View>;
+    })}
+  </Group>;
 }
 
-const styles = StyleSheet.create({
-  section: { gap: 8, marginTop: 12 },
-  text: { color: '#203747', fontSize: 16 },
-  darkText: { color: '#E6EEF4' },
-  button: { minHeight: 48, justifyContent: 'center', padding: 12, backgroundColor: '#0F766E', borderRadius: 10 },
-  buttonText: { color: '#FFFFFF', fontWeight: '700' },
-});
+const useStyles = themed(() => ({
+  row: { gap: space.sm, padding: space.md },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  grow: { flexGrow: 1, flexShrink: 1, gap: space.xs },
+}));

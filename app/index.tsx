@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { theme } from '../src/ui/theme';
+import { StatusBar } from 'expo-status-bar';
+import { radius, size, space, type } from '../src/ui/theme';
+import { haptics } from '../src/ui/haptics';
+import { Badge, Banner, BrandMark, Button, Card, Chip, FieldLabel, Fab, Footnote, Group, Icon, IconButton, ListItem, Monogram, NavigationBar, PageHeader, Screen, SectionHeader, SegmentedControl, Snackbar, StateView, StrengthMeter, animateNext, themed, useInputProps, usePalette } from '../src/ui/kit';
 
 import { filterEntries, type RecordInput } from '../src/vault/records';
 import { ClipboardController } from '../src/vault/clipboard';
@@ -19,12 +21,14 @@ import { nativeAutofill } from '../src/vault/native-autofill';
 import { useVaultSession } from '../src/vault/session-context';
 
 const clipboard = new ClipboardController(nativeClipboard);
+const CLIPBOARD_SECONDS = 20;
 
 export default function VaultScreen() {
   const { snapshot, busy, error, create, unlock, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, previewBackup, restoreBackup, lock, pendingRestore, setPendingRestore } = useVaultSession();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [autofillAuthPending, setAutofillAuthPending] = useState(() => nativeAutofill.hasPendingAuthentication());
+  const previousStatus = useRef(snapshot.status);
 
   useEffect(() => {
     const refreshAutofillAuth = () => setAutofillAuthPending(nativeAutofill.hasPendingAuthentication());
@@ -53,28 +57,38 @@ export default function VaultScreen() {
     });
   }, [autofillAuthPending, snapshot.status]);
 
+  useEffect(() => {
+    if (snapshot.status === 'unlocked' && (previousStatus.current === 'locked' || previousStatus.current === 'no-vault')) haptics.success();
+    previousStatus.current = snapshot.status;
+  }, [snapshot.status]);
+
+  useEffect(() => {
+    if (error && snapshot.status !== 'unlocked') haptics.error();
+  }, [error, snapshot.status]);
+
   if (snapshot.status === 'starting') return <Loading />;
   if (snapshot.status === 'no-vault') {
     return (
-      <CredentialShell title="Create your vault" subtitle="If you lose your master password, your vault cannot be recovered. Store it safely.">
+      <CredentialShell title="Create your vault" subtitle="Choose a master password. It encrypts everything you store here and can't be recovered if you forget it.">
         <PasswordInput label="Master password" value={password} onChangeText={setPassword} />
         <PasswordInput label="Confirm password" value={confirmation} onChangeText={setConfirmation} />
+        {password ? <PasswordStrength password={password} /> : null}
+        <Message error={error} />
         <Action busy={busy} title="Create vault" onPress={() => {
           void create(password, confirmation).finally(() => { setPassword(''); setConfirmation(''); });
         }} />
-        <Message error={error} />
       </CredentialShell>
     );
   }
   if (snapshot.status === 'locked') {
     return (
-      <CredentialShell title={autofillAuthPending ? 'Unlock to fill login' : 'Vault locked'} subtitle={autofillAuthPending ? 'Unlock Personal Password to return a login suggestion.' : 'Enter master password to open saved logins.'}>
+      <CredentialShell title={autofillAuthPending ? 'Unlock to fill login' : 'Vault locked'} subtitle={autofillAuthPending ? 'Unlock to send the login back to the app that asked for it.' : 'Enter your master password to continue.'}>
         <PasswordInput label="Master password" value={password} onChangeText={setPassword} />
+        <Message error={error} />
         <Action busy={busy} title="Unlock" onPress={() => {
           void unlock(password).finally(() => setPassword(''));
         }} />
-        {autofillAuthPending ? <Button title="Cancel autofill" onPress={() => { nativeAutofill.cancelAuthentication(); setAutofillAuthPending(false); }} /> : null}
-        <Message error={error} />
+        {autofillAuthPending ? <Button variant="text" title="Cancel autofill" onPress={() => { nativeAutofill.cancelAuthentication(); setAutofillAuthPending(false); }} /> : null}
       </CredentialShell>
     );
   }
@@ -82,7 +96,24 @@ export default function VaultScreen() {
 }
 
 type FormState = RecordInput;
+type Tab = 'vault' | 'security' | 'settings';
 const emptyForm: FormState = { title: '', username: '', password: '', url: '', notes: '', favorite: false };
+const navItems = [
+  { key: 'vault', title: 'Vault', icon: 'key-outline', activeIcon: 'key' },
+  { key: 'security', title: 'Security', icon: 'shield-outline', activeIcon: 'shield-check' },
+  { key: 'settings', title: 'Settings', icon: 'cog-outline', activeIcon: 'cog' },
+] as const;
+const kinds = [{ key: 'login', title: 'Login' }, { key: 'note', title: 'Secure note' }] as const;
+
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setVisible(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return visible;
+}
 
 function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, deleteEntry, changePassword, exportBackup, previewBackup, restoreBackup, lock, pendingRestore, setPendingRestore }: {
   snapshot: Extract<ReturnType<typeof useVaultSession>['snapshot'], { status: 'unlocked' }>;
@@ -100,28 +131,42 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
   pendingRestore: Uint8Array | null;
   setPendingRestore(candidate: Uint8Array | null): void;
 }) {
-  const dark = useColorScheme() === 'dark';
+  const { dark, c, s: kit } = usePalette();
+  const st = useStyles();
+  const input = useInputProps();
+  const notesInput = useInputProps(true);
+  const keyboardVisible = useKeyboardVisible();
   const [query, setQuery] = useState('');
   const scroll = useRef<ScrollView>(null);
-  const editorTop = useRef(0);
+  const { backupMessage, setBackupMessage, changeLabel } = useVaultSession();
+  const [tab, setTab] = useState<Tab>(() => pendingRestore || backupMessage ? 'settings' : 'vault');
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [revealedId, setRevealedId] = useState<string | null>(null);
+  const [showEditorPassword, setShowEditorPassword] = useState(false);
+  const [masterOpen, setMasterOpen] = useState(false);
   const [currentMaster, setCurrentMaster] = useState('');
   const [newMaster, setNewMaster] = useState('');
   const [newMasterConfirmation, setNewMasterConfirmation] = useState('');
   const [restorePassword, setRestorePassword] = useState('');
-  const { backupMessage, setBackupMessage, changeLabel } = useVaultSession();
   const [labelFilter, setLabelFilter] = useState<{ folder?: string; tag?: string }>({});
   const [renaming, setRenaming] = useState<{ kind: 'folder' | 'tag'; name: string } | null>(null);
   const [labelName, setLabelName] = useState('');
   const [tagsText, setTagsText] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [copiedAt, setCopiedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const strength = useMemo(() => form.kind === 'note' ? null : estimatePasswordStrength(form.password), [form.kind, form.password]);
   const entries = filterEntries(snapshot.payload.entries, query, favoritesOnly, labelFilter);
   const folders = [...new Set(snapshot.payload.entries.flatMap((entry) => entry.folder ? [entry.folder] : []))].sort();
   const tags = [...new Set(snapshot.payload.entries.flatMap((entry) => entry.tags ?? []))].sort();
+  const noun = form.kind === 'note' ? 'secure note' : 'login';
+  const filtering = query !== '' || favoritesOnly || !!labelFilter.folder || !!labelFilter.tag;
+  const clipboardSeconds = copiedAt === null ? 0 : Math.max(0, CLIPBOARD_SECONDS - Math.floor((now - copiedAt) / 1000));
+
   const editLabel = (kind: 'folder' | 'tag', name: string, replacement: string | null) => {
     try {
       const next = replacement?.trim() ?? null;
@@ -147,16 +192,56 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
     });
     return () => subscription.remove();
   }, []);
+  useEffect(() => {
+    if (copiedAt === null) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [copiedAt]);
+  useEffect(() => {
+    if (copiedAt !== null && clipboardSeconds === 0) setCopiedAt(null);
+  }, [copiedAt, clipboardSeconds]);
+
+  const changeTab = (next: Tab) => {
+    animateNext();
+    setTab(next);
+    if (next !== 'vault') setEditorOpen(false);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+
+  const openEditor = (id?: string) => {
+    const entry = id ? snapshot.payload.entries.find((candidate) => candidate.id === id) : undefined;
+    if (id && !entry) return;
+    animateNext();
+    setEditingId(entry ? entry.id : null);
+    setForm(entry ?? emptyForm);
+    setTagsText((entry?.tags ?? []).join(', '));
+    setFormError(null);
+    setShowEditorPassword(false);
+    setTab('vault');
+    setEditorOpen(true);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+
+  const closeEditor = () => {
+    animateNext();
+    setEditingId(null);
+    setForm(emptyForm);
+    setTagsText('');
+    setFormError(null);
+    setEditorOpen(false);
+  };
 
   const submit = () => {
     try {
       const input = { ...form, tags: tagsText.split(',') };
       if (editingId) updateEntry(editingId, input);
       else addEntry(input);
+      animateNext();
       setForm(emptyForm);
       setTagsText('');
       setEditingId(null);
       setFormError(null);
+      setEditorOpen(false);
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : 'Invalid record');
     }
@@ -172,113 +257,202 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
     }
   };
 
-  return (
-    <SafeAreaView style={[styles.safe, styles.background, dark && styles.darkScreen]}>
-    <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <ScrollView ref={scroll} accessibilityLabel="Vault record list and editor" contentContainerStyle={[styles.content, dark && styles.darkScreen]} keyboardShouldPersistTaps="handled">
-      <Text accessibilityRole="header" style={[styles.title, styles.vaultTitle, dark && styles.darkTitle]}>Your vault</Text>
-      <Button title="Account" onPress={() => router.push('/account')} />
-      <Button title="Sync encrypted vault" onPress={() => router.push('/sync')} />
-      <Text style={[styles.small, dark && styles.darkText]}>{snapshot.payload.entries.length} records · {snapshot.dirty ? 'Unsaved changes' : 'All changes saved'}</Text>
-      <View style={styles.toolbar}>
-        <TextInput accessibilityLabel="Search records" placeholder="Search records" placeholderTextColor={dark ? theme.dark.border : theme.light.border} selectionColor={dark ? theme.dark.progress : theme.light.progress} style={[styles.input, dark && styles.darkInput]} value={query} onChangeText={setQuery} />
-        <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorites only</Text><Switch style={styles.switch} accessibilityLabel="Show favorite records only" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={favoritesOnly} onValueChange={setFavoritesOnly} /></View>
-      </View>
-      <SecurityDashboard snapshot={snapshot} busy={busy} onEdit={(id) => {
-        const entry = snapshot.payload.entries.find((candidate) => candidate.id === id);
-        if (!entry) return;
-        setEditingId(id);
-        setForm(entry);
-        setTagsText((entry.tags ?? []).join(', '));
-        scroll.current?.scrollTo({ y: editorTop.current, animated: true });
-      }} />
-      <View style={[styles.panel, dark && styles.darkRow]}>
-        <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Folders and tags</Text>
-        <Text style={[styles.small, dark && styles.darkText]}>Create labels in the record editor. Rename or remove them here, then save changes.</Text>
-        {([['folder', folders], ['tag', tags]] as const).map(([kind, names]) => names.map((name) => (
-          <View key={`${kind}:${name}`}>
-            <Text style={[styles.body, dark && styles.darkText]}>{kind === 'folder' ? 'Folder' : 'Tag'}: {name}</Text>
-            <Button title={`${labelFilter[kind] === name ? 'Clear' : 'Filter'} ${kind}: ${name}`} onPress={() => setLabelFilter((current) => ({ ...current, [kind]: current[kind] === name ? undefined : name }))} />
-            <Button title={`Rename ${kind}: ${name}`} onPress={() => { setRenaming({ kind, name }); setLabelName(name); }} />
-            <Button title={`Remove ${kind}: ${name}`} onPress={() => editLabel(kind, name, null)} />
-          </View>
-        )))}
-        {renaming ? <View>
-          <Text style={[styles.label, dark && styles.darkText]}>New label name</Text>
-          <TextInput accessibilityLabel="New label name" value={labelName} onChangeText={setLabelName} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
-          <Button title="Apply label rename" onPress={() => editLabel(renaming.kind, renaming.name, labelName)} />
-          <Button title="Cancel label rename" onPress={() => setRenaming(null)} />
-        </View> : null}
-      </View>
-      {entries.length === 0 ? <Text style={[styles.subtitle, dark && styles.darkText]}>No matching records.</Text> : entries.map((entry) => (
-        <View key={entry.id} style={[styles.row, dark && styles.darkRow]}>
-          <View style={styles.rowText}><Text accessibilityRole="header" style={[styles.rowTitle, dark && styles.darkTitle]}>{entry.title}</Text><Text style={[styles.body, dark && styles.darkText]}>{entry.kind === 'note' ? 'Secure note' : entry.username || 'No username'}</Text><Text style={[styles.body, dark && styles.darkText]}>{entry.kind === 'note' ? 'Body' : 'Password'}: {revealedId === entry.id ? (entry.kind === 'note' ? entry.notes : entry.password) : '••••••••'}</Text></View>
-          <View style={styles.rowButtons}>
-            <Button title={revealedId === entry.id ? 'Hide' : 'Reveal'} onPress={() => setRevealedId(revealedId === entry.id ? null : entry.id)} />
-            {revealedId === entry.id && entry.kind !== 'note' ? <Button title="Copy" onPress={() => { void clipboard.copy(entry.password).catch(() => setFormError('Unable to copy password')); }} /> : null}
-            <Button title="Edit" onPress={() => { setEditingId(entry.id); setForm(entry); setTagsText((entry.tags ?? []).join(', ')); }} />
-            <Button tone="danger" title="Delete" onPress={() => Alert.alert(entry.kind === 'note' ? 'Delete secure note?' : 'Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
-          </View>
-        </View>
-      ))}
-      <View collapsable={false} onLayout={(event) => { editorTop.current = event.nativeEvent.layout.y; }} style={[styles.panel, dark && styles.darkRow]}>
-      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>{editingId ? 'Edit' : 'Add'} {form.kind === 'note' ? 'secure note' : 'login'}</Text>
-      {!editingId ? <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Secure note</Text><Switch style={styles.switch} accessibilityLabel="Create a secure note" value={form.kind === 'note'} onValueChange={(note) => setForm((current) => ({ ...current, kind: note ? 'note' : 'login', username: '', password: '', url: '' }))} /></View> : null}
+  const copy = (secret: string) => {
+    void clipboard.copy(secret).then(() => {
+      haptics.success();
+      setNow(Date.now());
+      setCopiedAt(Date.now());
+    }).catch(() => setFormError('Unable to copy password'));
+  };
+
+  const fieldName = (field: 'title' | 'username' | 'password' | 'url' | 'notes') => field === 'url' ? 'Website' : field === 'notes' && form.kind === 'note' ? 'Note' : field[0].toUpperCase() + field.slice(1);
+
+  const editor = <>
+    <PageHeader title={`${editingId ? 'Edit' : 'New'} ${noun}`} right={<IconButton icon="close" label={editingId ? 'Cancel edit' : 'Cancel'} onPress={closeEditor} />} />
+    {!editingId ? <SegmentedControl options={kinds} value={form.kind === 'note' ? 'note' : 'login'} onChange={(kind) => {
+      if ((form.kind === 'note') === (kind === 'note')) return;
+      setForm((current) => ({ ...current, kind, username: '', password: '', url: '' }));
+    }} /> : null}
+    <Card>
       {(['title', 'username', 'password', 'url', 'notes'] as const).filter((field) => form.kind !== 'note' || field === 'title' || field === 'notes').map((field) => (
-        <View key={field} style={styles.field}>
-          <Text style={[styles.label, dark && styles.darkText]}>{field === 'url' ? 'Website' : field[0].toUpperCase() + field.slice(1)}</Text>
-          <TextInput
+        <View key={field} style={st.field}>
+          <FieldLabel>{fieldName(field)}</FieldLabel>
+          {field === 'password' ? <>
+            <InputRow>
+              <TextInput
+                style={st.inputInner}
+                placeholderTextColor={c.border}
+                selectionColor={c.accent}
+                accessibilityLabel="password"
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder="Password"
+                secureTextEntry={!showEditorPassword}
+                value={form.password}
+                onChangeText={(value) => setForm((current) => ({ ...current, password: value }))}
+              />
+              <IconButton icon={showEditorPassword ? 'eye-off-outline' : 'eye-outline'} label={showEditorPassword ? 'Hide password' : 'Show password'} onPress={() => setShowEditorPassword(!showEditorPassword)} />
+            </InputRow>
+            <Button variant="text" compact icon="dice-multiple-outline" title="Generate password" style={st.start} onPress={() => { void makePassword(); }} />
+            {strength ? <View style={st.field}>
+              <StrengthMeter score={strength.score} label={strength.label} />
+              {strength.warning ? <Text style={kit.footnote}>{strength.warning}</Text> : null}
+              {strength.suggestions.map((suggestion) => <Text key={suggestion} style={kit.footnote}>{suggestion}</Text>)}
+              <Text style={kit.footnote}>Estimated on this device. Not a guarantee.{strength.limited ? ' Only the first 256 characters are checked.' : ''}</Text>
+            </View> : null}
+          </> : <TextInput
+            {...(field === 'notes' ? notesInput : input)}
             accessibilityLabel={form.kind === 'note' && field === 'notes' ? 'Note body' : field}
             autoCapitalize="none"
             autoCorrect={false}
             multiline={field === 'notes'}
-            placeholder={form.kind === 'note' && field === 'notes' ? 'Note body' : field[0].toUpperCase() + field.slice(1)}
-            placeholderTextColor={dark ? theme.dark.border : theme.light.border}
-            selectionColor={dark ? '#5EEAD4' : '#0F766E'}
-            secureTextEntry={field === 'password'}
-            style={[styles.input, dark && styles.darkInput, field === 'notes' && styles.notes]}
+            keyboardType={field === 'url' ? 'url' : field === 'username' ? 'email-address' : 'default'}
+            placeholder={form.kind === 'note' && field === 'notes' ? 'Write something private' : field === 'url' ? 'example.com' : field === 'title' ? (form.kind === 'note' ? 'Wi-Fi details' : 'Bank, email, work…') : field === 'notes' ? 'Optional' : 'name@example.com'}
             value={form[field]}
             onChangeText={(value) => setForm((current) => ({ ...current, [field]: value }))}
-          />
-          {field === 'password' ? <Button title="Generate password" onPress={() => { void makePassword(); }} /> : null}
-          {field === 'password' && strength ? <View>
-            <Text style={[styles.body, dark && styles.darkText]}>Strength: {strength.label}</Text>
-            {strength.warning ? <Text style={[styles.small, dark && styles.darkText]}>{strength.warning}</Text> : null}
-            {strength.suggestions.map((suggestion) => <Text key={suggestion} style={[styles.small, dark && styles.darkText]}>{suggestion}</Text>)}
-            <Text style={[styles.small, dark && styles.darkText]}>Local estimate, not a guarantee.{strength.limited ? ' Uses the first 256 characters.' : ''}</Text>
-          </View> : null}
+          />}
         </View>
       ))}
-      <View style={styles.switchRow}><Text style={[styles.body, dark && styles.darkText]}>Favorite</Text><Switch style={styles.switch} accessibilityLabel="Favorite record" trackColor={{ false: '#526777', true: '#0F766E' }} thumbColor="#FFFFFF" value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} /></View>
-      <Message error={formError} />
-      <Text style={[styles.label, dark && styles.darkText]}>Folder (optional)</Text>
-      <TextInput accessibilityLabel="Folder" placeholder="Folder (optional)" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={form.folder ?? ''} onChangeText={(folder) => setForm((current) => ({ ...current, folder }))} maxLength={64} style={[styles.input, dark && styles.darkInput]} />
-      <Text style={[styles.label, dark && styles.darkText]}>Tags, separated by commas</Text>
-      <TextInput accessibilityLabel="Tags" placeholder="Tags, separated by commas" placeholderTextColor={dark ? theme.dark.border : theme.light.border} value={tagsText} onChangeText={setTagsText} style={[styles.input, dark && styles.darkInput]} />
-      <Button tone="primary" title={`${editingId ? 'Update' : 'Add'} ${form.kind === 'note' ? 'secure note' : 'login'}`} onPress={submit} />
-      {editingId ? <Button title="Cancel edit" onPress={() => { setEditingId(null); setForm(emptyForm); setTagsText(''); }} /> : null}
+    </Card>
+    <Group header="Organize">
+      <View style={st.groupForm}>
+        <View style={st.field}>
+          <FieldLabel>Folder</FieldLabel>
+          <TextInput {...input} accessibilityLabel="Folder" placeholder="None" value={form.folder ?? ''} onChangeText={(folder) => setForm((current) => ({ ...current, folder }))} maxLength={64} />
+        </View>
+        <View style={st.field}>
+          <FieldLabel>Tags</FieldLabel>
+          <TextInput {...input} accessibilityLabel="Tags" placeholder="Separate with commas" value={tagsText} onChangeText={setTagsText} />
+        </View>
       </View>
-      <Message error={error} />
-      <Action busy={busy} title={snapshot.dirty ? 'Save changes' : 'Saved'} onPress={() => { void save(); }} />
-      <AutofillControls />
-      <View collapsable={false} style={[styles.panel, dark && styles.darkRow]}>
-      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Change master password</Text>
-      <Text style={[styles.small, dark && styles.darkText]}>Save changes first. Older backups may still need the old password; changing it does not revoke copied vaults.</Text>
-      <PasswordInput label="Current master password" value={currentMaster} onChangeText={setCurrentMaster} />
-      <PasswordInput label="New master password" value={newMaster} onChangeText={setNewMaster} />
-      <PasswordInput label="Confirm new master password" value={newMasterConfirmation} onChangeText={setNewMasterConfirmation} />
-      <Button title="Change master password" onPress={() => {
-        void changePassword(currentMaster, newMaster, newMasterConfirmation).finally(() => {
-          setCurrentMaster('');
-          setNewMaster('');
-          setNewMasterConfirmation('');
-        });
-      }} />
-      </View>
-      <View collapsable={false} style={[styles.panel, dark && styles.darkRow]}>
-      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Encrypted backup</Text>
-      <Text style={[styles.small, dark && styles.darkText]}>Only encrypted data is exported. Save changes first. Your chosen storage provider may save it online.</Text>
-      <Button title="Export backup" onPress={() => {
+      <ListItem icon={form.favorite ? 'star' : 'star-outline'} title="Favorite" trailing={<Switch accessibilityLabel="Favorite record" trackColor={{ false: c.outline, true: c.accent }} thumbColor={dark ? c.text : c.surface} value={form.favorite} onValueChange={(favorite) => setForm((current) => ({ ...current, favorite }))} />} />
+    </Group>
+    <Message error={formError} />
+    <Button variant="filled" title={`${editingId ? 'Save' : 'Add'} ${noun}`} onPress={submit} />
+  </>;
+
+  const total = snapshot.payload.entries.length;
+  const headerActions = <View style={st.headerActions}>
+    {busy ? <ActivityIndicator style={st.working} color={c.progress} accessibilityLabel="Working" /> : snapshot.dirty ? <Button variant="filled" compact title="Save changes" onPress={() => { void save(); }} /> : <SaveState title="Saved" />}
+    <IconButton icon="lock-outline" label="Lock vault" onPress={lock} />
+  </View>;
+
+  const vaultTab = <>
+    <PageHeader title="Vault" description={total === 0 ? undefined : `${filtering ? `${entries.length} of ${total}` : total} ${total === 1 && !filtering ? 'item' : 'items'}${snapshot.dirty ? ' · Unsaved changes' : ''}`} right={headerActions} />
+    <Message error={error} />
+    <Message error={formError} />
+    {total > 0 ? <>
+    <InputRow>
+      <Icon name="magnify" style={st.searchIcon} />
+      <TextInput style={st.inputInner} placeholderTextColor={c.border} selectionColor={c.accent} accessibilityLabel="Search records" placeholder="Search" value={query} onChangeText={setQuery} autoCapitalize="none" autoCorrect={false} />
+      {query ? <IconButton icon="close-circle" label="Clear search" onPress={() => setQuery('')} /> : null}
+    </InputRow>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.chipStrip} contentContainerStyle={st.chips} keyboardShouldPersistTaps="handled">
+      <Chip role="switch" icon={favoritesOnly ? 'star' : 'star-outline'} title="Favorites" label="Show favorite records only" selected={favoritesOnly} onPress={() => setFavoritesOnly(!favoritesOnly)} />
+      {([['folder', folders], ['tag', tags]] as const).map(([kind, names]) => names.map((name) => (
+        <Chip key={`${kind}:${name}`} icon={kind === 'folder' ? 'folder-outline' : 'pound'} title={name} label={`${labelFilter[kind] === name ? 'Clear' : 'Filter'} ${kind}: ${name}`} selected={labelFilter[kind] === name} onPress={() => setLabelFilter((current) => ({ ...current, [kind]: current[kind] === name ? undefined : name }))} />
+      )))}
+    </ScrollView>
+    </> : null}
+    {entries.length === 0 ? (total === 0
+      ? <StateView icon="key-outline" title="Your vault is empty" message="Logins and secure notes you add are encrypted and stay on this device." action={<Button variant="filled" compact icon="plus" title="Add a login" onPress={() => openEditor()} />} />
+      : <StateView icon="magnify" title="No matching records." message="Try a different search or clear the filters." action={<Button variant="text" compact title="Clear filters" onPress={() => { setQuery(''); setFavoritesOnly(false); setLabelFilter({}); }} />} />)
+      : <View style={kit.groupBody}>
+        {entries.map((entry, index) => {
+          const expanded = expandedId === entry.id;
+          const revealed = revealedId === entry.id;
+          const note = entry.kind === 'note';
+          const subtitle = note ? 'Secure note' : entry.username || 'No username';
+          return (
+            <View key={entry.id}>
+              {index > 0 ? <View style={st.rowSeparator} /> : null}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${entry.title}, ${subtitle}${entry.favorite ? ', favorite' : ''}`}
+                accessibilityState={{ expanded }}
+                onPress={() => { animateNext(); setExpandedId(expanded ? null : entry.id); if (expanded) setRevealedId(null); }}
+                style={({ pressed }) => [st.row, pressed && { backgroundColor: c.fillPressed }]}>
+                <Monogram name={entry.title} icon={note ? 'note-text-outline' : undefined} />
+                <View style={st.grow}>
+                  <Text numberOfLines={1} style={kit.bodyStrong}>{entry.title}</Text>
+                  <Text numberOfLines={1} style={kit.footnote}>{subtitle}</Text>
+                </View>
+                {entry.favorite ? <Icon name="star" small color={c.warning} /> : null}
+                <Icon name={expanded ? 'chevron-up' : 'chevron-down'} small color={c.outline} />
+              </Pressable>
+              {expanded ? <View style={st.detail}>
+                <View style={st.secret}>
+                  <View style={st.secretText}>
+                    <Text style={kit.footnote}>{note ? 'Note' : 'Password'}</Text>
+                    <Text selectable={false} style={revealed ? kit.mono : kit.body}>{revealed ? (note ? entry.notes : entry.password) : '••••••••••••'}</Text>
+                  </View>
+                  <IconButton icon={revealed ? 'eye-off-outline' : 'eye-outline'} label={revealed ? 'Hide' : 'Reveal'} onPress={() => setRevealedId(revealed ? null : entry.id)} />
+                  {revealed && !note ? <IconButton icon="content-copy" label="Copy" onPress={() => copy(entry.password)} /> : null}
+                </View>
+                {!note && entry.url ? <View style={st.meta}>
+                  <Text style={kit.footnote}>Website</Text>
+                  <Text numberOfLines={1} style={kit.body}>{entry.url}</Text>
+                </View> : null}
+                {entry.folder || entry.tags?.length ? <View style={st.badges}>
+                  {entry.folder ? <Badge>{entry.folder}</Badge> : null}
+                  {(entry.tags ?? []).map((tag) => <Badge key={tag}>{`#${tag}`}</Badge>)}
+                </View> : null}
+                <View style={st.actions}>
+                  <Button compact variant="outlined" icon="pencil-outline" title="Edit" onPress={() => openEditor(entry.id)} />
+                  <Button compact variant="dangerText" title="Delete" onPress={() => Alert.alert(note ? 'Delete secure note?' : 'Delete login?', entry.title, [{ text: 'Cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteEntry(entry.id) }])} />
+                </View>
+              </View> : null}
+            </View>
+          );
+        })}
+      </View>}
+  </>;
+
+  const labels = ([['folder', folders], ['tag', tags]] as const).flatMap(([kind, names]) => names.map((name) => ({ kind, name })));
+  const settingsTab = <>
+    <PageHeader title="Settings" right={headerActions} />
+    <Message error={error} />
+    <Message error={formError} />
+    <Group header="Account">
+      <ListItem icon="account-circle-outline" title="Account" supporting="Sign in, authenticator and devices" onPress={() => router.push('/account')} />
+      <ListItem icon="cloud-sync-outline" title="Sync" supporting="Upload or restore your encrypted vault" onPress={() => router.push('/sync')} />
+    </Group>
+    <AutofillControls />
+    <Group header="Folders and tags" footer="Add folders and tags when you edit an item. Rename or remove them here, then save.">
+      {labels.length === 0 ? <ListItem title="No folders or tags yet" trailing="none" /> : null}
+      {labels.map(({ kind, name }) => (
+        <ListItem key={`${kind}:${name}`} icon={kind === 'folder' ? 'folder-outline' : 'pound'} title={name} supporting={kind === 'folder' ? 'Folder' : 'Tag'} trailing={<View style={st.rowActions}>
+          <IconButton icon="pencil-outline" label={`Rename ${kind}: ${name}`} onPress={() => { setRenaming({ kind, name }); setLabelName(name); }} />
+          <IconButton icon="trash-can-outline" label={`Remove ${kind}: ${name}`} onPress={() => editLabel(kind, name, null)} />
+        </View>} />
+      ))}
+      {renaming ? <View key="rename" style={st.groupForm}>
+        <FieldLabel>{`Rename ${renaming.kind} “${renaming.name}”`}</FieldLabel>
+        <TextInput {...input} accessibilityLabel="New label name" value={labelName} onChangeText={setLabelName} maxLength={64} />
+        <View style={st.actions}>
+          <Button variant="filled" compact title="Rename" label="Apply label rename" onPress={() => editLabel(renaming.kind, renaming.name, labelName)} />
+          <Button variant="text" compact title="Cancel" label="Cancel label rename" onPress={() => setRenaming(null)} />
+        </View>
+      </View> : null}
+    </Group>
+    <Group header="Security" footer={masterOpen ? 'Save your changes first. Older backups still open with the old password, and copies of the vault made before are not affected.' : undefined}>
+      <ListItem icon="form-textbox-password" title="Change master password" state={{ expanded: masterOpen }} trailing={<Icon name={masterOpen ? 'chevron-up' : 'chevron-down'} small color={c.outline} />} onPress={() => { animateNext(); setMasterOpen(!masterOpen); }} />
+      {masterOpen ? <View key="master" style={st.groupForm}>
+        <PasswordInput label="Current master password" value={currentMaster} onChangeText={setCurrentMaster} />
+        <PasswordInput label="New master password" value={newMaster} onChangeText={setNewMaster} />
+        <PasswordInput label="Confirm new master password" value={newMasterConfirmation} onChangeText={setNewMasterConfirmation} />
+        {newMaster ? <PasswordStrength password={newMaster} /> : null}
+        <Button variant="filled" title="Update master password" onPress={() => {
+          void changePassword(currentMaster, newMaster, newMasterConfirmation).finally(() => {
+            setCurrentMaster('');
+            setNewMaster('');
+            setNewMasterConfirmation('');
+          });
+        }} />
+      </View> : null}
+    </Group>
+    <Group header="Backup" footer="Backups are encrypted with your master password. The storage you pick may keep a copy online.">
+      <ListItem icon="tray-arrow-up" title="Export encrypted backup" trailing="none" onPress={() => {
         setBackupMessage(null);
         if (snapshot.dirty) {
           setBackupMessage('Save changes first');
@@ -289,10 +463,11 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
           return nativeBackupDocuments.write(backup);
         }).catch(() => setBackupMessage('Export failed. A partial file may remain; delete it and retry.'));
       }} />
-      <PasswordInput label="Backup master password" value={restorePassword} onChangeText={setRestorePassword} />
-      <Button title={pendingRestore ? 'Restore selected backup' : 'Choose backup'} onPress={() => {
-        setBackupMessage(null);
-        if (pendingRestore) {
+      {pendingRestore ? <View key="restore" style={st.groupForm}>
+        <Banner tone="warning" text="A backup file is selected. Enter the password it was made with to restore it." />
+        <PasswordInput label="Backup master password" value={restorePassword} onChangeText={setRestorePassword} />
+        <Button variant="filled" title="Restore selected backup" onPress={() => {
+          setBackupMessage(null);
           void previewBackup(restorePassword, pendingRestore).then((preview) => {
             if (!preview) return;
             Alert.alert('Replace vault?', `${preview.recordCount} records · ${new Date(preview.updatedUtc).toLocaleString()}. Current saved vault will be kept for recovery. Unsaved changes will be discarded. The backup password becomes your master password.`, [
@@ -302,28 +477,58 @@ function VaultUnlocked({ snapshot, busy, error, save, addEntry, updateEntry, del
               } },
             ]);
           }).finally(() => setRestorePassword(''));
-          return;
-        }
+        }} />
+        <Button variant="text" title="Discard selected backup" onPress={() => setPendingRestore(null)} />
+      </View> : <ListItem icon="tray-arrow-down" title="Restore from backup" trailing="none" onPress={() => {
+        setBackupMessage(null);
         lock();
         void nativeBackupDocuments.read().then((candidate) => {
           if (candidate) setPendingRestore(candidate);
         }).catch(() => {
           setBackupMessage('Unable to read backup');
         });
-      }} />
-      {pendingRestore ? <Button title="Discard selected backup" onPress={() => setPendingRestore(null)} /> : null}
-      {backupMessage ? <Text accessibilityRole="alert" style={[styles.small, dark && styles.darkText]}>{backupMessage}</Text> : null}
-      </View>
-      <Button title="Lock vault" onPress={lock} />
-      <StatusBar style={dark ? 'light' : 'dark'} />
-    </ScrollView>
-    </KeyboardAvoidingView>
-    </SafeAreaView>
+      }} />}
+    </Group>
+    {backupMessage ? <Banner alert text={backupMessage} /> : null}
+    <View style={st.trust}>
+      <Icon name="lock-outline" small />
+      <Text style={[kit.footnote, st.grow]}>Encrypted on this device with Argon2id and AES‑256‑GCM. Sync only ever sends encrypted data.</Text>
+    </View>
+  </>;
+
+  return (
+    <Screen
+      scrollRef={scroll}
+      keyboardBehavior="height"
+      scrollProps={{ accessibilityLabel: 'Vault record list and editor' }}
+      footer={keyboardVisible ? null : <NavigationBar items={navItems} value={tab} onChange={changeTab} />}
+      overlay={<>
+        {tab === 'vault' && !editorOpen && !keyboardVisible && copiedAt === null && total > 0 ? <Fab icon="plus" label="New item" onPress={() => openEditor()} /> : null}
+        <Snackbar message={copiedAt === null ? null : 'Password copied'} detail={`Clipboard clears in ${clipboardSeconds}s`} action={<Button variant="text" compact title="Hide" label="Hide copy notice" style={st.snackAction} onPress={() => setCopiedAt(null)} />} />
+      </>}>
+      {tab === 'vault' ? (editorOpen ? editor : vaultTab) : null}
+      {tab === 'security' ? <>
+        <PageHeader title="Security" right={headerActions} />
+        <Message error={error} />
+        <SecurityDashboard snapshot={snapshot} busy={busy} onEdit={openEditor} />
+      </> : null}
+      {tab === 'settings' ? settingsTab : null}
+    </Screen>
+  );
+}
+
+function SaveState({ title }: { title: string }) {
+  const { c, s } = usePalette();
+  const st = useStyles();
+  return (
+    <View accessible accessibilityLabel="All changes saved" style={st.saveState}>
+      <Icon name="check" small color={c.success} />
+      <Text style={s.footnoteStrong}>{title}</Text>
+    </View>
   );
 }
 
 function AutofillControls() {
-  const dark = useColorScheme() === 'dark';
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -337,119 +542,125 @@ function AutofillControls() {
 
   if (Platform.OS !== 'android') return null;
   return (
-    <View style={[styles.panel, dark && styles.darkRow]}>
-      <Text accessibilityRole="header" style={[styles.section, dark && styles.darkTitle]}>Password autofill</Text>
-      <Text style={[styles.small, dark && styles.darkText]}>{enabled ? 'Enabled. Android can suggest saved logins above the keyboard.' : 'Enable this app as Android’s autofill service to get login suggestions above the keyboard.'}</Text>
-      <Button title={enabled ? 'Autofill settings' : 'Enable password autofill'} onPress={() => { void nativeAutofill.openSettings(); }} />
-    </View>
+    <Group header="Autofill" footer={enabled ? 'Android suggests your saved logins above the keyboard.' : 'Set Personal Password as your autofill service to get login suggestions above the keyboard.'}>
+      <ListItem icon="form-textbox" title="Password autofill" value={enabled ? 'On' : 'Off'} label={enabled ? 'Autofill settings' : 'Enable password autofill'} onPress={() => { void nativeAutofill.openSettings(); }} />
+    </Group>
   );
 }
 
 function Loading() {
-  const dark = useColorScheme() === 'dark';
-  return <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}><ActivityIndicator color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Loading vault" /><StatusBar style={dark ? 'light' : 'dark'} /></SafeAreaView>;
-}
-
-function CredentialShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
-  const dark = useColorScheme() === 'dark';
+  const { dark, c, s } = usePalette();
+  const st = useStyles();
   return (
-    <SafeAreaView style={[styles.screen, dark && styles.darkScreen]}>
-      <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.credentialContent} keyboardShouldPersistTaps="handled">
-      <Text style={[styles.eyebrow, dark && styles.darkText]}>PERSONAL PASSWORD</Text>
-      <Text accessibilityRole="header" style={[styles.title, dark && styles.darkTitle]}>{title}</Text>
-      <Text style={[styles.subtitle, dark && styles.darkText]}>{subtitle}</Text>
-      <Button title="Account" onPress={() => router.push('/account')} />
-      <View style={[styles.form, styles.panel, dark && styles.darkRow]}>{children}</View>
-      </ScrollView>
-      </KeyboardAvoidingView>
+    <SafeAreaView style={[s.safe, st.loading]}>
+      <BrandMark large />
+      <ActivityIndicator color={c.progress} accessibilityLabel="Loading vault" />
       <StatusBar style={dark ? 'light' : 'dark'} />
     </SafeAreaView>
   );
 }
 
-function PasswordInput({ label, value, onChangeText }: { label: string; value: string; onChangeText(value: string): void }) {
-  const dark = useColorScheme() === 'dark';
+function CredentialShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  const { s } = usePalette();
+  const st = useStyles();
   return (
-    <View style={styles.field}>
-    <Text style={[styles.label, dark && styles.darkText]}>{label}</Text>
-    <TextInput
-      accessibilityLabel={label}
-      autoCapitalize="none"
-      autoCorrect={false}
-      placeholderTextColor={dark ? theme.dark.border : theme.light.border}
-      selectionColor={dark ? '#5EEAD4' : '#0F766E'}
-      secureTextEntry
-      style={[styles.input, dark && styles.darkInput]}
-      value={value}
-      onChangeText={onChangeText}
-    />
+    <Screen centered>
+      <View style={st.hero}>
+        <BrandMark large />
+        <View style={st.heroText}>
+          <Text accessibilityRole="header" style={s.largeTitle}>{title}</Text>
+          <Text style={s.secondary}>{subtitle}</Text>
+        </View>
+      </View>
+      <View style={st.form}>{children}</View>
+      <View style={st.shellFooter}>
+        <Button variant="text" compact icon="account-circle-outline" title="Account and sync" style={st.start} onPress={() => router.push('/account')} />
+        <View style={st.trust}>
+          <Icon name="lock-outline" small />
+          <Text style={[s.footnote, st.grow]}>Encrypted on this device with Argon2id and AES‑256‑GCM.</Text>
+        </View>
+      </View>
+    </Screen>
+  );
+}
+
+function InputRow({ children }: { children: ReactNode }) {
+  const st = useStyles();
+  return <View style={st.inputRow}>{children}</View>;
+}
+
+function PasswordInput({ label, value, onChangeText }: { label: string; value: string; onChangeText(value: string): void }) {
+  const { c } = usePalette();
+  const st = useStyles();
+  const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={st.field}>
+      <FieldLabel>{label}</FieldLabel>
+      <View style={[st.inputRow, focused && st.inputFocused]}>
+        <TextInput
+          style={st.inputInner}
+          placeholderTextColor={c.border}
+          selectionColor={c.accent}
+          accessibilityLabel={label}
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry={!visible}
+          value={value}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChangeText={onChangeText}
+        />
+        <IconButton icon={visible ? 'eye-off-outline' : 'eye-outline'} label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`} onPress={() => setVisible(!visible)} />
+      </View>
     </View>
   );
 }
 
-function Button({ title, onPress, tone = 'secondary' }: { title: string; onPress(): void; tone?: 'primary' | 'secondary' | 'danger' }) {
-  const dark = useColorScheme() === 'dark';
-  const [focused, setFocused] = useState(false);
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} focusable onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={onPress} style={({ pressed }) => [styles.button, dark && styles.darkButton, tone === 'primary' && styles.primaryButton, pressed && styles.pressedButton, focused && (tone === 'primary' ? styles.focusedPrimaryButton : dark ? styles.darkFocusedButton : styles.focusedButton)]}>
-      <Text style={[styles.buttonText, dark && styles.darkButtonText, tone === 'danger' && (dark ? styles.darkError : styles.error), tone === 'primary' && styles.primaryButtonText]}>{title}</Text>
-    </Pressable>
-  );
+function PasswordStrength({ password }: { password: string }) {
+  const strength = useMemo(() => estimatePasswordStrength(password), [password]);
+  return strength ? <StrengthMeter score={strength.score} label={strength.label} /> : null;
 }
 
 function Action({ busy, title, onPress }: { busy: boolean; title: string; onPress(): void }) {
-  const dark = useColorScheme() === 'dark';
-  return busy ? <ActivityIndicator style={styles.working} color={dark ? theme.dark.progress : theme.light.progress} accessibilityLabel="Working" /> : <Button tone="primary" title={title} onPress={onPress} />;
+  const { c } = usePalette();
+  const st = useStyles();
+  return busy ? <ActivityIndicator style={st.working} color={c.progress} accessibilityLabel="Working" /> : <Button variant="filled" title={title} onPress={onPress} />;
 }
 
 function Message({ error }: { error: string | null }) {
-  const dark = useColorScheme() === 'dark';
-  return error ? <Text accessibilityRole="alert" style={[styles.error, dark && styles.darkError]}>{error}</Text> : null;
+  const { c } = usePalette();
+  return error ? <Banner alert tone="error" textColor={c.error} text={error} /> : null;
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1 },
-  background: { backgroundColor: theme.light.background },
-  screen: { flex: 1, backgroundColor: theme.light.background, padding: 24 },
-  content: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 16, padding: 20, paddingBottom: 48 },
-  credentialContent: { flexGrow: 1, justifyContent: 'center', width: '100%', maxWidth: 480, alignSelf: 'center', paddingVertical: 32 },
-  eyebrow: { color: '#486581', fontSize: 12, fontWeight: '700', letterSpacing: 2, textAlign: 'center', marginBottom: 16 },
-  vaultTitle: { textAlign: 'left', marginTop: 16 },
-  body: { color: '#334E68', fontSize: 15, lineHeight: 22 },
-  label: { color: '#334E68', fontSize: 14, fontWeight: '600' },
-  title: { color: '#102A43', fontSize: 28, fontWeight: '700', textAlign: 'center' },
-  subtitle: { color: '#486581', fontSize: 16, lineHeight: 24, marginTop: 12, textAlign: 'center' },
-  form: { gap: 16, marginTop: 32 },
-  panel: { backgroundColor: '#FFFFFF', borderColor: '#D9E2EC', borderWidth: 1, borderRadius: 12, padding: 20, gap: 16 },
-  input: { color: '#102A43', backgroundColor: '#FFFFFF', borderColor: '#71869A', borderRadius: 8, borderWidth: 1, fontSize: 16, minHeight: 52, paddingHorizontal: 14, paddingVertical: 12 },
-  field: { gap: 8 },
-  notes: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top' },
-  toolbar: { gap: 8 },
-  switchRow: { minHeight: 48, gap: 12, alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  switch: { minHeight: 48, minWidth: 48 },
-  row: { backgroundColor: '#FFFFFF', borderColor: '#D9E2EC', borderRadius: 12, borderWidth: 1, gap: 16, padding: 20 },
-  rowText: { gap: 4 },
-  rowTitle: { color: '#102A43', fontSize: 18, fontWeight: '700' },
-  rowButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  section: { color: '#102A43', fontSize: 20, fontWeight: '700' },
-  small: { color: '#486581', fontSize: 14, lineHeight: 21 },
-  button: { minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#E8F0F2', borderWidth: 2, borderColor: '#71869A' },
-  focusedButton: { borderColor: theme.light.text },
-  darkFocusedButton: { borderColor: theme.dark.text },
-  focusedPrimaryButton: { borderColor: theme.onPrimary },
-  buttonText: { color: '#115E59', fontSize: 15, fontWeight: '600', textAlign: 'center' },
-  darkButton: { backgroundColor: '#263C46', borderColor: '#71869A' },
-  darkButtonText: { color: '#99F6E4' },
-  primaryButton: { backgroundColor: '#0F766E', borderColor: '#0F766E' },
-  primaryButtonText: { color: '#FFFFFF' },
-  pressedButton: { borderColor: '#0F766E' },
-  working: { minHeight: 48 },
-  error: { color: '#BA2525', textAlign: 'center' },
-  darkScreen: { backgroundColor: theme.dark.background },
-  darkTitle: { color: '#F5F7FA' },
-  darkText: { color: '#D5E2EC' },
-  darkInput: { backgroundColor: '#101820', borderColor: '#71869A', color: '#F5F7FA' },
-  darkRow: { backgroundColor: '#1E2A35', borderColor: '#3E5261' },
-  darkError: { color: '#FFB4AB' },
-});
+const useStyles = themed((c) => ({
+  grow: { flexGrow: 1, flexShrink: 1 },
+  start: { alignSelf: 'flex-start', marginLeft: -space.sm },
+  loading: { alignItems: 'center', justifyContent: 'center', gap: space.lg, padding: space.lg },
+  hero: { gap: space.lg },
+  heroText: { gap: space.sm },
+  form: { gap: space.md },
+  shellFooter: { gap: space.sm, paddingTop: space.sm },
+  trust: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginRight: -space.sm },
+  saveState: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch, paddingHorizontal: space.sm },
+  field: { gap: space.sm },
+  groupForm: { gap: space.md, padding: space.md },
+  inputRow: { flexDirection: 'row', alignItems: 'center', minHeight: size.touch, borderRadius: radius.md, borderWidth: 1, borderColor: c.outline, backgroundColor: c.surface, paddingRight: space.xs },
+  inputFocused: { borderColor: c.accent, borderWidth: 2, margin: -1 },
+  inputInner: { ...type.body, flex: 1, minWidth: 0, color: c.text, minHeight: size.touch, paddingHorizontal: space.md, paddingVertical: space.sm },
+  searchIcon: { paddingLeft: space.md, marginRight: -space.sm },
+  chipStrip: { marginHorizontal: -space.md, marginVertical: -space.sm },
+  chips: { gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: size.touch + space.md, paddingHorizontal: space.md, paddingVertical: space.sm + space.xs },
+  rowSeparator: { height: StyleSheet.hairlineWidth, backgroundColor: c.separator, marginLeft: space.md * 2 + size.tile },
+  rowActions: { flexDirection: 'row', alignItems: 'center', marginRight: -space.sm },
+  detail: { gap: space.md, paddingLeft: space.md * 2 + size.tile, paddingRight: space.md, paddingBottom: space.md },
+  secret: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs, borderRadius: radius.md, backgroundColor: c.fill, paddingLeft: space.md, paddingRight: space.xs, paddingVertical: space.xs },
+  meta: { gap: space.xs / 2 },
+  secretText: { flexGrow: 1, flexShrink: 1, flexBasis: size.touch * 3 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  snackAction: { marginVertical: -space.xs },
+  working: { minHeight: size.touch, minWidth: size.touch },
+}));

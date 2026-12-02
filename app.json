@@ -3,7 +3,7 @@
     "name": "Personal Password",
     "slug": "personal-password-app",
     "scheme": "personal-password-app",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "orientation": "default",
     "icon": "./assets/personal-password-icon.png",
     "userInterfaceStyle": "automatic",
@@ -12,7 +12,7 @@
     },
     "android": {
       "allowBackup": false,
-      "versionCode": 2,
+      "versionCode": 3,
       "permissions": [
         "android.permission.INTERNET"
       ],
@@ -22,7 +22,7 @@
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#101820",
+        "backgroundColor": "#0F1720",
         "foregroundImage": "./assets/personal-password-foreground.png",
         "monochromeImage": "./assets/personal-password-foreground.png"
       },
@@ -35,12 +35,26 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0F1720",
+          "image": "./assets/personal-password-foreground.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#0F1720",
+            "image": "./assets/personal-password-foreground.png"
+          }
+        }
+      ],
       "./plugins/with-windows-native-staging.cjs",
       "./plugins/with-release-signing.cjs",
       "./plugins/with-appearance-resume.cjs"
     ],
     "updates": {
       "enabled": false
-    }
+    },
+    "backgroundColor": "#0F1720"
   }
 }

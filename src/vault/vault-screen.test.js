@@ -41,7 +41,7 @@ it.each(['light', 'dark'])('renders vault loading, first-run, locked, empty, err
     expect(root.root.findByProps({ children: 'Vault locked' })).toBeDefined();
     const error = root.root.findByProps({ children: session.error });
     expect(error.props.accessibilityRole).toBe('alert');
-    expect(StyleSheet.flatten(error.props.style).color).toBe(scheme === 'dark' ? '#FFB4AB' : '#BA2525');
+    expect(StyleSheet.flatten(error.props.style).color).toBe(palette.error);
     session.busy = true;
     await refresh();
     expect(root.root.findByProps({ accessibilityLabel: 'Working' }).props.color).toBe(palette.progress);
@@ -52,18 +52,19 @@ it.each(['light', 'dark'])('renders vault loading, first-run, locked, empty, err
     session.error = null;
     await refresh();
     expect(background()).toBe(palette.background);
-    const empty = root.root.findByProps({ children: 'No matching records.' });
-    expect(StyleSheet.flatten(empty.props.style).color).toBe(scheme === 'dark' ? '#D5E2EC' : '#486581');
+    const empty = root.root.findByProps({ children: 'Your vault is empty' });
+    expect(StyleSheet.flatten(empty.props.style).color).toBe(palette.text);
     expect(root.root.findAllByProps({ children: 'Synthetic unlock failure' })).toHaveLength(0);
     expect(root.root.findAllByProps({ accessibilityLabel: 'Working' })).toHaveLength(0);
-    const search = root.root.findByProps({ accessibilityLabel: 'Search records' });
-    expect(search.props.placeholderTextColor).toBe(palette.border);
+    expect(root.root.findAllByProps({ accessibilityLabel: 'Search records' })).toHaveLength(0);
 
     session.snapshot = { ...session.snapshot, dirty: true, payload: { ...session.snapshot.payload, entries: [{ id: 'fixture', kind: 'login', title: 'Synthetic saved login', username: 'Fixture', password: 'violet comet orchard pencil harbor', url: '', notes: '', favorite: false, createdUtc: now, updatedUtc: now }] } };
     session.error = 'Synthetic save failure';
     await refresh();
     expect(root.root.findByProps({ children: 'Synthetic saved login' })).toBeDefined();
-    expect(root.root.findAllByProps({ children: 'No matching records.' })).toHaveLength(0);
+    const search = root.root.findByProps({ accessibilityLabel: 'Search records' });
+    expect(search.props.placeholderTextColor).toBe(palette.border);
+    expect(root.root.findAllByProps({ children: 'Your vault is empty' })).toHaveLength(0);
     expect(root.root.findByProps({ children: 'Synthetic save failure' }).props.accessibilityRole).toBe('alert');
     expect(root.root.findByProps({ title: 'Save changes' })).toBeDefined();
     session.snapshot = { ...session.snapshot, dirty: false };

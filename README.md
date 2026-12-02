@@ -16,12 +16,13 @@ cd2bfa0b02440a78c56e1530751071caa89b50fda73dacffc1abe93128eaed13
 
 ## Features
 
-- Create, search, favorite, edit and delete saved logins; reveal or copy credentials when unlocked.
+- Create, search, favorite, edit and delete saved logins and secure notes; filter by folder and tag; reveal or copy credentials when unlocked. A copied password shows a countdown until the clipboard clears.
 - Generate passwords and use the Android autofill integration.
 - Lock the vault manually, on backgrounding or after inactivity; clipboard cleanup is conditional.
 - Export and restore encrypted backups, and change the vault master password.
 - Sign in to an optional Supabase account, manage an authenticator and authorized devices, and synchronize encrypted snapshots with explicit conflict choices.
-- Use accessible controls, large text and TalkBack across the verified native routes.
+- Check passwords on the Security tab: weak and reused password estimates, plus optional Have I Been Pwned breach checks that only run when you confirm them.
+- A clean light and dark interface built from one set of design tokens, with 48dp touch targets, visible focus, large text support and TalkBack labels.
 
 ## How it works
 
@@ -44,7 +45,7 @@ npm run android
 
 ## Use
 
-Create a master password. Add a login, then press **Save changes**. Search, favorite, edit, delete, reveal, and copy entries. The vault locks on background, timeout, or manual lock. Use **Encrypted backup** for system-file export and restore. Recorded walkthroughs and their coverage limits are in the [native UI evidence](docs/task24-ui-evidence.md).
+Create a master password. Add a login, then press **Save changes**. Search, favorite, edit, delete, reveal, and copy entries. The vault locks on background, timeout, or manual lock. Use **Settings → Backup** to export an encrypted backup or restore one. Recorded walkthroughs and their coverage limits are in the [native UI evidence](docs/task24-ui-evidence.md).
 
 There is no recovery backdoor. Losing the master password loses the vault. See the [recovery and backup limitations](docs/security-boundary.md#limitations).
 
