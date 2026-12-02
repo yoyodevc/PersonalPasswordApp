@@ -4,14 +4,14 @@ Personal Password is an offline-first Android password manager built with React 
 
 ## Download and install
 
-Download the signed **[Android APK v1.1.1](https://github.com/yoyodevc/PersonalPasswordApp/releases/download/v1.1.1/PersonalPasswordApp-1.1.1.apk)** from the [GitHub release](https://github.com/yoyodevc/PersonalPasswordApp/releases/tag/v1.1.1). Android 7.0 (API 24) or later is required. Open the APK on Android and allow installation from the application you used to download it when prompted.
+Download the signed **[Android APK v1.2.0](https://github.com/yoyodevc/PersonalPasswordApp/releases/download/v1.2.0/PersonalPasswordApp-1.2.0.apk)** from the [GitHub release](https://github.com/yoyodevc/PersonalPasswordApp/releases/tag/v1.2.0). Android 7.0 (API 24) or later is required. Open the APK on Android and allow installation from the application you used to download it when prompted.
 
 The release uses the original application signing certificate. Before updating an existing installation, export an encrypted vault backup and keep its master password separately.
 
 APK SHA-256:
 
 ```text
-cd2bfa0b02440a78c56e1530751071caa89b50fda73dacffc1abe93128eaed13
+08c1ff8f803de916a98677d519769a31c14b0fb39ae2cd8080a65b09f354e4d8
 ```
 
 ## Features
