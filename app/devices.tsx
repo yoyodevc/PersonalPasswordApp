@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
-import { AppBar, Banner, Button, Card, Divider, FieldLabel, Icon, PageHeader, Screen, Skeleton, StateView, themed, useInputProps, usePalette } from '../src/ui/kit';
+import { AppBar, Banner, Button, Card, Divider, FieldLabel, Footnote, Icon, PageHeader, Screen, Skeleton, StateView, themed, useInputProps, usePalette } from '../src/ui/kit';
 import { radius, size, space } from '../src/ui/theme';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
@@ -120,29 +120,28 @@ export default function DevicesScreen() {
   const working = busy || account.busy;
   const revocationDisabled = working || !password || !/^\d{6}$/.test(code) || !factorId;
   return <Screen header={<AppBar backLabel="Back to account" onBack={() => router.replace('/account')} />}>
-      <PageHeader title="Account devices" description="These are your active account sessions. Last activity reflects sign-in or token refresh, and may not show the last time a device was used." />
-      {!account.user ? <Card><StateView icon="account-lock-outline" title="Sign in to your account to view its devices." /></Card> : vault.snapshot.status !== 'unlocked' ? <Card><StateView icon="lock-outline" title="Unlock your vault to view account devices." /></Card> : <>
-        <Banner text="Signing out does not erase encrypted vault copies stored on a device." />
-        <Button variant={devices ? 'outlined' : 'filled'} icon={devices ? 'refresh' : 'cellphone-link'} disabled={working} state={{ disabled: working, busy: working }} label="Load account devices" title={devices ? 'Refresh devices' : 'Load devices'} onPress={() => { void load(); }} />
+      <PageHeader title="Devices" description="Active sessions for your account. Last activity means the last sign-in or token refresh, not necessarily the last time the app was opened." />
+      {!account.user ? <StateView icon="account-lock-outline" title="Sign in to your account to view its devices." /> : vault.snapshot.status !== 'unlocked' ? <StateView icon="lock-outline" title="Unlock your vault to view account devices." /> : <>
+        <Button variant={devices ? 'outlined' : 'filled'} disabled={working} state={{ disabled: working, busy: working }} label="Load account devices" title={devices ? 'Refresh devices' : 'Load devices'} onPress={() => { void load(); }} />
         {busy ? <Card>
-          <View style={st.skeletonRow}><Skeleton width={space.xl + space.sm} height={space.xl + space.sm} round /><View style={st.grow}><Skeleton width="70%" /><Skeleton width="45%" /></View></View>
+          <View style={st.skeletonRow}><Skeleton width={size.tile} height={size.tile} /><View style={st.grow}><Skeleton width="70%" /><Skeleton width="45%" /></View></View>
           <ActivityIndicator color={c.progress} accessibilityLabel="Loading devices" />
         </Card> : null}
-        {devices?.length === 0 ? <Card><StateView icon="cellphone-off" title="No active account sessions found." /></Card> : null}
+        {devices?.length === 0 ? <StateView icon="cellphone-off" title="No active account sessions found." /> : null}
         {devices?.length ? <Card title="Active sessions">
           {devices.map((device, index) => <View key={device.id} style={st.device}>
             {index > 0 ? <Divider /> : null}
             <View style={st.deviceHead}>
-              <View style={st.deviceIcon}><Icon name={device.current ? 'cellphone-check' : 'cellphone'} small color={c.onPrimaryContainer} /></View>
+              <View style={st.deviceIcon}><Icon name={device.current ? 'cellphone-check' : 'cellphone'} small color={c.textSecondary} /></View>
               <View style={st.grow}>
                 <Text style={s.body}>{device.label}{device.current ? ' · Current session' : ''}</Text>
-                <Text style={s.bodySmall}>Last activity: {device.lastActivity ? new Date(device.lastActivity).toLocaleString() : 'Unavailable'}</Text>
+                <Text style={s.footnote}>Last activity: {device.lastActivity ? new Date(device.lastActivity).toLocaleString() : 'Unavailable'}</Text>
               </View>
             </View>
-            <Button variant="danger" compact icon="logout" disabled={revocationDisabled} state={{ disabled: revocationDisabled, busy: working }} label={device.current ? 'Sign out this device' : `Sign out ${device.label} session`} testId={`revoke-session-${device.id}`} title={device.current ? 'Sign out this device' : 'Sign out session'} onPress={() => confirmRevoke(device)} />
+            <Button variant="danger" compact disabled={revocationDisabled} state={{ disabled: revocationDisabled, busy: working }} label={device.current ? 'Sign out this device' : `Sign out ${device.label} session`} testId={`revoke-session-${device.id}`} title={device.current ? 'Sign out this device' : 'Sign out session'} onPress={() => confirmRevoke(device)} />
           </View>)}
         </Card> : null}
-        {devices ? <Card icon="shield-key-outline" title="Confirm it's you" description="To sign out devices, confirm your account password and current authenticator code. These checks must complete within five minutes.">
+        {devices ? <Card title="Confirm it's you" description="Enter your account password and a current authenticator code to sign devices out. This must finish within five minutes.">
           {factors.length > 1 ? factors.map((factor) => <Button key={factor.id} variant={factor.id === factorId ? 'tonal' : 'outlined'} icon={factor.id === factorId ? 'check' : 'cellphone-key'} disabled={busy} state={{ selected: factor.id === factorId, disabled: busy, busy }} title={`${factor.name || 'Account authenticator'}${factor.id === factorId ? ' · Selected' : ''}`} onPress={() => { setFactorId(factor.id); setPassword(''); setCode(''); }} />) : null}
           <View style={st.field}>
             <FieldLabel>Account password</FieldLabel>
@@ -152,10 +151,11 @@ export default function DevicesScreen() {
             <FieldLabel>Current authenticator code</FieldLabel>
             <TextInput {...input} accessibilityLabel="Device action authenticator code" value={code} onChangeText={setCode} editable={!busy} secureTextEntry keyboardType="number-pad" autoCorrect={false} maxLength={6} placeholder="Six-digit code" />
           </View>
-          <Button variant="danger" icon="logout-variant" disabled={revocationDisabled} state={{ disabled: revocationDisabled, busy: working }} label="Sign out other account sessions" title="Sign out other sessions" onPress={() => confirmRevoke(null)} />
+          <Button variant="danger" disabled={revocationDisabled} state={{ disabled: revocationDisabled, busy: working }} label="Sign out other account sessions" title="Sign out other sessions" onPress={() => confirmRevoke(null)} />
         </Card> : null}
         <Button variant="text" icon="two-factor-authentication" disabled={working} state={{ disabled: working, busy: working }} title="Account authenticator" onPress={() => router.push('/mfa')} />
       </>}
+      {account.user ? <Footnote>Signing a device out doesn't erase encrypted vault copies already stored on it.</Footnote> : null}
       {message ? <Banner alert tone={/Unable|could not|failed/i.test(message) ? 'error' : 'info'} text={message} /> : null}
   </Screen>;
 }
@@ -165,6 +165,6 @@ const useStyles = themed((c) => ({
   grow: { flexGrow: 1, flexShrink: 1, gap: space.xs },
   device: { gap: space.md },
   deviceHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  deviceIcon: { width: size.avatar, height: size.avatar, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryContainer },
+  deviceIcon: { width: size.tile, height: size.tile, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fill },
   skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 }));

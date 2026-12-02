@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
-import { AppBar, Banner, Button, Card, FieldLabel, PageHeader, Screen, StateView, themed, useInputProps, usePalette } from '../src/ui/kit';
+import { AppBar, Banner, Button, Card, FieldLabel, Group, ListItem, PageHeader, Screen, StateView, themed, useInputProps, usePalette } from '../src/ui/kit';
 import { space } from '../src/ui/theme';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
@@ -141,27 +141,29 @@ export default function SyncScreen() {
   const feedback = message ?? vault.error;
   const feedbackTone = !feedback ? 'info' : /matches|uploaded/.test(feedback) ? 'success' : /could not|changed|cancelled|Unable/.test(feedback) ? 'error' : 'info';
   return <Screen header={<AppBar backLabel="Back to vault" onBack={() => router.replace('/')} />}>
-    <PageHeader title="Encrypted vault sync" description="Your master password stays on this device. Sync sends only your saved encrypted vault." />
-    {!account.user ? <Card><StateView icon="cloud-lock-outline" title="Sign in to your account to sync." action={<Button variant="filled" title="Open account" onPress={() => router.push('/account')} />} /></Card> : !payload ? <Card><StateView icon="lock-outline" title="Unlock your local vault before syncing." /></Card> : <>
-      <Card icon="cellphone" title="This device">
-        <Text style={s.body}>Local: {payload.entries.length} records · {new Date(payload.updatedUtc).toLocaleString()}</Text>
+    <PageHeader title="Sync" description="Only your saved, encrypted vault leaves this device. Your master password never does." />
+    {!account.user ? <StateView icon="cloud-lock-outline" title="Sign in to your account to sync." message="Sync keeps an encrypted copy of your vault so you can restore it on another device." action={<Button variant="filled" compact title="Open account" onPress={() => router.push('/account')} />} /> : !payload ? <StateView icon="lock-outline" title="Unlock your local vault before syncing." /> : <>
+      <Card title="This device">
+        <Text style={s.secondary}>Local: {payload.entries.length} records · {new Date(payload.updatedUtc).toLocaleString()}</Text>
         {dirty ? <Banner alert tone="warning" text="Save your changes in the vault before syncing. Offline edits remain available." /> : null}
-        <Button variant={comparison ? 'outlined' : 'filled'} icon="sync" title="Check sync" disabled={!enabled || busy} onPress={() => { void check(); }} />
+        <Button variant={comparison ? 'outlined' : 'filled'} title="Check sync" disabled={!enabled || busy} onPress={() => { void check(); }} />
       </Card>
-      {comparison?.remote ? <Card icon="cloud-outline" title="Remote vault">
-        <Text style={s.body}>Remote revision {comparison.remote.revision} · {new Date(comparison.remote.updatedUtc).toLocaleString()}</Text>
+      {comparison?.remote ? <Card title="Remote vault">
+        <Text style={s.secondary}>Remote revision {comparison.remote.revision} · {new Date(comparison.remote.updatedUtc).toLocaleString()}</Text>
         {comparison.preview ? <Text style={s.body}>Inspected remote: {comparison.preview.recordCount} records · {new Date(comparison.preview.updatedUtc).toLocaleString()}</Text> : null}
         <View style={st.field}>
           <FieldLabel>Remote vault master password</FieldLabel>
           <TextInput {...input} accessibilityLabel="Remote vault master password" placeholder="Remote vault master password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} maxLength={1024} />
         </View>
-        <Button icon="magnify" title="Inspect remote vault locally" disabled={!enabled || busy || !password} onPress={() => { void inspect(); }} />
-        <Button variant="filled" icon="cloud-download-outline" title="Use inspected remote vault" disabled={!enabled || busy || !comparison.preview || !password} onPress={() => choose('remote')} />
+        <Button variant="outlined" title="Inspect remote vault locally" disabled={!enabled || busy || !password} onPress={() => { void inspect(); }} />
+        <Button variant="filled" title="Use inspected remote vault" disabled={!enabled || busy || !comparison.preview || !password} onPress={() => choose('remote')} />
       </Card> : null}
-      {comparison ? <Button variant={comparison.remote ? 'outlined' : 'filled'} icon="cloud-upload-outline" title="Use this device’s saved vault" disabled={!enabled || busy || (!!comparison.remote && !comparison.preview)} onPress={() => choose('local')} /> : null}
+      {comparison ? <Button variant={comparison.remote ? 'outlined' : 'filled'} title="Use this device’s saved vault" disabled={!enabled || busy || (!!comparison.remote && !comparison.preview)} onPress={() => choose('local')} /> : null}
     </>}
-    {account.user ? <Button variant="text" icon="two-factor-authentication" title="Account authenticator" onPress={() => router.push('/mfa')} /> : null}
-    {busy ? <View style={st.busy}><ActivityIndicator color={c.progress} accessibilityLabel="Sync in progress" /><Text style={s.bodySmall}>Contacting sync service…</Text></View> : null}
+    {account.user ? <Group footer="Sync needs a verified authenticator code when your account has one set up.">
+      <ListItem icon="two-factor-authentication" title="Account authenticator" onPress={() => router.push('/mfa')} />
+    </Group> : null}
+    {busy ? <View style={st.busy}><ActivityIndicator color={c.progress} accessibilityLabel="Sync in progress" /><Text style={s.footnote}>Contacting sync service…</Text></View> : null}
     {feedback ? <Banner alert tone={feedbackTone} text={feedback} /> : null}
   </Screen>;
 }

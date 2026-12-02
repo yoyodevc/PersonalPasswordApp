@@ -52,7 +52,7 @@ it.each(['light', 'dark'])('renders vault loading, first-run, locked, empty, err
     session.error = null;
     await refresh();
     expect(background()).toBe(palette.background);
-    const empty = root.root.findByProps({ children: 'No matching records.' });
+    const empty = root.root.findByProps({ children: 'Your vault is empty' });
     expect(StyleSheet.flatten(empty.props.style).color).toBe(palette.text);
     expect(root.root.findAllByProps({ children: 'Synthetic unlock failure' })).toHaveLength(0);
     expect(root.root.findAllByProps({ accessibilityLabel: 'Working' })).toHaveLength(0);
@@ -63,7 +63,7 @@ it.each(['light', 'dark'])('renders vault loading, first-run, locked, empty, err
     session.error = 'Synthetic save failure';
     await refresh();
     expect(root.root.findByProps({ children: 'Synthetic saved login' })).toBeDefined();
-    expect(root.root.findAllByProps({ children: 'No matching records.' })).toHaveLength(0);
+    expect(root.root.findAllByProps({ children: 'Your vault is empty' })).toHaveLength(0);
     expect(root.root.findByProps({ children: 'Synthetic save failure' }).props.accessibilityRole).toBe('alert');
     expect(root.root.findByProps({ title: 'Save changes' })).toBeDefined();
     session.snapshot = { ...session.snapshot, dirty: false };

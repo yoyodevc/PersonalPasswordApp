@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { Badge, Button, Card, Divider, themed, usePalette } from '../ui/kit';
+import { Badge, Button, Group, themed, usePalette } from '../ui/kit';
 import { space } from '../ui/theme';
 import { checkPwnedPassword, type BreachStatus } from './pwned-passwords';
 import type { SessionSnapshot } from './session';
@@ -45,28 +45,27 @@ export function BreachChecks({ snapshot, onEdit }: { snapshot: SessionSnapshot; 
   };
   const entries = snapshot.payload.entries.filter((entry) => entry.kind !== 'note' && entry.password !== '');
   if (entries.length === 0) return null;
-  return <Card icon="database-search-outline" title="Known breach checks (optional)" description={`${disclosure} Nothing is sent until you confirm a check.`}>
-    {entries.map(({ id, title }, index) => {
+  return <Group header="Known breaches" footer={`Optional. ${disclosure} Nothing is sent until you confirm a check.`}>
+    {entries.map(({ id, title }) => {
       const result = results[id];
       const tone = result === 'compromised' ? 'error' : result === 'no-match' ? 'success' : result === 'unknown' ? 'warning' : 'neutral';
-      return <View key={id} style={st.gap}>
-        {index > 0 ? <Divider /> : null}
+      return <View key={id} style={st.row}>
         <View style={st.item}>
           <View style={st.grow}>
-            <Text numberOfLines={1} style={kit.title}>{title}</Text>
-            <Badge tone={tone} icon={result === 'compromised' ? 'alert-circle-outline' : result === 'no-match' ? 'check' : result === 'unknown' ? 'help-circle-outline' : 'minus'}>{result === 'compromised' ? 'Breached' : result === 'no-match' ? 'No match' : result === 'unknown' ? 'Unknown' : result === 'checking' ? 'Checking' : 'Not checked'}</Badge>
+            <Text numberOfLines={1} style={kit.bodyStrong}>{title}</Text>
+            <Badge tone={tone}>{result === 'compromised' ? 'Breached' : result === 'no-match' ? 'No match' : result === 'unknown' ? 'Unknown' : result === 'checking' ? 'Checking' : 'Not checked'}</Badge>
           </View>
-          <Button compact disabled={result === 'checking'} title={result === 'checking' ? 'Checking…' : 'Check'} label={`Check breaches for ${title}`} onPress={() => Alert.alert('Check known breaches?', disclosure, [{ text: 'Cancel', style: 'cancel' }, { text: 'Check', onPress: () => { void check(id); } }])} />
+          <Button compact variant="outlined" disabled={result === 'checking'} title={result === 'checking' ? 'Checking…' : 'Check'} label={`Check breaches for ${title}`} onPress={() => Alert.alert('Check known breaches?', disclosure, [{ text: 'Cancel', style: 'cancel' }, { text: 'Check', onPress: () => { void check(id); } }])} />
         </View>
-        {result ? <Text style={[kit.bodySmall, result === 'compromised' && { color: c.error }]}>{statusText[result]}</Text> : null}
+        {result && result !== 'checking' ? <Text style={[kit.footnote, result === 'compromised' && { color: c.error }]}>{statusText[result]}</Text> : null}
         {result === 'compromised' ? <Button variant="danger" icon="key-change" title="Change password" label={`Change breached password for ${title}`} onPress={() => onEdit(id)} /> : null}
       </View>;
     })}
-  </Card>;
+  </Group>;
 }
 
 const useStyles = themed(() => ({
-  gap: { gap: space.sm },
+  row: { gap: space.sm, padding: space.md },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   grow: { flexGrow: 1, flexShrink: 1, gap: space.xs },
 }));

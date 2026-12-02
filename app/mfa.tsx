@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import { ActivityTextInput as TextInput } from '../src/ui/activity-text-input';
-import { AppBar, Banner, Button, Card, FieldLabel, Icon, PageHeader, Screen, SectionHeader, themed, useInputProps, usePalette } from '../src/ui/kit';
+import { AppBar, Banner, Button, Card, FieldLabel, Footnote, Icon, PageHeader, Screen, themed, useInputProps, usePalette } from '../src/ui/kit';
 import { radius, space } from '../src/ui/theme';
 import { router } from 'expo-router';
 import { useAccount } from '../src/vault/account-context';
@@ -128,18 +128,17 @@ export default function MfaScreen() {
   const field = { ...input, autoCapitalize: 'none' as const, autoCorrect: false };
   return <Screen scrollRef={scroll} keyboardBehavior="height" scrollProps={{ onLayout: scrollToInput }} contentStyle={landscape && st.compact} header={<AppBar backLabel="Back to account" onBack={() => router.replace('/account')} />}>
       <PageHeader title="Account authenticator" description="Sync requires a verified authenticator code. Account and MFA recovery cannot recover your vault master password." />
-      <Banner text="Lost your authenticator? Account recovery is separate from vault recovery. Recovery codes are not available in this app." />
       {!user ? <Button variant="filled" title="Sign in to account" onPress={() => router.replace('/account')} /> : <>
         {!setup && factors.length ? <Text style={s.body}>Selected: {factors.find((factor) => factor.id === factorId)?.name}</Text> : null}
         {!setup && factors.length > 1 ? factors.map((factor) => <Button key={factor.id} icon="cellphone-key" title={`Use ${factor.name}`} disabled={busy || factor.id === factorId} onPress={() => { setFactorId(factor.id); setPassword(''); setCode(''); }} />) : null}
-        {verified ? <View style={st.verified}><Icon name="shield-check" color={c.success} /><Text style={[s.body, st.grow]}>MFA is verified for this account session.</Text></View> : null}
+        {verified ? <View style={st.verified}><Icon name="check-circle" color={c.success} /><Text style={[s.body, st.grow]}>MFA is verified for this account session.</Text></View> : null}
         {!factorId && !setup ? <>
           <Text style={s.body}>Confirm your account password to start setup. This replaces any incomplete, unverified setup.</Text>
           <FieldLabel onLayout={labelLayout("Account password for MFA setup")}>Account password</FieldLabel>
           <TextInput {...field} {...inputVisibility("Account password for MFA setup")} accessibilityLabel="Account password for MFA setup" placeholder="Account password" value={password} onChangeText={setPassword} secureTextEntry maxLength={1024} />
           <Button variant="filled" title="Set up authenticator" disabled={busy || !password} onPress={enroll} />
         </> : null}
-        {setup ? <Card icon="key-outline" title="Setup key" description="Manually add this setup key to your authenticator app:">
+        {setup ? <Card title="Setup key" description="Add this key to your authenticator app manually.">
           <View style={st.key}><Text selectable style={[s.mono, st.keyText]}>{setup.secret}</Text></View>
         </Card> : null}
         {(setup || factorId) && !verified ? <>
@@ -149,8 +148,8 @@ export default function MfaScreen() {
         </> : null}
         {verified ? <>
           <Button variant="filled" icon="cloud-sync-outline" title="Open encrypted sync" onPress={() => router.replace('/sync')} />
-          <SectionHeader>Manage authenticator</SectionHeader>
-          <Text style={s.supporting}>To remove or replace your authenticator, confirm your account password and current code again.</Text>
+          <Text accessibilityRole="header" style={[s.title, st.section]}>Manage authenticator</Text>
+          <Text style={s.secondary}>To remove or replace your authenticator, confirm your account password and current code again.</Text>
           <FieldLabel onLayout={labelLayout("Account password for authenticator changes")}>Account password</FieldLabel>
           <TextInput {...field} {...inputVisibility("Account password for authenticator changes")} accessibilityLabel="Account password for authenticator changes" value={password} onChangeText={setPassword} secureTextEntry maxLength={1024} />
           <FieldLabel onLayout={labelLayout("Current authenticator code for changes")}>Current authenticator code</FieldLabel>
@@ -160,6 +159,7 @@ export default function MfaScreen() {
         </> : null}
       </>}
       {busy ? <ActivityIndicator color={c.progress} accessibilityLabel="Updating account MFA" /> : null}
+      <Footnote>Lost your authenticator? Account recovery is separate from vault recovery, and recovery codes are not available in this app.</Footnote>
       {message ? <Banner alert tone={/verified/i.test(message) ? 'success' : /unable|expired|cancelled/i.test(message) ? 'error' : 'info'} text={message} /> : null}
   </Screen>;
 }
@@ -167,7 +167,8 @@ export default function MfaScreen() {
 const useStyles = themed((c) => ({
   compact: { gap: space.xs },
   grow: { flexGrow: 1, flexShrink: 1 },
-  verified: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.md, padding: space.md, backgroundColor: c.successContainer },
-  key: { borderRadius: radius.md, padding: space.md, backgroundColor: c.surfaceContainerLow },
+  verified: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.lg, padding: space.md, backgroundColor: c.surface },
+  section: { paddingTop: space.md },
+  key: { borderRadius: radius.md, padding: space.md, backgroundColor: c.fill },
   keyText: { letterSpacing: 2 },
 }));
