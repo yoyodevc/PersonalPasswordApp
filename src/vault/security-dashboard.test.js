@@ -15,14 +15,14 @@ describe('security dashboard', () => {
     const onEdit = jest.fn();
     await act(async () => { root = create(<SecurityDashboard snapshot={initial} busy={false} onEdit={onEdit} />); });
     expect(texts(root)).toContain('Weak estimates:  2');
-    expect(texts(root)).toContain('Reused passwords:  4  logins in  2  groups');
+    expect(texts(root)).toContain('Reused passwords:  4  logins in  2 groups');
     for (const secret of ['qwerty123', phrase, 'PrivateNoteSentinel', 'PrivateBodySentinel']) expect(texts(root)).not.toContain(secret);
     await act(async () => { root.root.findAllByProps({ accessibilityLabel: 'Edit Alpha' })[0].props.onPress(); });
     expect(onEdit).toHaveBeenCalledWith('a');
     const edited = { ...initial, payload: { ...initial.payload, entries: initial.payload.entries.map((value) => value.id === 'b' ? { ...value, password: 'violet comet orchard pencil harbor' } : value) } };
     await act(async () => { root.update(<SecurityDashboard snapshot={edited} busy={false} onEdit={onEdit} />); });
     expect(texts(root)).toContain('Weak estimates:  1');
-    expect(texts(root)).toContain('Reused passwords:  2  logins in  1  groups');
+    expect(texts(root)).toContain('Reused passwords:  2  logins in  1 group');
     expect(root.root.findAllByProps({ accessibilityLabel: 'Edit Beta' })).toHaveLength(0);
     await act(async () => { root.update(<SecurityDashboard snapshot={{ status: 'locked' }} busy={false} onEdit={onEdit} />); });
     expect(texts(root)).toContain('Unlock your vault');

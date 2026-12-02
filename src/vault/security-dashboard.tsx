@@ -38,7 +38,7 @@ export function SecurityDashboard({ snapshot, busy, onEdit }: { snapshot: Sessio
       </View>
       <View style={st.metric}>
         <Icon name={reuse.affectedCount ? 'content-duplicate' : 'check'} small color={reuse.affectedCount ? c.warning : c.success} />
-        <Text style={[kit.body, st.grow]}>Reused passwords: {reuse.affectedCount} logins in {reuse.groups.length} groups</Text>
+        <Text style={[kit.body, st.grow]}>Reused passwords: {reuse.affectedCount} logins in {`${reuse.groups.length} ${reuse.groups.length === 1 ? 'group' : 'groups'}`}</Text>
       </View>
     </Group>
     {affected.length ? <Group header="Needs attention">
